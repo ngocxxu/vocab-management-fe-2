@@ -1,3 +1,4 @@
+import type { EQuestionType } from '@/enum/vocab-trainer';
 import type { TVocab } from './vocab-list';
 
 export type TMasterySummaryTrends = {
@@ -19,6 +20,10 @@ export type TMasterySummary = {
   fsrsDueToday: number;
   /** Spaced repetition questions the user has mastered. */
   fsrsMastered: number;
+  /** Classic trainers with an open exam reminder, once per trainer. Missing on older backends, so read it as 0. */
+  classicDueCount?: number;
+  /** The one Classic trainer to open, set only when classicDueCount is 1. Missing on older backends, so read it as null. */
+  classicDueTrainer?: { trainerId: string; questionType: EQuestionType } | null;
   trends: TMasterySummaryTrends;
 };
 

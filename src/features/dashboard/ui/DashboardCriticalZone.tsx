@@ -1,3 +1,4 @@
+import { ClassicSummaryCard } from '../components/ClassicSummaryCard';
 import { FsrsSummaryCard } from '../components/FsrsSummaryCard';
 import { KpiGrid } from '../components/KpiGrid';
 import { SectionLabel } from '../components/SectionLabel';
@@ -25,7 +26,12 @@ export async function DashboardCriticalZone() {
 
         <SectionLabel>{t('section.overview')}</SectionLabel>
         <KpiGrid summary={summary} />
-        <FsrsSummaryCard summary={summary} />
+        {/* Each card renders nothing without data, so the row is hidden when neither card shows. */}
+        {/* Side by side only from lg: at md, two cards plus the sidebar widen the page past the window. */}
+        <div className="flex flex-col gap-6 empty:hidden lg:flex-row">
+          <FsrsSummaryCard summary={summary} className="lg:flex-1" />
+          <ClassicSummaryCard summary={summary} className="lg:flex-1" />
+        </div>
       </>
     );
   } catch (error) {

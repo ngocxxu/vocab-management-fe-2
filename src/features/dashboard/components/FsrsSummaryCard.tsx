@@ -1,6 +1,7 @@
 import type { TMasterySummary } from '@/types/statistics';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/libs/utils';
 import { formatCount } from '../types';
 import { ClockCircle, MedalRibbon } from '@solar-icons/react/ssr';
 import { useLocale, useTranslations } from 'next-intl';
@@ -8,10 +9,12 @@ import Link from 'next/link';
 
 type TFsrsSummaryCardProps = {
   summary: Pick<TMasterySummary, 'fsrsDueToday' | 'fsrsMastered'>;
+  /** Layout only (the parent sets the row width). */
+  className?: string;
 };
 
 /** Spaced repetition has its own numbers: they never mix into the mastery score above. */
-export function FsrsSummaryCard({ summary }: TFsrsSummaryCardProps) {
+export function FsrsSummaryCard({ summary, className }: TFsrsSummaryCardProps) {
   const t = useTranslations('dashboard.fsrs');
   const locale = useLocale();
   const { fsrsDueToday, fsrsMastered } = summary;
@@ -22,7 +25,7 @@ export function FsrsSummaryCard({ summary }: TFsrsSummaryCardProps) {
   }
 
   return (
-    <Card className="overflow-hidden rounded-2xl border border-primary/15 bg-primary/5 shadow-sm">
+    <Card className={cn('overflow-hidden rounded-2xl border border-primary/15 bg-primary/5 shadow-sm', className)}>
       <CardContent className="flex flex-col gap-4 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-base font-semibold text-muted-foreground sm:text-xl">{t('title')}</p>

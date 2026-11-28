@@ -13,6 +13,16 @@ One submitted run of a Vocab Trainer's questions. The submit produces results th
 
 **Vocab Selection**:
 The step in the create and edit dialog where the user picks the vocab words for a Vocab Trainer.
+
+**Classic**:
+A Vocab Trainer mode: a timed test of the words the user picks, taken again on a reminder schedule.
+
+**Spaced repetition**:
+A Vocab Trainer review mode, also called SRS or FSRS. Short daily reviews; each word returns just before the user would forget it. Reviews are separate from Exams.
+
+**Exam reminder**:
+A notification that a Classic Exam is due. It stays open until the user passes that Exam, turns reminders off, or the trainer is completed or deleted.
+
 # Glossary
 
 Domain terms used in code, tests and issues.
