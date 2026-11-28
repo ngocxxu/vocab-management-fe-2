@@ -1829,6 +1829,12 @@
       "reviewNow": "Review now",
       "openTrainers": "Open trainers"
     },
+    "classic": {
+      "title": "Classic exam",
+      "dueCount": "<hl>{count}</hl> due",
+      "startExam": "Start exam",
+      "openTrainers": "Open trainers"
+    },
     "hero": {
       "badge": {
         "critical": "HIGH PRIORITY",

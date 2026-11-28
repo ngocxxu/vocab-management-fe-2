@@ -1829,6 +1829,12 @@
       "reviewNow": "Ôn ngay",
       "openTrainers": "Mở bộ luyện tập"
     },
+    "classic": {
+      "title": "Bài kiểm tra Cổ điển",
+      "dueCount": "<hl>{count}</hl> đến hạn",
+      "startExam": "Bắt đầu kiểm tra",
+      "openTrainers": "Mở bộ luyện tập"
+    },
     "hero": {
       "badge": {
         "critical": "ƯU TIÊN CAO",
