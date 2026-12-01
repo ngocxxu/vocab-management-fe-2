@@ -13,7 +13,6 @@ import {
   AltArrowLeft,
   Eye,
   Pen,
-  VolumeLoud,
 } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -46,10 +45,12 @@ import VocabDeleteConflictDialog from './VocabDeleteConflictDialog';
 import ExpandedRowContent from './ExpandedRowContent';
 import ImportVocabDialog from './ImportVocabDialog';
 import MasteryScoreCell from './MasteryScoreCell';
-import VocabFeedView from './VocabFeedView';
+import TextSourceCell from './TextSourceCell';
+import VocabFeedPanel from './VocabFeedPanel';
 import VocabListHeader from './VocabListHeader';
 import VocabTableView from './VocabTableView';
 import VocabViewSwitcher from './VocabViewSwitcher';
+import { useOpenFeed } from '../hooks/useOpenFeed';
 import { useWordRelations } from '../hooks/useWordRelations';
 
 // Utility function to generate unique IDs
@@ -131,7 +132,7 @@ const VocabList: React.FC<VocabListProps> = ({
   const openAdd = searchParams.get('openAdd') || '';
   const selectedSubjectIds = subjectIdsParam ? subjectIdsParam.split(',') : [];
   const viewParam = searchParams.get('view');
-  const view: TVocabViewMode = viewParam === 'collapse' || viewParam === 'feed' ? viewParam : 'table';
+  const view: TVocabViewMode = viewParam === 'collapse' ? viewParam : 'table';
 
   const totalItems = initialVocabsData?.totalItems || 0;
   const totalPages = initialVocabsData?.totalPages || 0;
@@ -511,6 +512,8 @@ const VocabList: React.FC<VocabListProps> = ({
 
   const data = useMemo<TVocab[]>(() => initialVocabsData?.items || [], [initialVocabsData]);
 
+  const { feedVocab, openFeed, closeFeed } = useOpenFeed(data, isLoading);
+
   // Memoize columns to prevent unnecessary re-renders
   const columns = useMemo<ColumnDef<TVocab>[]>(() => [
 
@@ -536,35 +539,9 @@ const VocabList: React.FC<VocabListProps> = ({
     {
       accessorKey: 'textSource',
       header: t('columns.textSource'),
-      cell: ({ row }) => {
-        return (
-          <div className="flex items-center space-x-3">
-            <span
-              key={`${row.original.textSource}`}
-              className="inline-flex max-w-32 min-w-0 shrink-0 items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground sm:max-w-40 md:max-w-48"
-              title={row.original.textSource}
-            >
-              <span className="block min-w-0 truncate">
-                {row.original.textSource}
-              </span>
-            </span>
-
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-6 w-6 p-0 hover:bg-accent"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleSpeakTextSource(row.original);
-              }}
-              aria-label={t('columns.playPronunciation')}
-              title={t('columns.playPronunciation')}
-            >
-              <VolumeLoud size={16} weight="BoldDuotone" className="text-muted-foreground" />
-            </Button>
-          </div>
-        );
-      },
+      cell: ({ row }) => (
+        <TextSourceCell vocab={row.original} variant="pill" onSpeak={handleSpeakTextSource} onOpen={openFeed} />
+      ),
       enableSorting: true,
       enableHiding: false,
       size: 1000,
@@ -667,7 +644,7 @@ const VocabList: React.FC<VocabListProps> = ({
       enableHiding: false,
       size: 50,
     },
-  ], [expanded, handleDeleteVocab, handleEdit, handleSpeakTextSource, router, startTransition, t]);
+  ], [expanded, handleDeleteVocab, handleEdit, handleSpeakTextSource, openFeed, router, startTransition, t]);
 
   return (
     <Form {...form}>
@@ -813,28 +790,20 @@ const VocabList: React.FC<VocabListProps> = ({
                 onEdit={handleEdit}
                 onDeleteVocab={handleDeleteVocab}
                 onDeleteSuccess={handleDeleteSuccess}
+                onOpenFeed={openFeed}
                 onView={vocab => router.push(`/vocab-list/${vocab.id}`)}
               />
             )}
 
-            {!vocabListLoadFailed && view === 'feed' && (
-              <VocabFeedView
-                vocabs={data}
-                searchValue={textSource}
-                onSearchChangeAction={handleSearchChange}
-                pageSize={pagination.pageSize}
-                isLoading={isLoading}
-                pageCount={totalPages}
-                currentPage={currentPage}
-                totalItems={totalItems}
-                onPageChange={handlePageChange}
-                onSortingChange={handleSort}
-                onPageSizeChange={handlers.handlePageSizeChange}
+            {feedVocab && (
+              <VocabFeedPanel
+                vocab={feedVocab}
+                onClose={closeFeed}
                 onSpeak={handleSpeakTextSource}
+                onView={vocab => router.push(`/vocab-list/${vocab.id}`)}
                 onEdit={handleEdit}
                 onDeleteVocab={handleDeleteVocab}
                 onDeleteSuccess={handleDeleteSuccess}
-                onView={vocab => router.push(`/vocab-list/${vocab.id}`)}
                 onAddFreeTextWord={handleAddFreeTextWord}
               />
             )}

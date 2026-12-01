@@ -249,11 +249,19 @@ export type ExpandedRowContentProps = {
   onCollapse?: () => void;
   onEdit?: (vocab: TVocab, textTargetIndex?: number) => void;
   onAddFreeTextWord?: (word: string) => void;
-  // Feed view: header content rendered above the details card (title, speak, actions).
+  // Feed panel: header content rendered above the details card (title, speak, actions).
   headerContent?: ReactNode;
+  // One column even with two or more translations (feed panel is narrow).
+  singleColumn?: boolean;
 };
 
-export type TVocabViewMode = 'collapse' | 'table' | 'feed';
+// Details of one word without a table row, so the feed panel can reuse them.
+export type TVocabFeedBodyProps = Omit<ExpandedRowContentProps, 'columnsCount' | 'className'> & {
+  // Shown in place of the translations when the word has none.
+  emptyState?: ReactNode;
+};
+
+export type TVocabViewMode = 'collapse' | 'table';
 
 // Table view: 1 row per textTarget, with vocab-level fields (textSource, related words) grouped for rowSpan merging.
 // `textTarget` is null when a vocab has no textTargets (edge case) — the vocab still gets 1 placeholder row.

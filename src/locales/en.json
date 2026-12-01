@@ -692,7 +692,9 @@
       "editVocab": "Edit vocabulary",
       "table": "Table",
       "collapse": "Collapse",
-      "feed": "Feed"
+      "feed": "Feed",
+      "openFeed": "Open feed",
+      "feedDescription": "Details for this vocab word."
     },
     "related": {
       "synonyms": "Synonyms",
@@ -705,7 +707,8 @@
       "editTitle": "Edit",
       "explanation": "Explanation",
       "usageExamples": "Usage Examples",
-      "collapseDetails": "Collapse Details"
+      "collapseDetails": "Collapse Details",
+      "noTextTargets": "No translations yet."
     },
     "examples": {
       "title": "Examples",

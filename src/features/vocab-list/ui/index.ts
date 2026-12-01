@@ -10,7 +10,6 @@ export { default as TextTargetForm } from './TextTargetForm';
 export { default as TextTargetsContent } from './TextTargetsContent';
 export { default as TextTargetsTable } from './TextTargetsTable';
 export { default as TextTargetTabs } from './TextTargetTabs';
-export { default as VocabFeedView } from './VocabFeedView';
 export { default as VocabLanguageForm } from './VocabLanguageForm';
 export { default as VocabList } from './VocabList';
 export { default as VocabListContent } from './VocabListContent';

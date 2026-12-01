@@ -3,7 +3,7 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import type { TExamples, TFlatVocabRow, TVocab } from '@/types/vocab-list';
 import type { TRelatedWordItem } from '@/types/vocab-related-word';
-import { Eye, Pen, VolumeLoud } from '@solar-icons/react/ssr';
+import { Eye, Pen } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import React, { useMemo } from 'react';
@@ -12,6 +12,7 @@ import { Button } from '@/shared/ui/button';
 import { DataTable } from '@/shared/ui/table';
 import { flattenVocabTextTargets } from '../utils/flattenVocabTextTargets';
 import { groupRelatedWordsByType } from '../utils/groupRelatedWordsByType';
+import TextSourceCell from './TextSourceCell';
 
 type VocabTableViewProps = {
   vocabs: TVocab[];
@@ -30,6 +31,7 @@ type VocabTableViewProps = {
   onDeleteVocab: (id: string) => Promise<void | false>;
   onDeleteSuccess: () => void;
   onView: (vocab: TVocab) => void;
+  onOpenFeed: (vocabId: string) => void;
 };
 
 type TRelationTone = 'synonym' | 'antonym' | 'related';
@@ -93,6 +95,7 @@ const VocabTableView: React.FC<VocabTableViewProps> = ({
   onDeleteVocab,
   onDeleteSuccess,
   onView,
+  onOpenFeed,
 }) => {
   const t = useTranslations('vocabList');
   const flatRows = useMemo(() => flattenVocabTextTargets(vocabs), [vocabs]);
@@ -148,18 +151,7 @@ const VocabTableView: React.FC<VocabTableViewProps> = ({
                   {row.isGroupStart && (
                     <>
                       <td rowSpan={row.groupSize} className="border-r border-border px-3 py-3 align-top sm:px-6 sm:py-4">
-                        <div className="flex items-start gap-2">
-                          <span className="text-sm font-medium text-foreground">{row.vocab.textSource}</span>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-6 w-6 shrink-0 p-0 hover:bg-accent"
-                            onClick={() => onSpeak(row.vocab)}
-                            aria-label={t('columns.playPronunciation')}
-                          >
-                            <VolumeLoud size={16} weight="BoldDuotone" className="text-muted-foreground" />
-                          </Button>
-                        </div>
+                        <TextSourceCell vocab={row.vocab} variant="plain" onSpeak={onSpeak} onOpen={onOpenFeed} />
                         <RelatedWordsGroup label={t('related.synonyms')} tone="synonym" words={relations.synonyms} />
                         <RelatedWordsGroup label={t('related.related')} tone="related" words={relations.related} />
                         <RelatedWordsGroup label={t('related.antonyms')} tone="antonym" words={relations.antonyms} />

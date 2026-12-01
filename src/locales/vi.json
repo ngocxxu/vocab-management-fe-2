@@ -692,7 +692,9 @@
       "editVocab": "Sửa từ vựng",
       "table": "Bảng",
       "collapse": "Thu gọn",
-      "feed": "Thẻ"
+      "feed": "Thẻ",
+      "openFeed": "Mở thẻ",
+      "feedDescription": "Chi tiết từ vựng này."
     },
     "related": {
       "synonyms": "Từ đồng nghĩa",
@@ -705,7 +707,8 @@
       "editTitle": "Sửa",
       "explanation": "Giải thích",
       "usageExamples": "Ví dụ sử dụng",
-      "collapseDetails": "Thu gọn chi tiết"
+      "collapseDetails": "Thu gọn chi tiết",
+      "noTextTargets": "Chưa có bản dịch."
     },
     "examples": {
       "title": "Ví dụ",
