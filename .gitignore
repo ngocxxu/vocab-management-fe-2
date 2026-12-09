@@ -63,6 +63,10 @@ build-archive.log
 .agent/
 AGENT*
 CLAUDE*
+# Shared agent files (committed so cloud runs can read them)
+!/AGENTS.md
+!/CLAUDE.md
+!docs/agents/
 
 *.env
 # e2e
