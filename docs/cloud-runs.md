@@ -11,7 +11,7 @@ Rules for cloud runs that start from a GitHub issue. Read this file first.
   - Any other tag, or no tag: stop and comment that the tag is missing or unknown.
 - Labels:
   - `needs-plan`: write a short plan as a comment on the issue (files, steps, tests, risks, open questions). Remove the label. Change no code. If the issue already has plan comments, read them and any comments added after the newest one, then post a new plan. Say what changed. The newest plan comment is the one in use.
-  - `ready-for-agent`: implement the newest plan comment. If the issue has no plan comment, implement the issue text.
+  - `ready-for-agent`: remove this label first, before any other step, so a later label change does not start the same work again. Then implement the newest plan comment. If the issue has no plan comment, implement the issue text. If you cannot finish, comment why. ngocxxu can add the label again to retry.
   - Ignore all other labels. If neither label is on the issue, do nothing.
 - Before a PR, the Done checks must pass: `pnpm lint`, `pnpm check:types`, `pnpm test`. Do not run `pnpm build` or Playwright e2e (see `docs/e2e.md`).
 - Never edit `.github/`, `Dockerfile`, `.env*`, or the `version` in `package.json`.
