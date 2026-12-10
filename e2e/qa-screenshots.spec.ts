@@ -20,13 +20,21 @@ const VIEWPORT_HEIGHT = 900;
 
 // Named clicks a shot can ask for. Each one waits until the page shows what it leads to,
 // so the screenshot never catches a half-loaded state.
-const STEP_NAMES = ['start-review', 'show-answer'] as const;
+const STEP_NAMES = ['start-review', 'show-answer', 'check-typed'] as const;
 type TStep = (typeof STEP_NAMES)[number];
 
 async function runStep(page: Page, step: TStep): Promise<void> {
   if (step === 'start-review') {
     await page.getByRole('button', { name: /^Start \d+ questions?/ }).click();
-    await expect(page.getByRole('button', { name: /^Show answer/ })).toBeVisible();
+    // A flip card shows "Show answer", a typed card shows the answer field. Only one of them exists per card.
+    await expect(page.getByRole('button', { name: /^Show answer/ }).or(page.locator('input[id^="answer-"]'))).toBeVisible();
+    return;
+  }
+
+  if (step === 'check-typed') {
+    await page.locator('input[id^="answer-"]').fill('wrong guess');
+    await page.getByRole('button', { name: 'Check', exact: true }).click();
+    await expect(page.getByRole('group', { name: 'How well did you remember it?' })).toBeVisible();
     return;
   }
 

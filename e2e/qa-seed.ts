@@ -8,11 +8,12 @@ import { API, AUTH_FILE } from './fixtures';
 // and each one is replaced with the real id:
 //   {folderId}   the QA language folder
 //   {wordId}     the first QA word
-//   {trainerId}  the QA FSRS trainer (its review page has cards)
+//   {trainerId}  the QA FSRS trainer with flip cards (its review page has cards)
+//   {typedTrainerId}  the same words in an FSRS trainer with typed answers
 // To support a new kind of record, add a placeholder here and create it in createQaData().
 // The E2E database is reset on every run, so these rows are new each time.
 
-export const PLACEHOLDERS = ['folderId', 'wordId', 'trainerId'] as const;
+export const PLACEHOLDERS = ['folderId', 'wordId', 'trainerId', 'typedTrainerId'] as const;
 export type TPlaceholder = (typeof PLACEHOLDERS)[number];
 export type TQaData = Record<TPlaceholder, string>;
 
@@ -20,6 +21,7 @@ const FOLDER_NAME = 'QA Folder';
 const WORD_ONE = 'qa-word-one';
 const WORD_TWO = 'qa-word-two';
 const TRAINER_NAME = 'QA FSRS Trainer';
+const TYPED_TRAINER_NAME = 'QA FSRS Typed Trainer';
 
 // The GUEST plan allows 2 language folders and 20 new vocabs a day, so only one folder and two words are made.
 let dataPromise: Promise<TQaData> | undefined;
@@ -81,12 +83,12 @@ async function createVocab(request: APIRequestContext, folderId: string, wordTyp
   return ((await response.json()) as { id: string }).id;
 }
 
-async function createFsrsTrainer(request: APIRequestContext, vocabIds: string[]): Promise<string> {
+async function createFsrsTrainer(request: APIRequestContext, name: string, questionType: 'FLIP_CARD' | 'FILL_IN_THE_BLANK', vocabIds: string[]): Promise<string> {
   const response = await request.post(`${API}/vocab-trainers`, {
     data: {
-      name: TRAINER_NAME,
+      name,
       status: 'IN_PROCESS',
-      questionType: 'FLIP_CARD',
+      questionType,
       mode: 'FSRS',
       vocabAssignmentIds: vocabIds,
     },
@@ -100,8 +102,10 @@ async function createQaData(request: APIRequestContext): Promise<TQaData> {
   const wordTypeId = await firstWordTypeId(request);
   const wordId = await createVocab(request, folderId, wordTypeId, WORD_ONE);
   const wordTwoId = await createVocab(request, folderId, wordTypeId, WORD_TWO);
-  const trainerId = await createFsrsTrainer(request, [wordId, wordTwoId]);
-  return { folderId, wordId, trainerId };
+  const vocabIds = [wordId, wordTwoId];
+  const trainerId = await createFsrsTrainer(request, TRAINER_NAME, 'FLIP_CARD', vocabIds);
+  const typedTrainerId = await createFsrsTrainer(request, TYPED_TRAINER_NAME, 'FILL_IN_THE_BLANK', vocabIds);
+  return { folderId, wordId, trainerId, typedTrainerId };
 }
 
 // Creates the data once per run. Every shot in the run then reads the same ids.
