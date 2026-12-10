@@ -1,0 +1,7 @@
+{
+  "pr": 62,
+  "shots": [
+    { "name": "profile-security", "path": "/profile#security", "width": 1440 },
+    { "name": "profile-plan", "path": "/profile#plan", "width": 1440 }
+  ]
+}
