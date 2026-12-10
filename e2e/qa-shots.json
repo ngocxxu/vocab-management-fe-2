@@ -1,0 +1,6 @@
+{
+  "pr": 64,
+  "shots": [
+    { "name": "fsrs-review", "path": "/vocab-trainer/{trainerId}/review", "width": 1440 }
+  ]
+}
