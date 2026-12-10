@@ -1,0 +1,6 @@
+{
+  "pr": 60,
+  "shots": [
+    { "name": "notifications", "path": "/notifications", "width": 1440 }
+  ]
+}
