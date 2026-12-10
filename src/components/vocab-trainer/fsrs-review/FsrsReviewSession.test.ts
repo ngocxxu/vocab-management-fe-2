@@ -68,11 +68,19 @@ async function mount(items: TFsrsQueueItem[], questionType: EQuestionType.FLIP_C
 const byLabel = (prefix: string) => container.querySelector<HTMLButtonElement>(`button[aria-label^="${prefix}"]`);
 const byText = (text: string) => [...container.querySelectorAll('button')].find(b => b.textContent?.includes(text));
 
-/** Returns true when a handler cancelled the key's default action, as the answer field does for a repeated Enter. */
-async function pressKey(key: string, options: { target?: EventTarget; repeat?: boolean } = {}): Promise<boolean> {
-  const event = new KeyboardEvent('keydown', { key, repeat: options.repeat ?? false, bubbles: true, cancelable: true });
+/** Keys go to the page body unless a test names a target, as in a browser. Returns true when a handler cancelled the default action. */
+async function pressKey(key: string, options: { target?: EventTarget; repeat?: boolean; shiftKey?: boolean; ctrlKey?: boolean; isComposing?: boolean } = {}): Promise<boolean> {
+  const event = new KeyboardEvent('keydown', {
+    key,
+    repeat: options.repeat ?? false,
+    shiftKey: options.shiftKey ?? false,
+    ctrlKey: options.ctrlKey ?? false,
+    isComposing: options.isComposing ?? false,
+    bubbles: true,
+    cancelable: true,
+  });
   await act(async () => {
-    (options.target ?? window).dispatchEvent(event);
+    (options.target ?? document.body).dispatchEvent(event);
   });
 
   return event.defaultPrevented;
@@ -266,7 +274,7 @@ describe('fsrsReviewSession', () => {
     expect(submitReviewAnswer).not.toHaveBeenCalled();
   });
 
-  it('does not rate with Enter on a focused rating button, which Enter clicks instead', async () => {
+  it('does not accept the suggestion with Enter on a focused rating button', async () => {
     mockCheck('GOOD');
     await mount([makeItem()], EQuestionType.FILL_IN_THE_BLANK);
     await checkTypedAnswer('táo');
@@ -334,5 +342,63 @@ describe('fsrsReviewSession', () => {
 
     expect(submitReviewAnswer).toHaveBeenCalledTimes(1);
     expect(container.textContent).not.toContain(HINT);
+  });
+
+  it('does not accept the suggestion with Enter while focus is outside the card, such as in an open menu', async () => {
+    mockCheck('GOOD');
+    await mount([makeItem()], EQuestionType.FILL_IN_THE_BLANK);
+    await checkTypedAnswer('táo');
+    const menu = document.createElement('div');
+    menu.setAttribute('role', 'menu');
+    menu.tabIndex = -1;
+    document.body.append(menu);
+    menu.focus();
+
+    await pressKey('Enter', { target: menu });
+    menu.remove();
+
+    expect(submitReviewAnswer).not.toHaveBeenCalled();
+  });
+
+  it('leaves Enter alone when another handler has already cancelled it', async () => {
+    const cancelKey = (event: KeyboardEvent) => event.preventDefault();
+    window.addEventListener('keydown', cancelKey);
+    mockCheck('GOOD');
+    await mount([makeItem()], EQuestionType.FILL_IN_THE_BLANK);
+    await checkTypedAnswer('táo');
+
+    await pressKey('Enter');
+    window.removeEventListener('keydown', cancelKey);
+
+    expect(submitReviewAnswer).not.toHaveBeenCalled();
+  });
+
+  it('does not accept the suggestion with Shift+Enter, Ctrl+Enter or while an IME is composing', async () => {
+    mockCheck('GOOD');
+    await mount([makeItem()], EQuestionType.FILL_IN_THE_BLANK);
+    await checkTypedAnswer('táo');
+
+    await pressKey('Enter', { shiftKey: true });
+    await pressKey('Enter', { ctrlKey: true });
+    await pressKey('Enter', { isComposing: true });
+
+    expect(submitReviewAnswer).not.toHaveBeenCalled();
+  });
+
+  it('keeps the card when the save fails, and a second Enter sends the same answer', async () => {
+    submitReviewAnswer.mockRejectedValueOnce(new Error('Network down'));
+    mockCheck('GOOD');
+    await mount([makeItem()], EQuestionType.FILL_IN_THE_BLANK);
+    await checkTypedAnswer('táo');
+
+    await pressKey('Enter');
+    expect(container.querySelector('h2')?.textContent).toBe('apple');
+    expect(toastError).toHaveBeenCalledTimes(1);
+
+    await pressKey('Enter');
+
+    expect(submitReviewAnswer).toHaveBeenCalledTimes(2);
+    const [first, second] = submitReviewAnswer.mock.calls.map(call => call[1].answerId);
+    expect(first).toBe(second);
   });
 });

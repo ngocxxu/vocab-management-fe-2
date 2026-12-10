@@ -41,11 +41,6 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
 }
 
-/** Enter already does something on these: it types, or clicks a button or a link. */
-function hasOwnEnterAction(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(target.tagName);
-}
-
 const FsrsCardStep: React.FC<FsrsCardStepProps> = ({ trainerId, item, questionType, variant, onRate }) => {
   const t = useTranslations('trainer.fsrs');
   const isTyped = questionType === EQuestionType.FILL_IN_THE_BLANK;
@@ -111,8 +106,9 @@ const FsrsCardStep: React.FC<FsrsCardStepProps> = ({ trainerId, item, questionTy
         return;
       }
       if (event.key === 'Enter') {
-        // One press accepts the suggestion. A held key repeats, so only the first keydown counts.
-        if (variant === 'review' && suggested && !event.repeat && !event.isComposing && !event.shiftKey && !hasOwnEnterAction(event.target)) {
+        // Enter accepts only when nothing has focus: an open menu, dialog, button or field keeps its own Enter.
+        // A key another handler already took is left alone, and a held key repeats, so only the first keydown counts.
+        if (variant === 'review' && suggested && !event.repeat && !event.isComposing && !event.shiftKey && !event.defaultPrevented && event.target === document.body) {
           event.preventDefault();
           void handleRate(suggested);
         }
