@@ -53,11 +53,9 @@ ENV NEXT_PUBLIC_SENTRY_DSN=$NEXT_PUBLIC_SENTRY_DSN
 ENV NEXT_PUBLIC_SENTRY_ENABLED=$NEXT_PUBLIC_SENTRY_ENABLED
 ENV NEXT_PUBLIC_SENTRY_ENVIRONMENT=$NEXT_PUBLIC_SENTRY_ENVIRONMENT
 
-# Fixed Server Actions key. Next.js bakes it into the build output, so it is needed
-# at build time only. The builder stage is not shipped. See docs/server-actions-key.md.
-# Empty value is fine: Next.js then makes a random key for this build.
-ARG NEXT_SERVER_ACTIONS_ENCRYPTION_KEY
-ENV NEXT_SERVER_ACTIONS_ENCRYPTION_KEY=$NEXT_SERVER_ACTIONS_ENCRYPTION_KEY
+# No Server Actions key here on purpose. Next.js writes the build key into
+# .next/server, which the runner image copies, so a fixed key would ship in the image.
+# Each build makes its own random key. See docs/server-actions-key.md.
 
 # Build the application
 RUN pnpm run build

@@ -24,28 +24,22 @@ Typical triggers:
 
 ## Fix
 
-Set one fixed key and use the same value for every build.
+Local dev only: set one fixed key in `.env` (see `.env.example`).
 
 ```bash
 openssl rand -base64 32
 ```
 
-| Where | How |
-|---|---|
-| Local | `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` in `.env` (see `.env.example`) |
-| Docker | `ARG`/`ENV` in the `builder` stage of the `Dockerfile` |
-| CI | GitHub secret `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`, passed as a `build-args` entry in `.github/workflows/deploy.yml` |
+Docker and CI do **not** pass the key on purpose. Next.js stores the build key
+in `.next/server`, and the runner image copies that folder. A fixed key passed
+at build time would ship inside the image. So each Docker build makes its own
+random key.
 
-Next.js reads the variable at build time and stores it in the build output, so
-the runner image does not need it as a runtime variable.
+Trade-off:
 
-Rules:
-
-- Keep it secret. Treat it like a password. Never use a `NEXT_PUBLIC_` name.
-- Do not rotate it casually. Rotating it breaks open tabs once, like a deploy.
-- An empty value is safe: Next.js falls back to a random key.
-
-## What it does not fix
-
-A new deploy still changes the build. A tab that was open before the deploy can
-still hit this error once. That is normal. A hard reload fixes it.
+- Every deploy changes the key, so a tab that was open before the deploy hits
+  this error once. A hard reload fixes it.
+- All instances must run the same image. Do not build a separate image per
+  instance.
+- If the key was ever passed to an image that was public, rotate it and delete
+  the old GitHub secret `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`.

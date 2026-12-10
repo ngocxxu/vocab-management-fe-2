@@ -1,0 +1,272 @@
+name: QA screenshots
+
+# Takes up to 5 light-mode screenshots of a PR's pages. The PR lists its shots in e2e/qa-shots.json.
+# Runs when a PR from this repo opens and on each new push. The check job skips a PR without that file.
+# Images go to the `qa-screenshots` branch (see docs/e2e.md).
+# Security: the PR's own code runs here with the E2E secrets, before anyone reads it. A PR can edit this
+# file to print the secrets, or to use the job's token, which can write to the repo (contents: write).
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-screenshots-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # Fork PRs get no secrets, so they are skipped. A PR without the manifest has nothing to shoot.
+  check:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      has_manifest: ${{ steps.find.outputs.has_manifest }}
+    steps:
+      - name: Checkout frontend (PR head)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Look for the manifest
+        id: find
+        run: |
+          if [ -f e2e/qa-shots.json ]; then
+            echo "has_manifest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_manifest=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  screenshots:
+    needs: check
+    if: needs.check.outputs.has_manifest == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # push the images to the qa-screenshots branch
+      pull-requests: write # post the PR comment
+    env:
+      BACKEND_REF: main
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      # Postgres/Redis come from the backend's own docker-compose.yml (admin/admin defaults).
+      # Supabase services E2E never touches (sign up / sign in only need db, auth and the gateway).
+      SUPABASE_EXCLUDE: studio,edge-runtime,logflare,vector,imgproxy,mailpit,realtime,storage-api,postgrest,postgres-meta
+
+    steps:
+      - name: Checkout frontend (PR head)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: fe
+          persist-credentials: false
+
+      - name: Checkout backend
+        uses: actions/checkout@v4
+        with:
+          repository: ngocxxu/vocab-management-be-2
+          ref: ${{ env.BACKEND_REF }}
+          path: be
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+          cache-dependency-path: fe/pnpm-lock.yaml
+
+      - name: Install frontend dependencies
+        working-directory: fe
+        run: pnpm install --frozen-lockfile
+
+      - name: Install backend dependencies
+        working-directory: be
+        env:
+          HUSKY: '0'
+        # The backend pins pnpm@10.0.0 (packageManager); install it the way it is developed.
+        run: npx -y pnpm@10.0.0 install --frozen-lockfile
+
+      - name: Get Playwright version
+        id: playwright
+        working-directory: fe
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browser
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Playwright browser and OS dependencies
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        working-directory: fe
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Install Playwright OS dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        working-directory: fe
+        run: pnpm exec playwright install-deps chromium
+
+      - name: Start Postgres and Redis
+        working-directory: be
+        run: |
+          docker compose up -d postgres redis
+          for i in $(seq 1 30); do
+            docker exec postgres_container pg_isready -U admin -d postgres && exit 0
+            sleep 2
+          done
+          echo "Postgres did not become ready" >&2
+          exit 1
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.118.0
+
+      - name: Start local Supabase
+        working-directory: be
+        # supabase start prints the local keys. Keep that output out of the log. On failure, show only the
+        # last lines, and never a line that could hold a key, a secret, a token, a password or the DB URL.
+        run: |
+          LOG="$RUNNER_TEMP/supabase-start.log"
+          if ! supabase start -x "$SUPABASE_EXCLUDE" > "$LOG" 2>&1; then
+            grep -v -i -E 'key|secret|jwt|token|password|postgresql://' "$LOG" | tail -n 30 >&2 || true
+            exit 1
+          fi
+
+      - name: Write E2E env files
+        env:
+          # Auth0 client secret of the frontend app. It must be a repo secret with this exact name.
+          AUTH0_CLIENT_SECRET: ${{ secrets.AUTH0_CLIENT_SECRET }}
+        run: |
+          STATUS=$(cd be && supabase status -o env 2>/dev/null)
+          ANON=$(echo "$STATUS" | grep '^ANON_KEY=' | cut -d= -f2- | tr -d '"')
+          SERVICE=$(echo "$STATUS" | grep '^SERVICE_ROLE_KEY=' | cut -d= -f2- | tr -d '"')
+          [ -n "$ANON" ] || { echo "Supabase ANON_KEY missing" >&2; exit 1; }
+          [ -n "$SERVICE" ] || { echo "Supabase SERVICE_ROLE_KEY missing" >&2; exit 1; }
+
+          # The backend checks these at boot but E2E never uses them. The repo is public, so they
+          # are throwaway values made here, not secrets.
+          # Qdrant and every AI provider key must also be present: without them the backend dies
+          # at boot with a bare "Maximum call stack size exceeded" (any value works).
+          # The E2E login uses Auth0, so the backend must accept Auth0 tokens. The Auth0 values below are not secrets.
+          FCM_KEY=$(openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 2>/dev/null | awk 'NF {printf "%s\\n",$0;}')
+
+          printf '%s\n' \
+            "NODE_ENV=development" \
+            "API_PORT=3100" \
+            "API_PREFIX=/api/v1" \
+            "API_CORS_ORIGINS=" \
+            "APP_URL=http://localhost:3101" \
+            "FRONTEND_URL=http://localhost:3101" \
+            "PASSENGERS_ALLOWED=yes" \
+            "SWAGGER_ENABLE=0" \
+            "SWAGGER_PREFIX=/docs" \
+            "SWAGGER_USER=e2e" \
+            "SWAGGER_PASSWORD=e2e" \
+            "HEALTH_TOKEN=" \
+            "SENTRY_ENABLED=false" \
+            "DATABASE_URL=postgresql://admin:admin@localhost:5433/vocab_e2e" \
+            "REDIS_URL=redis://localhost:6379/1" \
+            "SUPABASE_URL=http://127.0.0.1:54321" \
+            "SUPABASE_KEY=$ANON" \
+            "SUPABASE_SERVICE_ROLE_KEY=$SERVICE" \
+            "VOCAB_EMBEDDING_ENABLED=false" \
+            "REMINDER_POLLER_ENABLED=false" \
+            "REMINDER_RECONCILIATION_ENABLED=false" \
+            "JWT_SECRET=e2e-fake-jwt-secret-not-used-by-normal-requests" \
+            "JWT_ISSUER=IssuerApplication" \
+            "AUTH0_ISSUER=https://vocab-development.jp.auth0.com/" \
+            "AUTH0_AUDIENCE=https://vocab-be.ngocquach.com/" \
+            "AUTH0_CLAIM_NAMESPACE=https://vocab-be.ngocquach.com/" \
+            "FCM_PROJECT_ID=e2e-project" \
+            "FCM_CLIENT_EMAIL=e2e@e2e-project.iam.gserviceaccount.com" \
+            "FCM_PRIVATE_KEY=$FCM_KEY" \
+            "CLOUDINARY_URL=cloudinary://e2e-key:e2e-secret@e2e-cloud" \
+            "RESEND_API_KEY=re_e2e_fake_key" \
+            "QDRANT_URL=http://localhost:6333" \
+            "QDRANT_API_KEY=e2e-dummy" \
+            "GEMINI_API_KEY=e2e-dummy" \
+            "GROQ_API_KEY=e2e-dummy" \
+            "OPENROUTER_API_KEY=e2e-dummy" \
+            "OMNIROUTE_API_KEY=e2e-dummy" \
+            "CLOUDFLARE_AI_API_KEY=e2e-dummy" \
+            "CLOUDFLARE_ACCOUNT_ID=e2e-dummy" \
+            > be/.env.e2e
+
+          sed -e "s|^NEXT_PUBLIC_SUPABASE_ANON_KEY=.*|NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON|" \
+            -e '/^AUTH0_/d' \
+            fe/.env.e2e.example > fe/.env.e2e
+
+          # The example leaves the Auth0 app settings empty. Write them here. The secret comes from the repo secret.
+          [ -n "$AUTH0_CLIENT_SECRET" ] || { echo "AUTH0_CLIENT_SECRET is not set: add it as a repo secret" >&2; exit 1; }
+          printf '%s\n' \
+            "AUTH0_DOMAIN=vocab-development.jp.auth0.com" \
+            "AUTH0_CLIENT_ID=cP72UYNp4cOJgSCfmYdFFSL0i4EfDOwf" \
+            "AUTH0_AUDIENCE=https://vocab-be.ngocquach.com/" \
+            "AUTH0_CLIENT_SECRET=$AUTH0_CLIENT_SECRET" \
+            >> fe/.env.e2e
+
+      - name: Take screenshots
+        id: tests
+        working-directory: fe
+        env:
+          QA_SCREENSHOTS: '1'
+          # The spec fails unless e2e/qa-shots.json names this PR.
+          QA_PR_NUMBER: ${{ github.event.pull_request.number }}
+          E2E_BE_DIR: ${{ github.workspace }}/be
+          # process.loadEnvFile keeps these values over the empty lines in fe/.env.e2e.
+          E2E_AUTH0_USER_EMAIL: ${{ secrets.E2E_AUTH0_USER_EMAIL }}
+          E2E_AUTH0_USER_PASSWORD: ${{ secrets.E2E_AUTH0_USER_PASSWORD }}
+          E2E_AUTH0_ADMIN_EMAIL: ${{ secrets.E2E_AUTH0_ADMIN_EMAIL }}
+          E2E_AUTH0_ADMIN_PASSWORD: ${{ secrets.E2E_AUTH0_ADMIN_PASSWORD }}
+        run: pnpm exec playwright test --grep '@qa'
+
+      - name: Upload error context on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-error-context
+          path: fe/test-results/**/error-context.md
+          if-no-files-found: ignore
+
+      - name: Publish images
+        if: always()
+        working-directory: fe
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+        run: bash scripts/qa-publish.sh qa-screenshots "$PR_NUMBER" "$HEAD_SHA" "$RUNNER_TEMP/qa-comment.md" "$TEST_OUTCOME"
+
+      - name: Post PR comment
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          comment="$RUNNER_TEMP/qa-comment.md"
+          if [ ! -f "$comment" ]; then
+            echo "No comment to post."
+            exit 0
+          fi
+          # Update the comment from an earlier run in place, so the PR keeps one QA comment.
+          ids=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
+            --jq '.[] | select(.body | contains("<!-- qa-screenshots -->")) | .id')
+          id=${ids%%$'\n'*}
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${id}" -F "body=@${comment}" > /dev/null
+          else
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" -F "body=@${comment}" > /dev/null
+          fi
