@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { z } from 'zod';
 import { ADMIN_AUTH_FILE, AUTH_FILE } from './fixtures';
@@ -14,7 +15,24 @@ import { accessToken, isPlaceholder, PLACEHOLDERS, resolveShotPath } from './qa-
 const MANIFEST_FILE = path.resolve(__dirname, 'qa-shots.json');
 const OUT_DIR = path.resolve(__dirname, '..', 'qa-screenshots');
 const MAX_SHOTS = 5;
+const MAX_STEPS = 4;
 const VIEWPORT_HEIGHT = 900;
+
+// Named clicks a shot can ask for. Each one waits until the page shows what it leads to,
+// so the screenshot never catches a half-loaded state.
+const STEP_NAMES = ['start-review', 'show-answer'] as const;
+type TStep = (typeof STEP_NAMES)[number];
+
+async function runStep(page: Page, step: TStep): Promise<void> {
+  if (step === 'start-review') {
+    await page.getByRole('button', { name: /^Start \d+ questions?/ }).click();
+    await expect(page.getByRole('button', { name: /^Show answer/ })).toBeVisible();
+    return;
+  }
+
+  await page.getByRole('button', { name: /^Show answer/ }).click();
+  await expect(page.getByRole('button', { name: /^Good,/ })).toBeVisible();
+}
 
 const shotSchema = z.strictObject({
   name: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/, 'use lowercase letters, digits and dashes (max 40)'),
@@ -25,6 +43,8 @@ const shotSchema = z.strictObject({
       message: `unknown placeholder in path; use only ${PLACEHOLDERS.map(name => `{${name}}`).join(', ')}`,
     }),
   width: z.number().int().min(320).max(1920),
+  // Named clicks to make before the screenshot, in order. See STEPS below.
+  steps: z.array(z.enum(STEP_NAMES)).max(MAX_STEPS).optional(),
 });
 
 const manifestSchema = z.strictObject({
@@ -88,6 +108,9 @@ for (const [index, shot] of readShots().entries()) {
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
       // next-themes puts the `dark` class on <html>. Checking it keeps a dark page out of a light-mode set.
       await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
+      for (const step of shot.steps ?? []) {
+        await runStep(page, step);
+      }
       await page.evaluate(async () => {
         await document.fonts.ready;
       });
