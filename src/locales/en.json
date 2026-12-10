@@ -1511,7 +1511,8 @@
         "ratingGroup": "How well did you remember it?",
         "ratingAria": "{rating}, comes back in {interval}",
         "suggestedSuffix": ", suggested",
-        "suggestedBadge": "Suggested · "
+        "suggestedBadge": "Suggested · ",
+        "enterHint": "Press Enter to accept and continue"
       },
       "start": {
         "endedTitle": "This cycle has ended",

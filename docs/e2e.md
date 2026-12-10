@@ -37,6 +37,8 @@ A PR from this repo gets screenshots of its pages when it has `e2e/qa-shots.json
 - `name`: lowercase letters, digits and dashes. Unique within the file. It appears in the file name and the comment.
 - `path`: starts with `/`. Paths under `/admin` use the admin login. Other paths use the user login. The shot waits for an `h1` on the page.
 - `width`: 320 to 1920 px. Each shot is a full-page screenshot in a 900 px tall viewport.
+- Placeholders: `path` may use `{folderId}`, `{wordId}`, `{trainerId}` and `{typedTrainerId}`. The run creates one shared set of test data (a folder, two words, and two FSRS trainers: flip card and typed answer) and fills them in. For example, `"/vocab-trainer/{trainerId}/review"`. Other names fail the manifest check. The data is defined in `e2e/qa-seed.ts`. A PR adds a placeholder there only when its shot needs a kind of record that does not exist yet.
+- `steps` (optional): named clicks to make before the screenshot, in order, up to 4. `"start-review"` starts an FSRS review session and waits for the first card. `"show-answer"` reveals the answer on a flip card. `"check-typed"` types a wrong answer on a typed card and clicks Check. Each step waits for its result before the next one. The list is in `e2e/qa-screenshots.spec.ts` (`STEP_NAMES`).
 
 `.github/workflows/qa-screenshots.yml` then:
 

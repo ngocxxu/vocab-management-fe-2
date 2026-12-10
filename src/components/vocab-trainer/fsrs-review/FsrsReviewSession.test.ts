@@ -68,10 +68,44 @@ async function mount(items: TFsrsQueueItem[], questionType: EQuestionType.FLIP_C
 const byLabel = (prefix: string) => container.querySelector<HTMLButtonElement>(`button[aria-label^="${prefix}"]`);
 const byText = (text: string) => [...container.querySelectorAll('button')].find(b => b.textContent?.includes(text));
 
-async function pressKey(key: string) {
-  await act(async () => {
-    window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+/** Keys go to the page body unless a test names a target, as in a browser. Returns true when a handler cancelled the default action. */
+async function pressKey(key: string, options: { target?: EventTarget; repeat?: boolean; shiftKey?: boolean; ctrlKey?: boolean; isComposing?: boolean } = {}): Promise<boolean> {
+  const event = new KeyboardEvent('keydown', {
+    key,
+    repeat: options.repeat ?? false,
+    shiftKey: options.shiftKey ?? false,
+    ctrlKey: options.ctrlKey ?? false,
+    isComposing: options.isComposing ?? false,
+    bubbles: true,
+    cancelable: true,
   });
+  await act(async () => {
+    (options.target ?? document.body).dispatchEvent(event);
+  });
+
+  return event.defaultPrevented;
+}
+
+const HINT = 'Press Enter to accept and continue';
+
+function mockCheck(suggestedRating: 'AGAIN' | 'HARD' | 'GOOD') {
+  checkReviewAnswer.mockResolvedValue({ correctAnswers: ['quả táo', 'táo'], diff: [{ type: 'same', text: 'táo' }], suggestedRating });
+}
+
+/** Types the way a user does: through the native setter, which React listens to. */
+async function typeAnswer(text: string) {
+  const input = container.querySelector('input') as HTMLInputElement;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, text);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  return input;
+}
+
+async function checkTypedAnswer(text: string) {
+  await typeAnswer(text);
+  await click(byText('Check'));
 }
 
 async function click(element: Element | null | undefined) {
@@ -189,5 +223,182 @@ describe('fsrsReviewSession', () => {
     expect(checkReviewAnswer).toHaveBeenCalledWith('trainer-1', 'card-1', 'táo');
     expect(container.textContent).toContain('Accepted: quả táo, táo');
     expect(byLabel('Good')?.getAttribute('aria-label')).toContain('suggested');
+  });
+
+  it.each(['AGAIN', 'HARD', 'GOOD'] as const)('accepts the %s suggestion with Enter and moves on to the next card', async (suggestedRating) => {
+    mockCheck(suggestedRating);
+    await mount([makeItem(), makeItem({ cardId: 'card-2', frontText: ['pear'] })], EQuestionType.FILL_IN_THE_BLANK);
+    await checkTypedAnswer('táo');
+
+    expect(document.activeElement).toBe(document.body);
+    await pressKey('Enter');
+
+    expect(submitReviewAnswer).toHaveBeenCalledTimes(1);
+    expect(submitReviewAnswer).toHaveBeenCalledWith('trainer-1', expect.objectContaining({ cardId: 'card-1', rating: suggestedRating }));
+    expect(container.querySelector('h2')?.textContent).toBe('pear');
+  });
+
+  it('shows the Enter hint only with a suggestion, and links it from the suggested button', async () => {
+    mockCheck('GOOD');
+    await mount([makeItem()], EQuestionType.FILL_IN_THE_BLANK);
+    expect(container.textContent).not.toContain(HINT);
+
+    await checkTypedAnswer('táo');
+
+    const good = byLabel('Good');
+    expect(container.textContent).toContain(HINT);
+    expect(good?.className).toContain('ring-2');
+    expect(document.getElementById(good?.getAttribute('aria-describedby') ?? '')?.textContent).toBe(HINT);
+    expect(byLabel('Again')?.hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('shows no hint and rates nothing with Enter on a flip card once the answer is shown', async () => {
+    await mount([makeItem()]);
+    await pressKey(' ');
+    await pressKey('Enter');
+
+    expect(container.textContent).not.toContain(HINT);
+    expect(submitReviewAnswer).not.toHaveBeenCalled();
+  });
+
+  it('does not rate with Enter while the answer field has focus', async () => {
+    mockCheck('GOOD');
+    await mount([makeItem()], EQuestionType.FILL_IN_THE_BLANK);
+    const input = await typeAnswer('táo');
+
+    await pressKey('Enter', { target: input });
+    await click(byText('Check'));
+    input.focus();
+    await pressKey('Enter', { target: input });
+
+    expect(submitReviewAnswer).not.toHaveBeenCalled();
+  });
+
+  it('does not accept the suggestion with Enter on a focused rating button', async () => {
+    mockCheck('GOOD');
+    await mount([makeItem()], EQuestionType.FILL_IN_THE_BLANK);
+    await checkTypedAnswer('táo');
+    const hard = byLabel('Hard') as HTMLButtonElement;
+    hard.focus();
+
+    await pressKey('Enter', { target: hard });
+
+    expect(submitReviewAnswer).not.toHaveBeenCalled();
+  });
+
+  it('still rates with a click on another button after a suggestion', async () => {
+    mockCheck('GOOD');
+    await mount([makeItem()], EQuestionType.FILL_IN_THE_BLANK);
+    await checkTypedAnswer('táo');
+
+    await click(byLabel('Hard'));
+
+    expect(submitReviewAnswer).toHaveBeenCalledTimes(1);
+    expect(submitReviewAnswer).toHaveBeenCalledWith('trainer-1', expect.objectContaining({ cardId: 'card-1', rating: 'HARD' }));
+  });
+
+  it('rates once when Enter is pressed again while the first rating is being saved', async () => {
+    let finishSave: (outcome: { ended: boolean; result: object }) => void = () => {};
+    submitReviewAnswer.mockReturnValue(new Promise((resolve) => {
+      finishSave = resolve;
+    }));
+    mockCheck('GOOD');
+    await mount([makeItem()], EQuestionType.FILL_IN_THE_BLANK);
+    await checkTypedAnswer('táo');
+
+    await pressKey('Enter');
+    await pressKey('Enter');
+
+    expect(submitReviewAnswer).toHaveBeenCalledTimes(1);
+    await act(async () => finishSave({ ended: false, result: {} }));
+  });
+
+  it('ignores a held Enter, and cancels a repeated Enter in the next answer field', async () => {
+    mockCheck('GOOD');
+    await mount([makeItem(), makeItem({ cardId: 'card-2', frontText: ['pear'] })], EQuestionType.FILL_IN_THE_BLANK);
+    await checkTypedAnswer('táo');
+
+    await pressKey('Enter', { repeat: true });
+    expect(submitReviewAnswer).not.toHaveBeenCalled();
+
+    await pressKey('Enter');
+    expect(submitReviewAnswer).toHaveBeenCalledTimes(1);
+
+    const nextInput = container.querySelector('input') as HTMLInputElement;
+    expect(await pressKey('Enter', { target: nextInput, repeat: true })).toBe(true);
+    expect(submitReviewAnswer).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not rate with Enter in the retry round, where nothing is sent to the server', async () => {
+    mockCheck('AGAIN');
+    await mount([makeItem()], EQuestionType.FILL_IN_THE_BLANK);
+    await checkTypedAnswer('táo');
+    await pressKey('Enter');
+    expect(submitReviewAnswer).toHaveBeenCalledTimes(1);
+
+    await click(byText('Retry 1 missed'));
+    await checkTypedAnswer('táo');
+    await pressKey('Enter');
+
+    expect(submitReviewAnswer).toHaveBeenCalledTimes(1);
+    expect(container.textContent).not.toContain(HINT);
+  });
+
+  it('does not accept the suggestion with Enter while focus is outside the card, such as in an open menu', async () => {
+    mockCheck('GOOD');
+    await mount([makeItem()], EQuestionType.FILL_IN_THE_BLANK);
+    await checkTypedAnswer('táo');
+    const menu = document.createElement('div');
+    menu.setAttribute('role', 'menu');
+    menu.tabIndex = -1;
+    document.body.append(menu);
+    menu.focus();
+
+    await pressKey('Enter', { target: menu });
+    menu.remove();
+
+    expect(submitReviewAnswer).not.toHaveBeenCalled();
+  });
+
+  it('leaves Enter alone when another handler has already cancelled it', async () => {
+    const cancelKey = (event: KeyboardEvent) => event.preventDefault();
+    window.addEventListener('keydown', cancelKey);
+    mockCheck('GOOD');
+    await mount([makeItem()], EQuestionType.FILL_IN_THE_BLANK);
+    await checkTypedAnswer('táo');
+
+    await pressKey('Enter');
+    window.removeEventListener('keydown', cancelKey);
+
+    expect(submitReviewAnswer).not.toHaveBeenCalled();
+  });
+
+  it('does not accept the suggestion with Shift+Enter, Ctrl+Enter or while an IME is composing', async () => {
+    mockCheck('GOOD');
+    await mount([makeItem()], EQuestionType.FILL_IN_THE_BLANK);
+    await checkTypedAnswer('táo');
+
+    await pressKey('Enter', { shiftKey: true });
+    await pressKey('Enter', { ctrlKey: true });
+    await pressKey('Enter', { isComposing: true });
+
+    expect(submitReviewAnswer).not.toHaveBeenCalled();
+  });
+
+  it('keeps the card when the save fails, and a second Enter sends the same answer', async () => {
+    submitReviewAnswer.mockRejectedValueOnce(new Error('Network down'));
+    mockCheck('GOOD');
+    await mount([makeItem()], EQuestionType.FILL_IN_THE_BLANK);
+    await checkTypedAnswer('táo');
+
+    await pressKey('Enter');
+    expect(container.querySelector('h2')?.textContent).toBe('apple');
+    expect(toastError).toHaveBeenCalledTimes(1);
+
+    await pressKey('Enter');
+
+    expect(submitReviewAnswer).toHaveBeenCalledTimes(2);
+    const [first, second] = submitReviewAnswer.mock.calls.map(call => call[1].answerId);
+    expect(first).toBe(second);
   });
 });

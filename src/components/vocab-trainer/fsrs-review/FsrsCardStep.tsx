@@ -82,12 +82,16 @@ const FsrsCardStep: React.FC<FsrsCardStepProps> = ({ trainerId, item, questionTy
     try {
       setCheck(await checkReviewAnswer(trainerId, item.cardId, typed));
       setRevealed(true);
+      // Leave the read-only answer field so Enter reaches the key handler, which accepts the suggestion.
+      inputRef.current?.blur();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t('review.checkFailed'));
     } finally {
       setIsChecking(false);
     }
   };
+
+  const suggested = check?.suggestedRating;
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -101,6 +105,15 @@ const FsrsCardStep: React.FC<FsrsCardStepProps> = ({ trainerId, item, questionTy
         }
         return;
       }
+      if (event.key === 'Enter') {
+        // Enter accepts only when nothing has focus: an open menu, dialog, button or field keeps its own Enter.
+        // A key another handler already took is left alone, and a held key repeats, so only the first keydown counts.
+        if (variant === 'review' && suggested && !event.repeat && !event.isComposing && !event.shiftKey && !event.defaultPrevented && event.target === document.body) {
+          event.preventDefault();
+          void handleRate(suggested);
+        }
+        return;
+      }
       const rating = ratingForKey(event.key);
       if (rating && !isTypingTarget(event.target)) {
         event.preventDefault();
@@ -110,7 +123,7 @@ const FsrsCardStep: React.FC<FsrsCardStepProps> = ({ trainerId, item, questionTy
     window.addEventListener('keydown', handleKeyDown);
 
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [revealed, isTyped, handleRate]);
+  }, [revealed, isTyped, variant, suggested, handleRate]);
 
   return (
     <div className="w-full space-y-5">
@@ -156,6 +169,12 @@ const FsrsCardStep: React.FC<FsrsCardStepProps> = ({ trainerId, item, questionTy
             value={answer}
             onChange={event => setAnswer(event.target.value)}
             readOnly={revealed}
+            onKeyDown={(event) => {
+              // A held Enter carried over from the previous card would otherwise check an empty answer on this one.
+              if (event.key === 'Enter' && event.repeat) {
+                event.preventDefault();
+              }
+            }}
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}

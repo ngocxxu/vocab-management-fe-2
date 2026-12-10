@@ -1511,7 +1511,8 @@
         "ratingGroup": "Bạn nhớ câu này đến mức nào?",
         "ratingAria": "{rating}, sẽ quay lại sau {interval}",
         "suggestedSuffix": ", gợi ý",
-        "suggestedBadge": "Gợi ý · "
+        "suggestedBadge": "Gợi ý · ",
+        "enterHint": "Nhấn Enter để chấp nhận và tiếp tục"
       },
       "start": {
         "endedTitle": "Chu kỳ này đã kết thúc",

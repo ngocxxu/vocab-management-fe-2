@@ -1,0 +1,7 @@
+{
+  "pr": 64,
+  "shots": [
+    { "name": "fsrs-review", "path": "/vocab-trainer/{trainerId}/review", "width": 1440, "steps": ["start-review", "show-answer"] },
+    { "name": "fsrs-review-typed", "path": "/vocab-trainer/{typedTrainerId}/review", "width": 1440, "steps": ["start-review", "check-typed"] }
+  ]
+}
