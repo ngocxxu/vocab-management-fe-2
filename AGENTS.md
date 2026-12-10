@@ -72,7 +72,7 @@ Capture is off unless `SENTRY_ENABLED=true` (server) / `NEXT_PUBLIC_SENTRY_ENABL
 
 ## E2E
 
-Playwright (`pnpm test:e2e`) runs against the real backend and a dedicated database. It is local plus a scheduled workflow, never a push gate. Setup and ports: `docs/e2e.md`.
+Playwright (`pnpm test:e2e`) runs against the real backend and a dedicated database. The full suite runs locally or by hand in CI (`e2e.yml`), never as a push gate. A PR with `e2e/qa-shots.json` gets up to 5 light-mode screenshots on each push. Setup, ports and the screenshot flow: `docs/e2e.md`.
 
 ## Agent skills
 

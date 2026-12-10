@@ -1,0 +1,95 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { expect, test } from '@playwright/test';
+import { z } from 'zod';
+import { ADMIN_AUTH_FILE, AUTH_FILE } from './fixtures';
+
+// PR screenshots. Taken by .github/workflows/qa-screenshots.yml and by hand with
+// `QA_SCREENSHOTS=1 pnpm exec playwright test --grep @qa` (see docs/e2e.md).
+// Each PR lists its shots in e2e/qa-shots.json: at most 5, light mode only.
+// playwright.config.ts skips @qa tests unless QA_SCREENSHOTS is set, and the manifest is read only then.
+// The E2E database is reset on every run, so the screens show test data only.
+
+const MANIFEST_FILE = path.resolve(__dirname, 'qa-shots.json');
+const OUT_DIR = path.resolve(__dirname, '..', 'qa-screenshots');
+const MAX_SHOTS = 5;
+const VIEWPORT_HEIGHT = 900;
+
+const shotSchema = z.strictObject({
+  name: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/, 'use lowercase letters, digits and dashes (max 40)'),
+  path: z.string().regex(/^\/(?!\/)\S*$/, 'start with one "/" and use no spaces'),
+  width: z.number().int().min(320).max(1920),
+});
+
+const manifestSchema = z.strictObject({
+  pr: z.number().int().positive(),
+  shots: z.array(shotSchema).min(1).max(MAX_SHOTS),
+});
+
+type TShot = z.infer<typeof shotSchema>;
+
+// Reads the manifest only in QA mode, so a normal run never needs the file.
+function readShots(): TShot[] {
+  if (!process.env.QA_SCREENSHOTS) {
+    return [];
+  }
+
+  let raw: unknown;
+  try {
+    raw = JSON.parse(fs.readFileSync(MANIFEST_FILE, 'utf8'));
+  } catch (error: unknown) {
+    throw new Error(`QA: could not read ${MANIFEST_FILE} (see docs/e2e.md): ${String(error)}`);
+  }
+
+  const parsed = manifestSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new Error(`QA: invalid ${MANIFEST_FILE}:\n${z.prettifyError(parsed.error)}`);
+  }
+
+  const { pr, shots } = parsed.data;
+  const expectedPr = process.env.QA_PR_NUMBER;
+  if (expectedPr && pr !== Number(expectedPr)) {
+    throw new Error(`QA: ${MANIFEST_FILE} is for PR #${pr}, but this run is for PR #${expectedPr}. Set "pr" to this PR's number.`);
+  }
+
+  if (new Set(shots.map(shot => shot.name)).size !== shots.length) {
+    throw new Error(`QA: shot names in ${MANIFEST_FILE} must be unique`);
+  }
+
+  return shots;
+}
+
+// Names keep the manifest order (01-, 02-, ...), so the PR comment lists the shots in that order.
+function screenshotFile(shot: TShot, index: number): string {
+  return `${String(index + 1).padStart(2, '0')}-${shot.name}--${shot.width}.png`;
+}
+
+for (const [index, shot] of readShots().entries()) {
+  test.describe(shot.name, () => {
+    // Admin pages need the admin login. Every other page uses the user login.
+    test.use({
+      storageState: shot.path.startsWith('/admin') ? ADMIN_AUTH_FILE : AUTH_FILE,
+      viewport: { width: shot.width, height: VIEWPORT_HEIGHT },
+      colorScheme: 'light',
+    });
+
+    test(`${shot.name} @qa`, async ({ page }) => {
+      await page.goto(shot.path);
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+      // next-themes puts the `dark` class on <html>. Checking it keeps a dark page out of a light-mode set.
+      await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+      });
+
+      // Created here, not at import, so a normal run does not make the folder.
+      fs.mkdirSync(OUT_DIR, { recursive: true });
+      await page.screenshot({
+        path: path.join(OUT_DIR, screenshotFile(shot, index)),
+        fullPage: true,
+        animations: 'disabled',
+        caret: 'hide',
+      });
+    });
+  });
+}

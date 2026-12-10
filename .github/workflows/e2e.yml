@@ -2,9 +2,8 @@ name: E2E
 
 # Full-stack Playwright suite: this frontend + the real NestJS backend + a local Supabase.
 # Not part of the release pipeline (deploy.yml) and never blocks a push or merge.
+# Runs only when someone starts it by hand from the Actions tab.
 on:
-  schedule:
-    - cron: '0 20 */3 * *' # 03:00 Vietnam time, every 3rd day of the month
   workflow_dispatch:
     inputs:
       backend_ref:
@@ -105,9 +104,19 @@ jobs:
 
       - name: Start local Supabase
         working-directory: be
-        run: supabase start -x "$SUPABASE_EXCLUDE"
+        # supabase start prints the local keys. Keep that output out of the log. On failure, show only the
+        # last lines, and never a line that could hold a key, a secret, a token, a password or the DB URL.
+        run: |
+          LOG="$RUNNER_TEMP/supabase-start.log"
+          if ! supabase start -x "$SUPABASE_EXCLUDE" > "$LOG" 2>&1; then
+            grep -v -i -E 'key|secret|jwt|token|password|postgresql://' "$LOG" | tail -n 30 >&2 || true
+            exit 1
+          fi
 
       - name: Write E2E env files
+        env:
+          # Auth0 client secret of the frontend app. It must be a repo secret with this exact name.
+          AUTH0_CLIENT_SECRET: ${{ secrets.AUTH0_CLIENT_SECRET }}
         run: |
           STATUS=$(cd be && supabase status -o env 2>/dev/null)
           ANON=$(echo "$STATUS" | grep '^ANON_KEY=' | cut -d= -f2- | tr -d '"')
@@ -119,6 +128,7 @@ jobs:
           # are throwaway values made here, not secrets.
           # Qdrant and every AI provider key must also be present: without them the backend dies
           # at boot with a bare "Maximum call stack size exceeded" (any value works).
+          # The E2E login uses Auth0, so the backend must accept Auth0 tokens. The Auth0 values below are not secrets.
           FCM_KEY=$(openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 2>/dev/null | awk 'NF {printf "%s\\n",$0;}')
 
           printf '%s\n' \
@@ -145,6 +155,9 @@ jobs:
             "REMINDER_RECONCILIATION_ENABLED=false" \
             "JWT_SECRET=e2e-fake-jwt-secret-not-used-by-normal-requests" \
             "JWT_ISSUER=IssuerApplication" \
+            "AUTH0_ISSUER=https://vocab-development.jp.auth0.com/" \
+            "AUTH0_AUDIENCE=https://vocab-be.ngocquach.com/" \
+            "AUTH0_CLAIM_NAMESPACE=https://vocab-be.ngocquach.com/" \
             "FCM_PROJECT_ID=e2e-project" \
             "FCM_CLIENT_EMAIL=e2e@e2e-project.iam.gserviceaccount.com" \
             "FCM_PRIVATE_KEY=$FCM_KEY" \
@@ -160,24 +173,36 @@ jobs:
             "CLOUDFLARE_ACCOUNT_ID=e2e-dummy" \
             > be/.env.e2e
 
-          sed "s|^NEXT_PUBLIC_SUPABASE_ANON_KEY=.*|NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON|" \
+          sed -e "s|^NEXT_PUBLIC_SUPABASE_ANON_KEY=.*|NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON|" \
+            -e '/^AUTH0_/d' \
             fe/.env.e2e.example > fe/.env.e2e
+
+          # The example leaves the Auth0 app settings empty. Write them here. The secret comes from the repo secret.
+          [ -n "$AUTH0_CLIENT_SECRET" ] || { echo "AUTH0_CLIENT_SECRET is not set: add it as a repo secret" >&2; exit 1; }
+          printf '%s\n' \
+            "AUTH0_DOMAIN=vocab-development.jp.auth0.com" \
+            "AUTH0_CLIENT_ID=cP72UYNp4cOJgSCfmYdFFSL0i4EfDOwf" \
+            "AUTH0_AUDIENCE=https://vocab-be.ngocquach.com/" \
+            "AUTH0_CLIENT_SECRET=$AUTH0_CLIENT_SECRET" \
+            >> fe/.env.e2e
 
       - name: Run E2E tests
         working-directory: fe
         env:
           E2E_BE_DIR: ${{ github.workspace }}/be
+          # process.loadEnvFile keeps these values over the empty lines in fe/.env.e2e.
+          E2E_AUTH0_USER_EMAIL: ${{ secrets.E2E_AUTH0_USER_EMAIL }}
+          E2E_AUTH0_USER_PASSWORD: ${{ secrets.E2E_AUTH0_USER_PASSWORD }}
+          E2E_AUTH0_ADMIN_EMAIL: ${{ secrets.E2E_AUTH0_ADMIN_EMAIL }}
+          E2E_AUTH0_ADMIN_PASSWORD: ${{ secrets.E2E_AUTH0_ADMIN_PASSWORD }}
         run: pnpm test:e2e
 
-      - name: Upload Playwright report
+      - name: Upload error context on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-report
-          path: |
-            fe/playwright-report
-            fe/test-results
-          retention-days: 7
+          name: e2e-error-context
+          path: fe/test-results/**/error-context.md
           if-no-files-found: ignore
 
       - name: Notify Discord Failure
@@ -208,7 +233,6 @@ jobs:
                   { name: "Frontend", value: ("`" + $sha[0:7] + "`"), inline: true },
                   { name: "Backend ref", value: $backend, inline: true },
                   { name: "View Logs", value: ("[Click Here](" + $url + ")"), inline: true }
-                ],
-                footer: { text: "Report artifact kept 7 days" }
+                ]
               }]
             }' | curl -sf -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK"

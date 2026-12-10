@@ -23,7 +23,9 @@ export default defineConfig({
   workers: 1, // shared database
   retries: 0,
   reporter: [['list'], ['html', { open: 'never' }]],
-  use: { baseURL: 'http://localhost:3101', trace: 'retain-on-failure' },
+  // Traces store typed input and network requests, so they can hold passwords and session cookies.
+  // CI turns them off (GitHub Actions sets CI=true). Local runs keep a trace for each failed test.
+  use: { baseURL: 'http://localhost:3101', trace: process.env.CI ? 'off' : 'retain-on-failure' },
   webServer: [
     {
       // Backend on :3100 with a freshly migrated + seeded vocab_e2e database on every run.
@@ -49,6 +51,8 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], storageState: 'e2e/.auth/user.json' },
       dependencies: ['setup'],
+      // @qa tests take the PR screenshots (see docs/e2e.md). They run only when QA_SCREENSHOTS is set.
+      grepInvert: process.env.QA_SCREENSHOTS ? undefined : /@qa/,
     },
   ],
 });
