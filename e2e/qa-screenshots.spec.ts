@@ -3,6 +3,7 @@ import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { z } from 'zod';
 import { ADMIN_AUTH_FILE, AUTH_FILE } from './fixtures';
+import { accessToken, isPlaceholder, PLACEHOLDERS, resolveShotPath } from './qa-seed';
 
 // PR screenshots. Taken by .github/workflows/qa-screenshots.yml and by hand with
 // `QA_SCREENSHOTS=1 pnpm exec playwright test --grep @qa` (see docs/e2e.md).
@@ -17,7 +18,12 @@ const VIEWPORT_HEIGHT = 900;
 
 const shotSchema = z.strictObject({
   name: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/, 'use lowercase letters, digits and dashes (max 40)'),
-  path: z.string().regex(/^\/(?!\/)\S*$/, 'start with one "/" and use no spaces'),
+  // Placeholders such as {trainerId} are filled from the shared QA data. See e2e/qa-seed.ts.
+  path: z.string()
+    .regex(/^\/(?!\/)\S*$/, 'start with one "/" and use no spaces')
+    .refine(value => [...value.matchAll(/\{(\w+)\}/g)].every(match => isPlaceholder(match[1] ?? '')), {
+      message: `unknown placeholder in path; use only ${PLACEHOLDERS.map(name => `{${name}}`).join(', ')}`,
+    }),
   width: z.number().int().min(320).max(1920),
 });
 
@@ -73,8 +79,12 @@ for (const [index, shot] of readShots().entries()) {
       colorScheme: 'light',
     });
 
-    test(`${shot.name} @qa`, async ({ page }) => {
-      await page.goto(shot.path);
+    test(`${shot.name} @qa`, async ({ page, playwright }) => {
+      // Fills placeholders with the shared QA data first, so the page opens with real ids.
+      const url = await resolveShotPath(shot.path, () => playwright.request.newContext({
+        extraHTTPHeaders: { Authorization: `Bearer ${accessToken()}` },
+      }));
+      await page.goto(url);
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
       // next-themes puts the `dark` class on <html>. Checking it keeps a dark page out of a light-mode set.
       await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
