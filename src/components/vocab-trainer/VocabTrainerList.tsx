@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import type { TTrainerFormData } from '@/libs/validations/vocab-trainer';
 import type { TVocabTrainer, VocabTrainerListProps } from '@/types/vocab-trainer';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DangerTriangle, Pen } from '@solar-icons/react/ssr';
+import { Pen } from '@solar-icons/react/ssr';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -19,16 +19,15 @@ import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { Form } from '@/shared/ui/form';
-import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert';
 import { DataTable } from '@/shared/ui/table';
 import { getQuestionTypeLabelKey, QUESTION_TYPE_OPTIONS } from '@/constants/vocab-trainer';
 import { EFsrsDirection, EQuestionType, ETrainerMode } from '@/enum/vocab-trainer';
 import { CLASSIC_MAX_REPEAT, CLASSIC_SPACING_DAYS, createTrainerFormSchema, dateInputToEndsAt, endsAtToDateInput, FSRS_MAX_INTERVAL_DAYS } from '@/libs/validations/vocab-trainer';
 import { useApiPagination, useBulkDelete, useDialogState } from '@/hooks';
-import { getExamCooldownRemainingSeconds } from '@/utils/exam-cooldown';
 import { buildCreateVocabTrainerPayload, buildUpdateVocabTrainerPayload } from '@/utils/vocab-trainer-payload';
 import AddVocabTrainerDialog from './AddVocabTrainerDialog';
 import CloneTrainerDialog from './CloneTrainerDialog';
+import ExamCooldownAlert from './ExamCooldownAlert';
 import ExamLauncher from './ExamLauncher';
 import FsrsTrainerActions from './FsrsTrainerActions';
 import FsrsTrainerStatus from './FsrsTrainerStatus';
@@ -77,7 +76,6 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
   const questionTypeFilterOptions = QUESTION_TYPE_OPTIONS.map(option => ({ value: option.value, label: t(option.labelKey) }));
   const [isMounted, setIsMounted] = useState(false);
   const [cachedLanguageFolders, setCachedLanguageFolders] = useState<any[]>([]);
-  const [cooldownRemaining, setCooldownRemaining] = useState(0);
   const user = currentUser ?? null;
 
   const { pagination, handlers } = useApiPagination({
@@ -102,10 +100,6 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
   const currentPage = initialData?.currentPage || 1;
   const isLoading = false;
   const isError = Boolean(loadError);
-
-  const checkCooldown = useCallback(() => {
-    setCooldownRemaining(getExamCooldownRemainingSeconds());
-  }, []);
 
   const [srsDefaults, setSrsDefaults] = useState<TSrsDefaults | undefined>();
   const [isSrsDefaultsLoading, setIsSrsDefaultsLoading] = useState(true);
@@ -134,14 +128,6 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
     setIsMounted(true);
   }, []);
 
-  useEffect(() => {
-    checkCooldown();
-    const interval = setInterval(() => {
-      checkCooldown();
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [checkCooldown]);
-
   const { handleSort, handlePageChange } = handlers;
 
   const resetForm = () => {
@@ -156,6 +142,8 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
     },
   });
   const setCreateDialogOpen = dialogState.setOpen;
+  // A plain function, so handleEdit below does not depend on the whole dialogState object.
+  const { handleEdit: openDialogForEdit } = dialogState;
 
   const problematicPresetConsumedRef = useRef(false);
 
@@ -289,7 +277,7 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
 
   const handleEdit = useCallback(
     (item: TVocabTrainer) => {
-      dialogState.handleEdit(item);
+      openDialogForEdit(item);
 
       const endsAt = endsAtToDateInput(item.fsrsEndsAt);
       setOriginalEndsAt(endsAt);
@@ -310,7 +298,7 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
         fsrsEndsAt: endsAt,
       });
     },
-    [form, dialogState],
+    [form, openDialogForEdit],
   );
 
   const handleCloseDialog = () => {
@@ -627,18 +615,7 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
               onBulkDelete={bulkDelete.handleBulkDelete}
             />
 
-            {cooldownRemaining > 0 && (
-              <Alert className="border-border bg-warning/15">
-                <DangerTriangle className="size-5 text-warning" />
-                <AlertTitle>{t('trainer.cooldown.title')}</AlertTitle>
-                <AlertDescription>
-                  {t.rich('trainer.cooldown.body', {
-                    seconds: cooldownRemaining,
-                    strong: chunks => <strong>{chunks}</strong>,
-                  })}
-                </AlertDescription>
-              </Alert>
-            )}
+            <ExamCooldownAlert />
           </>
         )}
       </div>

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 type UseDialogStateOptions<T> = {
   onClose?: () => void;
@@ -21,23 +21,27 @@ export const useDialogState = <T>(
   const [open, setOpen] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [editingItem, setEditingItem] = useState<T | null>(null);
+  // Callers often pass a new options object on every render. Keep the latest one in a ref, so the
+  // handlers below stay the same function between renders.
+  const optionsRef = useRef(options);
 
-  const handleEdit = useCallback(
-    (item: T) => {
-      setEditingItem(item);
-      setEditMode(true);
-      setOpen(true);
-      options?.onEdit?.(item);
-    },
-    [options],
-  );
+  useEffect(() => {
+    optionsRef.current = options;
+  }, [options]);
+
+  const handleEdit = useCallback((item: T) => {
+    setEditingItem(item);
+    setEditMode(true);
+    setOpen(true);
+    optionsRef.current?.onEdit?.(item);
+  }, []);
 
   const handleClose = useCallback(() => {
     setOpen(false);
     setEditMode(false);
     setEditingItem(null);
-    options?.onClose?.();
-  }, [options]);
+    optionsRef.current?.onClose?.();
+  }, []);
 
   const reset = useCallback(() => {
     setEditMode(false);
