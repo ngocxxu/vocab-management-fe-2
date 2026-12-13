@@ -143,7 +143,7 @@ export function ConnectAiPage({ readiness, serverUrl }: TConnectAiPageProps) {
           {activeStep === 3 && (
             <>
               <CopyField label={t('tryIt.title')} value={t('tryIt.prompt')} />
-              <p className="text-sm text-muted-foreground">{t('readOnly')}</p>
+              <p className="text-sm text-muted-foreground">{t('aiAccess')}</p>
             </>
           )}
         </section>

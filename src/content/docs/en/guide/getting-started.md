@@ -9,7 +9,7 @@ Vocab helps you learn words in more than one language. You keep your words in fo
 - Dashboard shows your progress and the words that need review.
 - Subjects let you group words by topic.
 - Notifications show reminders and updates.
-- Connect AI lets ChatGPT and Claude read your words. Writing from AI tools is not available yet.
+- Connect AI lets ChatGPT and Claude read, add, change and delete your words.
 
 ![Dashboard page with the sidebar on the left, showing the Main Menu and Settings groups.](/docs/guide/dashboard-1.png)
 

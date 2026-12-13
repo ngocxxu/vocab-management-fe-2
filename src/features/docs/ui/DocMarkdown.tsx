@@ -1,6 +1,8 @@
 import type { Components } from 'react-markdown';
+import { isValidElement } from 'react';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
+import { MermaidDiagram } from './MermaidDiagram';
 
 const linkClass = 'font-medium text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary';
 
@@ -49,6 +51,18 @@ const components: Components = {
       {children}
     </blockquote>
   ),
+  pre: ({ children }) => {
+    // A mermaid block becomes a diagram, so it must not sit inside a <pre>.
+    if (isValidElement<{ className?: unknown; children?: unknown }>(children) && String(children.props.className ?? '').includes('language-mermaid')) {
+      return <MermaidDiagram chart={String(children.props.children ?? '').trim()} />;
+    }
+
+    return (
+      <pre className="mb-5 overflow-x-auto rounded-xl border border-border bg-muted p-4 text-sm leading-relaxed text-foreground [&_code]:bg-transparent [&_code]:p-0">
+        {children}
+      </pre>
+    );
+  },
   code: ({ children }) => (
     <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.9em] text-foreground">{children}</code>
   ),

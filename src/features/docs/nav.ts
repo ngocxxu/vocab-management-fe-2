@@ -30,6 +30,11 @@ export const DOC_PAGES: readonly TDocPage[] = [
   { section: 'guide', slug: 'notifications' },
   { section: 'guide', slug: 'profile' },
   { section: 'guide', slug: 'connect-ai' },
+  { section: 'architecture', slug: 'overview' },
+  { section: 'architecture', slug: 'frontend' },
+  { section: 'architecture', slug: 'backend' },
+  { section: 'architecture', slug: 'infrastructure' },
+  { section: 'architecture', slug: 'key-decisions' },
 ];
 
 // Looks up the allowlist only, so URL input never becomes a file path.
