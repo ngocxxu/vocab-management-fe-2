@@ -1775,7 +1775,7 @@
       "note": "On Team or Enterprise, an owner adds it first under Organization settings > Connectors. Then members click Connect on the connector labeled Custom.",
       "learnMore": "Claude help: custom connectors"
     },
-    "readOnly": "Only list_vocab (read your vocab) works today. Writing from AI tools is not available yet.",
+    "aiAccess": "AI tools can read, add, change and delete your words. They can create folders and subjects, but not delete them. Deleting a word cannot be undone.",
     "logo": {
       "title": "Vocab logo",
       "hint": "Some connector forms ask for an icon. Download the logo that fits your background, then upload it when you add the MCP server.",

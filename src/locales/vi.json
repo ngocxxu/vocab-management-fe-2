@@ -1775,7 +1775,7 @@
       "note": "Với gói Team hoặc Enterprise, chủ tổ chức thêm connector trước trong Organization settings > Connectors. Sau đó thành viên bấm Connect ở connector có nhãn Custom.",
       "learnMore": "Trợ giúp Claude: custom connectors"
     },
-    "readOnly": "Hiện chỉ có list_vocab (đọc từ vựng). Ghi từ công cụ AI chưa có.",
+    "aiAccess": "Công cụ AI có thể đọc, thêm, sửa và xóa từ của bạn. Chúng có thể tạo thư mục và chủ đề, nhưng không thể xóa chúng. Xóa một từ không thể hoàn tác.",
     "logo": {
       "title": "Logo Vocab",
       "hint": "Một số form kết nối yêu cầu icon. Tải logo hợp với nền bạn dùng, rồi tải lên khi thêm máy chủ MCP.",

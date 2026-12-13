@@ -1,12 +1,12 @@
 # Kết nối AI
 
-Kết nối AI cho phép ChatGPT và Claude đọc các từ Vocab của bạn. Trang này dùng MCP, một cách chuẩn để nối công cụ AI với ứng dụng.
+Kết nối AI cho phép ChatGPT và Claude đọc, thêm, sửa và xóa các từ Vocab của bạn. Trang này dùng MCP, một cách chuẩn để nối công cụ AI với ứng dụng.
 
 ## Trang này làm gì
 
 - Kiểm tra gói, quyền MCP và URL máy chủ đã sẵn sàng chưa.
 - Hướng dẫn kết nối với ChatGPT và Claude.
-- Cho công cụ AI đọc từ vựng của bạn. Ghi từ công cụ AI chưa có.
+- Cho công cụ AI đọc từ vựng của bạn, thêm, sửa và xóa từ, và tạo thư mục và chủ đề.
 
 ![Trang Kết nối AI với Gói, Quyền MCP và URL máy chủ đều sẵn sàng, cùng bốn bước thiết lập.](/docs/guide/connect-ai-1.png)
 
@@ -26,6 +26,10 @@ Kết nối AI cho phép ChatGPT và Claude đọc các từ Vocab của bạn. 
 - Nếu một dòng chưa sẵn sàng, hãy sửa dòng đó trước.
 - Với gói Team hoặc Enterprise của Claude, chủ tổ chức thêm connector trước. Sau đó thành viên bấm Connect ở connector có nhãn Custom.
 - Nếu công cụ AI ngừng hoạt động hoặc yêu cầu đăng nhập lại, xóa connector, thêm lại, rồi đăng nhập.
+- Công cụ AI không xóa được thư mục hoặc chủ đề. Hãy xóa chúng trong ứng dụng.
+- Xóa một từ không thể hoàn tác. Từ đang nằm trong bộ luyện tập thì không xóa được. Hãy gỡ từ khỏi bộ luyện tập đó trong ứng dụng trước.
+- Thêm từ cũng theo giới hạn gói của bạn, giống như trong ứng dụng.
+- Nếu một công cụ AI chỉ đọc được từ của bạn, hãy xóa connector rồi thêm lại. Sau đó màn hình cấp quyền sẽ hỏi bạn có cho phép sửa và xóa từ không. Chỉ cho phép khi bạn muốn.
 
 ## Trang liên quan
 

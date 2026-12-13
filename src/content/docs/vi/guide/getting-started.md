@@ -9,7 +9,7 @@ Vocab giúp bạn học từ vựng bằng nhiều ngôn ngữ. Bạn lưu từ 
 - Bảng điều khiển hiển thị tiến độ và các từ cần ôn lại.
 - Chủ đề giúp bạn nhóm từ theo chủ đề.
 - Thông báo hiển thị nhắc nhở và cập nhật.
-- Kết nối AI cho phép ChatGPT và Claude đọc từ của bạn. Hiện chưa cho phép công cụ AI ghi từ.
+- Kết nối AI cho phép ChatGPT và Claude đọc, thêm, sửa và xóa từ của bạn.
 
 ![Trang bảng điều khiển với thanh bên bên trái, gồm nhóm Menu chính và Cài đặt.](/docs/guide/dashboard-1.png)
 
