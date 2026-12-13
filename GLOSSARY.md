@@ -40,3 +40,13 @@ _Avoid_: Card, Feed view
 **Text Source**:
 The source-language text of a vocab word.
 _Avoid_: Source text
+
+## Docs
+
+**Guide**:
+Public pages that tell a user what each screen does and how to use it, including its business rules.
+_Avoid_: Help, Manual
+
+**Architecture**:
+Public pages that tell a developer or interviewer how the project is built and deployed.
+_Avoid_: Docs (that names the whole area, Guide and Architecture together)

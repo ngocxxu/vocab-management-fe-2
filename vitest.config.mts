@@ -5,6 +5,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}'],
-    coverage: { provider: 'v8', include: ['src/**'], reporter: ['text', 'lcov'] },
+    // Guide Markdown under src/content is read at runtime, not run as code, so keep it out of coverage.
+    coverage: { provider: 'v8', include: ['src/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}'], reporter: ['text', 'lcov'] },
   },
 });

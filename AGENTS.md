@@ -66,6 +66,12 @@ Refresh tokens rotate, so concurrent refreshes race. All refresh paths (`src/pro
 - Dockerfile output tracing (`outputFileTracingRoot/Includes`) fixes a Sentry `clientReferenceManifest` failure; keep it.
 - Version-bump commits carry `[skip ci]` to stop release loops; commits follow Conventional Commits (commitlint).
 
+## Public docs
+
+`/docs` is public. Guide pages live in `src/content/docs/{en,vi}/guide/` and explain what each screen does for users. They are read from disk at request time, and `next.config.ts` ships them with the standalone build through `outputFileTracingIncludes`. When a screen's behaviour changes, update its Guide page in both `en` and `vi` in the same PR. `src/features/docs/services/server/load-doc.test.ts` fails when a page is missing either language.
+
+New screenshots in `public/docs/guide/` need a matching entry in `DOC_IMAGE_SIZES` in `src/features/docs/ui/DocMarkdown.tsx`, so the page reserves their space before the image loads.
+
 ## Sentry
 
 Capture is off unless `SENTRY_ENABLED=true` (server) / `NEXT_PUBLIC_SENTRY_ENABLED=true` (browser). The DSN is a destination, never a switch. `Sentry.init` is called unconditionally with `enabled`; payloads are scrubbed by allowlist. Read `docs/sentry.md` before changing `src/instrumentation*.ts`, `src/libs/sentry-*.ts` or `next.config.ts` Sentry options.

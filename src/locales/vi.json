@@ -224,7 +224,8 @@
       "connectAi": "Kết nối AI",
       "more": "Thêm",
       "primary": "Điều hướng chính",
-      "admin": "Quản trị"
+      "admin": "Quản trị",
+      "docs": "Tài liệu"
     },
     "sidebar": {
       "mainMenu": "Menu chính",
@@ -958,7 +959,8 @@
       "pricing": "Bảng giá",
       "signIn": "Đăng nhập",
       "getStarted": "Bắt đầu",
-      "languageLabel": "Ngôn ngữ"
+      "languageLabel": "Ngôn ngữ",
+      "docs": "Tài liệu"
     },
     "hero": {
       "badge": "Quản lý từ vựng chuyên nghiệp",
@@ -2315,5 +2317,12 @@
         "failed": "Không cập nhật được cài đặt hệ thống"
       }
     }
+  },
+  "docs": {
+    "title": "Tài liệu",
+    "sidebarLabel": "Tài liệu",
+    "guide": "Hướng dẫn",
+    "architecture": "Kiến trúc",
+    "openApp": "Mở ứng dụng"
   }
 }

@@ -66,7 +66,7 @@ export default function LandingFooter({ logoSrc }: Readonly<{ logoSrc: string }>
             <ul className="mt-3 space-y-2">
               <li>
                 <Link
-                  href="#"
+                  href="/docs"
                   className="text-sm text-foreground hover:text-primary"
                 >
                   {t('helpCenter')}

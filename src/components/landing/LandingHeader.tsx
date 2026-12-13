@@ -48,6 +48,12 @@ export default function LandingHeader({ logoSrc }: Readonly<{ logoSrc: string }>
           >
             {t('pricing')}
           </Link>
+          <Link
+            href="/docs"
+            className="text-sm font-medium text-muted-foreground hover:text-foreground"
+          >
+            {t('docs')}
+          </Link>
           <span className="h-4 w-px bg-border" aria-hidden />
           <LandingLocaleSwitch />
           <a

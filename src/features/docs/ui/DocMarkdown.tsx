@@ -1,0 +1,80 @@
+import type { Components } from 'react-markdown';
+import Link from 'next/link';
+import ReactMarkdown from 'react-markdown';
+
+const linkClass = 'font-medium text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary';
+
+type TDocImageSize = {
+  width: number;
+  height: number;
+};
+
+// Pixel size of each screenshot in public/docs/guide. Explicit sizes let the
+// browser reserve the space before the image loads, so the page does not jump.
+const DOC_IMAGE_SIZES: Record<string, TDocImageSize> = {
+  '/docs/guide/classic-trainer-1.png': { width: 336, height: 650 },
+  '/docs/guide/connect-ai-1.png': { width: 1456, height: 816 },
+  '/docs/guide/dashboard-1.png': { width: 1568, height: 646 },
+  '/docs/guide/dashboard-2.png': { width: 1184, height: 130 },
+  '/docs/guide/library-1.png': { width: 1456, height: 816 },
+  '/docs/guide/notifications-1.png': { width: 1456, height: 816 },
+  '/docs/guide/profile-1.png': { width: 1456, height: 816 },
+  '/docs/guide/profile-2.png': { width: 1456, height: 816 },
+  '/docs/guide/spaced-repetition-1.png': { width: 1456, height: 738 },
+  '/docs/guide/subjects-1.png': { width: 1456, height: 748 },
+  '/docs/guide/vocab-list-1.png': { width: 1568, height: 420 },
+};
+
+const components: Components = {
+  h1: ({ children }) => (
+    <h1 className="mb-6 text-4xl font-bold tracking-tight text-foreground">{children}</h1>
+  ),
+  h2: ({ children }) => (
+    <h2 className="mt-12 mb-4 border-t border-border pt-8 text-2xl font-semibold text-foreground">{children}</h2>
+  ),
+  h3: ({ children }) => (
+    <h3 className="mt-8 mb-3 text-lg font-semibold text-foreground">{children}</h3>
+  ),
+  p: ({ children }) => <p className="mb-5 leading-relaxed text-muted-foreground">{children}</p>,
+  ul: ({ children }) => (
+    <ul className="mb-5 list-disc space-y-2 pl-6 text-muted-foreground marker:text-primary">{children}</ul>
+  ),
+  ol: ({ children }) => (
+    <ol className="mb-5 list-decimal space-y-2 pl-6 text-muted-foreground marker:text-primary">{children}</ol>
+  ),
+  li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+  strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
+  blockquote: ({ children }) => (
+    <blockquote className="mb-5 rounded-r-xl border-l-4 border-primary bg-muted/40 px-5 py-3 text-foreground">
+      {children}
+    </blockquote>
+  ),
+  code: ({ children }) => (
+    <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.9em] text-foreground">{children}</code>
+  ),
+  img: ({ src, alt }) => {
+    const imageSrc = typeof src === 'string' ? src : '';
+    const size: TDocImageSize | undefined = DOC_IMAGE_SIZES[imageSrc];
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- Guide screenshots are static files with explicit sizes; the image optimizer is not needed
+      <img
+        src={imageSrc}
+        alt={alt ?? ''}
+        width={size?.width}
+        height={size?.height}
+        loading="lazy"
+        decoding="async"
+        className="mb-5 h-auto max-w-full rounded-xl border border-border"
+      />
+    );
+  },
+  a: ({ href = '', children }) => (
+    /^https?:\/\//.test(href)
+      ? <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>{children}</a>
+      : <Link href={href} className={linkClass}>{children}</Link>
+  ),
+};
+
+export function DocMarkdown({ markdown }: Readonly<{ markdown: string }>) {
+  return <ReactMarkdown components={components}>{markdown}</ReactMarkdown>;
+}

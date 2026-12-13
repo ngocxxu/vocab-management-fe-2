@@ -224,7 +224,8 @@
       "connectAi": "Connect AI",
       "more": "More",
       "primary": "Primary",
-      "admin": "Admin"
+      "admin": "Admin",
+      "docs": "Docs"
     },
     "sidebar": {
       "mainMenu": "Main Menu",
@@ -958,7 +959,8 @@
       "pricing": "Pricing",
       "signIn": "Sign In",
       "getStarted": "Get Started",
-      "languageLabel": "Language"
+      "languageLabel": "Language",
+      "docs": "Docs"
     },
     "hero": {
       "badge": "Professional vocabulary management",
@@ -2315,5 +2317,12 @@
         "failed": "Could not update system settings"
       }
     }
+  },
+  "docs": {
+    "title": "Docs",
+    "sidebarLabel": "Documentation",
+    "guide": "Guide",
+    "architecture": "Architecture",
+    "openApp": "Open app"
   }
 }
