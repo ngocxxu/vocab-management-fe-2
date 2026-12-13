@@ -6,6 +6,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { isAdmin } from '@/utils/is-admin';
 import {
   Bell,
+  Book,
   Bookmark,
   HomeSmile,
   Key,
@@ -34,6 +35,7 @@ const settingsMenuItems: MenuItem[] = [
   { id: 'notifications', path: '/notifications', labelKey: 'nav.notifications', icon: <Bell size={20} weight="BoldDuotone" /> },
   { id: 'api-keys', path: '/api-keys', labelKey: 'nav.apiKeys', icon: <Key size={20} weight="BoldDuotone" /> },
   { id: 'connect-ai', path: '/connect-ai', labelKey: 'nav.connectAi', icon: <LinkRound size={20} weight="BoldDuotone" /> },
+  { id: 'docs', path: '/docs', labelKey: 'nav.docs', icon: <Book size={20} weight="BoldDuotone" /> },
   { id: 'admin', path: '/admin', labelKey: 'nav.admin', icon: <ShieldUser size={20} weight="BoldDuotone" /> },
 ];
 

@@ -23,6 +23,8 @@ const baseConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname, './'),
   outputFileTracingIncludes: {
     '/**': ['./.next/server/app/**/*_client-reference-manifest.js'],
+    // Docs pages read their Markdown from disk at request time, which file tracing cannot see. Ship it in the standalone build.
+    '/docs/**': ['./src/content/docs/**/*'],
   },
   // Configure external image domains
   images: {
