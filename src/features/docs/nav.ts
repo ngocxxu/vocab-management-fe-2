@@ -30,9 +30,13 @@ export const DOC_PAGES: readonly TDocPage[] = [
   { section: 'guide', slug: 'notifications' },
   { section: 'guide', slug: 'profile' },
   { section: 'guide', slug: 'connect-ai' },
+  { section: 'guide', slug: 'mobile-app' },
+  { section: 'guide', slug: 'browser-extension' },
   { section: 'architecture', slug: 'overview' },
   { section: 'architecture', slug: 'frontend' },
   { section: 'architecture', slug: 'backend' },
+  { section: 'architecture', slug: 'mobile' },
+  { section: 'architecture', slug: 'extension' },
   { section: 'architecture', slug: 'infrastructure' },
   { section: 'architecture', slug: 'key-decisions' },
 ];
