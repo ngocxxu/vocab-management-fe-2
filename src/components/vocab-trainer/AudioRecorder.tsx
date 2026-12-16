@@ -13,6 +13,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { useAudioLevel } from '@/hooks/useAudioLevel';
+import { checkRecording, isSilentPeak, toLevelBarRatio } from '@/utils/audio-level';
+
+/** How long "Test mic" listens, in milliseconds. */
+const TEST_MIC_DURATION_MS = 3000;
+
+type TMicTestResult = 'ok' | 'silent' | 'unavailable';
+type TBlockReason = 'tooShort' | 'silent';
 
 const AudioRecorder: React.FC<AudioRecorderProps> = ({ onRecordingComplete, onReset }) => {
   const t = useTranslations('trainer.recorder');
@@ -22,6 +30,9 @@ const AudioRecorder: React.FC<AudioRecorderProps> = ({ onRecordingComplete, onRe
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [duration, setDuration] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isTestingMic, setIsTestingMic] = useState(false);
+  const [micTestResult, setMicTestResult] = useState<TMicTestResult | null>(null);
+  const [blockReason, setBlockReason] = useState<TBlockReason | null>(null);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -29,6 +40,10 @@ const AudioRecorder: React.FC<AudioRecorderProps> = ({ onRecordingComplete, onRe
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const durationIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const startTimeRef = useRef<number>(0);
+  const activeSecondsRef = useRef(0);
+  const micTestTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const { level, start: startMeter, stop: stopMeter, getPeak } = useAudioLevel();
 
   const formatTime = (seconds: number): string => {
     const mins = Math.floor(seconds / 60);
@@ -36,10 +51,18 @@ const AudioRecorder: React.FC<AudioRecorderProps> = ({ onRecordingComplete, onRe
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
+  const releaseStream = useCallback(() => {
+    streamRef.current?.getTracks().forEach(track => track.stop());
+  }, []);
+
   const startRecording = useCallback(async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
+      setBlockReason(null);
+      setMicTestResult(null);
+      // Tracks the peak level for the whole recording, checked on stop.
+      const meterActive = startMeter(stream);
 
       const mediaRecorder = new MediaRecorder(stream, {
         mimeType: 'audio/webm;codecs=opus',
@@ -47,6 +70,7 @@ const AudioRecorder: React.FC<AudioRecorderProps> = ({ onRecordingComplete, onRe
 
       mediaRecorderRef.current = mediaRecorder;
       audioChunksRef.current = [];
+      activeSecondsRef.current = 0;
 
       mediaRecorder.ondataavailable = (event) => {
         if (event.data.size > 0) {
@@ -56,14 +80,25 @@ const AudioRecorder: React.FC<AudioRecorderProps> = ({ onRecordingComplete, onRe
 
       mediaRecorder.onstop = () => {
         const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        const check = checkRecording({
+          durationSeconds: activeSecondsRef.current,
+          peakLevel: meterActive ? getPeak() : null,
+        });
+        stopMeter();
+
+        if (!check.ok) {
+          // Blocked: do not send it. The idle view comes back so the user can record again.
+          releaseStream();
+          setBlockReason(check.reason);
+          setDuration(0);
+          return;
+        }
+
         setRecordedBlob(blob);
         const url = URL.createObjectURL(blob);
         setAudioUrl(url);
         onRecordingComplete(blob);
-
-        if (streamRef.current) {
-          streamRef.current.getTracks().forEach(track => track.stop());
-        }
+        releaseStream();
       };
 
       mediaRecorder.start();
@@ -73,14 +108,44 @@ const AudioRecorder: React.FC<AudioRecorderProps> = ({ onRecordingComplete, onRe
 
       durationIntervalRef.current = setInterval(() => {
         if (mediaRecorder.state === 'recording') {
-          setDuration(Math.floor((Date.now() - startTimeRef.current) / 1000));
+          activeSecondsRef.current = (Date.now() - startTimeRef.current) / 1000;
+          setDuration(Math.floor(activeSecondsRef.current));
         }
       }, 100);
     } catch (error) {
       console.error('Error accessing microphone:', error);
+      stopMeter();
       toast.error(t('micError'));
     }
-  }, [onRecordingComplete, t]);
+  }, [getPeak, onRecordingComplete, releaseStream, startMeter, stopMeter, t]);
+
+  const testMic = useCallback(async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      setBlockReason(null);
+      setMicTestResult(null);
+
+      if (!startMeter(stream)) {
+        releaseStream();
+        setMicTestResult('unavailable');
+        return;
+      }
+
+      setIsTestingMic(true);
+      micTestTimerRef.current = setTimeout(() => {
+        const peak = getPeak();
+        stopMeter();
+        releaseStream();
+        micTestTimerRef.current = null;
+        setIsTestingMic(false);
+        setMicTestResult(isSilentPeak(peak) ? 'silent' : 'ok');
+      }, TEST_MIC_DURATION_MS);
+    } catch (error) {
+      console.error('Error accessing microphone:', error);
+      toast.error(t('micError'));
+    }
+  }, [getPeak, releaseStream, startMeter, stopMeter, t]);
 
   const pauseRecording = useCallback(() => {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
@@ -96,15 +161,16 @@ const AudioRecorder: React.FC<AudioRecorderProps> = ({ onRecordingComplete, onRe
     if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'paused') {
       mediaRecorderRef.current.resume();
       setIsPaused(false);
-      startTimeRef.current = Date.now() - duration * 1000;
+      startTimeRef.current = Date.now() - activeSecondsRef.current * 1000;
 
       durationIntervalRef.current = setInterval(() => {
         if (mediaRecorderRef.current?.state === 'recording') {
-          setDuration(Math.floor((Date.now() - startTimeRef.current) / 1000));
+          activeSecondsRef.current = (Date.now() - startTimeRef.current) / 1000;
+          setDuration(Math.floor(activeSecondsRef.current));
         }
       }, 100);
     }
-  }, [duration]);
+  }, []);
 
   const stopRecording = useCallback(() => {
     if (mediaRecorderRef.current) {
@@ -158,6 +224,17 @@ const AudioRecorder: React.FC<AudioRecorderProps> = ({ onRecordingComplete, onRe
     };
   }, [audioUrl]);
 
+  useEffect(() => {
+    return () => {
+      if (micTestTimerRef.current) {
+        clearTimeout(micTestTimerRef.current);
+      }
+      stopMeter();
+    };
+  }, [stopMeter]);
+
+  const levelRatio = toLevelBarRatio(level);
+
   return (
     <Card className="border border-border bg-card">
       <CardContent className="p-6">
@@ -176,11 +253,61 @@ const AudioRecorder: React.FC<AudioRecorderProps> = ({ onRecordingComplete, onRe
                     )}
                   </div>
 
+                  {isTestingMic && (
+                    <div className="space-y-2">
+                      <p className="text-center text-sm text-muted-foreground">
+                        {t('testMicListening')}
+                      </p>
+                      <div
+                        role="meter"
+                        aria-label={t('testMicLevelAria')}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.round(levelRatio * 100)}
+                        className="h-2 w-full overflow-hidden rounded-full bg-secondary"
+                      >
+                        <div
+                          className="h-full w-full origin-left bg-primary"
+                          style={{ transform: `scaleX(${levelRatio})` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {micTestResult && !isTestingMic && (
+                    <p
+                      role="status"
+                      className={`text-center text-sm font-medium ${micTestResult === 'ok' ? 'text-foreground' : 'text-destructive'}`}
+                    >
+                      {micTestResult === 'ok' && t('micTestOk')}
+                      {micTestResult === 'silent' && t('micTestSilent')}
+                      {micTestResult === 'unavailable' && t('micTestUnavailable')}
+                    </p>
+                  )}
+
+                  {blockReason && !isRecording && (
+                    <p role="alert" className="text-center text-sm font-medium text-destructive">
+                      {blockReason === 'tooShort' ? t('blockedTooShort') : t('blockedSilent')}
+                    </p>
+                  )}
+
                   <div className="flex justify-center gap-4">
+                    {!isRecording && (
+                      <Button
+                        variant="outline"
+                        onClick={testMic}
+                        disabled={isTestingMic}
+                        className="border-border bg-secondary text-foreground hover:bg-secondary/80"
+                      >
+                        <Microphone size={20} weight="BoldDuotone" className="mr-2" />
+                        {t('testMic')}
+                      </Button>
+                    )}
                     {!isRecording
                       ? (
                           <Button
                             onClick={startRecording}
+                            disabled={isTestingMic}
                             className="bg-primary text-primary-foreground hover:bg-primary/90"
                           >
                             <Microphone size={20} weight="BoldDuotone" className="mr-2" />
