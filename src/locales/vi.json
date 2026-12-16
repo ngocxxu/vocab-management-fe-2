@@ -1653,7 +1653,15 @@
       "duration": "Thời lượng",
       "playbackAria": "Phát lại bản ghi âm",
       "play": "Phát",
-      "recordAgain": "Ghi âm lại"
+      "recordAgain": "Ghi âm lại",
+      "testMic": "Kiểm tra micro",
+      "testMicListening": "Hãy nói gì đó. Đang kiểm tra micro trong 3 giây...",
+      "testMicLevelAria": "Mức micro",
+      "micTestOk": "Micro hoạt động. Đã nghe thấy âm thanh.",
+      "micTestSilent": "Không nghe thấy âm thanh. Hãy kiểm tra micro đã bật và không bị tắt tiếng.",
+      "micTestUnavailable": "Trình duyệt này không kiểm tra được mức micro. Bạn vẫn có thể ghi âm.",
+      "blockedSilent": "Bản ghi này không có âm thanh. Vui lòng ghi âm lại.",
+      "blockedTooShort": "Bản ghi này quá ngắn (dưới 1 giây). Vui lòng ghi âm lại."
     },
     "audioResults": {
       "evaluationComplete": "Đã chấm xong!",

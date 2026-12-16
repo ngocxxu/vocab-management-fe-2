@@ -1653,7 +1653,15 @@
       "duration": "Duration",
       "playbackAria": "Recorded audio playback",
       "play": "Play",
-      "recordAgain": "Record Again"
+      "recordAgain": "Record Again",
+      "testMic": "Test mic",
+      "testMicListening": "Say something. Checking your mic for 3 seconds...",
+      "testMicLevelAria": "Microphone level",
+      "micTestOk": "Mic OK. Sound detected.",
+      "micTestSilent": "No sound detected. Check that your mic is on and not muted.",
+      "micTestUnavailable": "This browser cannot check the mic level. You can still record.",
+      "blockedSilent": "No sound in this recording. Please record again.",
+      "blockedTooShort": "This recording is too short (under 1 second). Please record again."
     },
     "audioResults": {
       "evaluationComplete": "Evaluation Complete!",
