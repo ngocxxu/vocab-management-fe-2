@@ -10,6 +10,8 @@ Vocab giúp bạn học từ vựng bằng nhiều ngôn ngữ. Bạn lưu từ 
 - Chủ đề giúp bạn nhóm từ theo chủ đề.
 - Thông báo hiển thị nhắc nhở và cập nhật.
 - Kết nối AI cho phép ChatGPT và Claude đọc, thêm, sửa và xóa từ của bạn.
+- Trợ lý AI là khung chat ở góc dưới bên phải. Trợ lý trả lời câu hỏi về từ của bạn. Với gói Pro, trợ lý còn có thể thay đổi dữ liệu sau khi bạn xác nhận. Xem [Trợ lý AI](/docs/guide/ai-assistant).
+- Hỗ trợ cho phép bạn gửi tin nhắn cho đội ngũ từ thanh trên cùng. Xem [Hỗ trợ](/docs/guide/support).
 
 ![Trang bảng điều khiển với thanh bên bên trái, gồm nhóm Menu chính và Cài đặt.](/docs/guide/dashboard-1.png)
 
@@ -31,12 +33,12 @@ Thanh bên có hai nhóm:
 - Bạn phải xác minh email trước khi đăng nhập. Nếu thử đăng nhập trước đó, Vocab hiện trang `Xác minh email của bạn`. Bấm `Gửi liên kết mới` ở đó. Khi đang chờ gửi lại, nút hiện `Gửi lại sau` và số giây đếm ngược.
 - **Phương thức đăng nhập** là cách bạn đăng nhập: `Google` hoặc `Mật khẩu`. Bạn có thể kết nối cách thứ hai trong `Hồ sơ`, ở mục `Bảo mật`.
 - Giới hạn gói của bạn nằm ở `Gói dịch vụ` trong `Hồ sơ`.
-- `Khóa API` không hiện với người dùng khách.
+- `Khóa API` không hiện với người dùng gói `Free`.
 
 ## Trang liên quan
 
 - [Bảng điều khiển](/docs/guide/dashboard)
-- [Danh sách từ](/docs/guide/vocab-list)
+- [Danh sách từ vựng](/docs/guide/vocab-list)
 - [Thư viện](/docs/guide/library)
 - [Hồ sơ](/docs/guide/profile)
 - [Kết nối AI](/docs/guide/connect-ai)

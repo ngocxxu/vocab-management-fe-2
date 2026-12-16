@@ -17,16 +17,22 @@ Thư viện chứa các thư mục ngôn ngữ của bạn. Mỗi thư mục có
 3. Để sửa, mở menu của thẻ thư mục rồi bấm `Sửa thư mục`. Thay đổi những gì bạn cần, rồi bấm `Cập nhật thư mục`.
 4. Để xóa, mở menu của thẻ thư mục rồi bấm `Xóa thư mục`. Trong hộp thoại, xác nhận xóa. Hộp thoại ghi rằng mọi từ vựng trong thư mục sẽ bị xóa vĩnh viễn.
 
+## Mức thành thạo trên thẻ thư mục
+
+- Thanh trên thẻ thư mục hiện điểm thành thạo trung bình của các từ bạn đã luyện. Mỗi điểm bằng 10%.
+- Từ chưa luyện không được tính.
+- Thư mục chưa có từ nào đã luyện hiện 0%.
+
 ## Quy tắc
 
 - Tên thư mục phải có ít nhất 2 ký tự.
 - Ngôn ngữ đích phải khác ngôn ngữ nguồn.
 - Xóa thư mục sẽ xóa vĩnh viễn mọi từ trong thư mục đó.
-- Gói của bạn quy định số thư mục bạn được tạo. Xem `Gói dịch vụ` trong `Hồ sơ`. Khi đạt giới hạn, ứng dụng hiện `Đã đạt giới hạn thư mục.`
+- Gói của bạn quy định số thư mục bạn được tạo. Xem `Gói dịch vụ` trong `Hồ sơ`. Khi đạt giới hạn, thẻ `Tạo thư mục mới` hiện `Nâng cấp để tạo thêm thư mục`. Bấm vào thẻ hoặc nút tạo thư mục sẽ mở một hộp thoại nâng cấp.
 - Tạo thêm thư mục cần gói trả phí.
 
 ## Trang liên quan
 
-- [Danh sách từ](/docs/guide/vocab-list)
+- [Danh sách từ vựng](/docs/guide/vocab-list)
 - [Bảng điều khiển](/docs/guide/dashboard)
 - [Bắt đầu](/docs/guide/getting-started)

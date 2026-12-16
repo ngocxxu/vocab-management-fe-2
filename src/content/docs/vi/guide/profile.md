@@ -28,7 +28,7 @@ Hồ sơ có năm mục: `Tài khoản`, `Lặp lại ngắt quãng`, `Bảo m�
 
 - Ngày ôn bắt đầu lúc 04:00 theo `Múi giờ` bạn đặt.
 - Các cài đặt khác chỉ áp dụng cho bộ luyện tập mới. Bộ luyện tập đã có không thay đổi.
-- `Gửi email khi có thẻ đến hạn` gửi tối đa một email mỗi bộ luyện tập mỗi ngày, chỉ khi có thẻ đến hạn. Ngừng sau 3 email mà bạn không ôn.
+- `Gửi email khi có thẻ đến hạn` gửi tối đa một email mỗi bộ luyện tập mỗi ngày, chỉ khi có thẻ đến hạn. Ngừng sau 3 email mà bạn không ôn. Ôn lại một lần sẽ bật lại email. Email được gửi khoảng 09:00 theo `Múi giờ` của bạn.
 - Bộ luyện tập Cổ điển không có mặc định ở đây. Bạn chọn loại câu hỏi và giới hạn thời gian khi tạo.
 - Nếu thay đổi mà chưa lưu, ứng dụng hiện `Bạn có thay đổi chưa lưu`.
 - Phương thức đăng nhập đã thuộc người dùng khác thì không kết nối được. Không có gì thay đổi.

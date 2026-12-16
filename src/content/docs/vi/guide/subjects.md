@@ -26,6 +26,6 @@ Chủ đề là nhãn riêng của bạn cho các từ, ví dụ một khóa h�
 
 ## Trang liên quan
 
-- [Danh sách từ](/docs/guide/vocab-list)
+- [Danh sách từ vựng](/docs/guide/vocab-list)
 - [Thư viện](/docs/guide/library)
 - [Bảng điều khiển](/docs/guide/dashboard)

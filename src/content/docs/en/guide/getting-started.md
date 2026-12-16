@@ -10,6 +10,8 @@ Vocab helps you learn words in more than one language. You keep your words in fo
 - Subjects let you group words by topic.
 - Notifications show reminders and updates.
 - Connect AI lets ChatGPT and Claude read, add, change and delete your words.
+- AI Assistant is a chat helper in the bottom-right corner. It can answer questions about your words. On the Pro plan, it can also make changes after you confirm them. See [AI Assistant](/docs/guide/ai-assistant).
+- Support lets you send a message to our team from the top bar. See [Support](/docs/guide/support).
 
 ![Dashboard page with the sidebar on the left, showing the Main Menu and Settings groups.](/docs/guide/dashboard-1.png)
 
@@ -31,7 +33,7 @@ The sidebar has two groups:
 - You must verify your email before you can sign in. If you try before that, Vocab shows the `Verify your email` page. Click `Send a new link` there. While you wait, the button shows `Send again in` and a countdown.
 - A **sign-in method** is how you sign in: `Google` or `Password`. You can connect a second one under `Security` in `Profile`.
 - Your plan limits are under `Plan` in `Profile`.
-- `API Keys` does not show for guest users.
+- `API Keys` does not show for Free users.
 
 ## Related pages
 
