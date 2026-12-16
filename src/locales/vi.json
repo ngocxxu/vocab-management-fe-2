@@ -418,7 +418,7 @@
       "createNew": "Tạo thư mục mới",
       "createShort": "Tạo thư mục",
       "featureName": "Tạo thư mục ngôn ngữ",
-      "featureDescription": "Tạo thêm thư mục ngôn ngữ với gói Member. Nâng cấp để không giới hạn số thư mục."
+      "featureDescription": "Tạo thêm thư mục ngôn ngữ với gói Pro. Nâng cấp để không giới hạn số thư mục."
     },
     "search": {
       "placeholder": "Tìm thư mục ngôn ngữ...",
@@ -491,7 +491,7 @@
       "deleteFailed": "Không thể xóa thư mục ngôn ngữ. Vui lòng thử lại.",
       "folderLimit": "Đã đạt giới hạn thư mục.",
       "upgrade": "Nâng cấp",
-      "quotaMessage": "Đã đạt giới hạn. Nâng cấp lên Member để dùng thêm."
+      "quotaMessage": "Đã đạt giới hạn. Nâng cấp lên Pro để dùng thêm."
     }
   },
   "subjects": {
@@ -685,7 +685,7 @@
       "errorTitle": "Lỗi",
       "fixFields": "Vui lòng sửa các trường được đánh dấu",
       "fixFieldsTab": "Kiểm tra tab {tab} — mỗi mục tiêu cần một chủ đề.",
-      "quotaMessage": "Đã đạt giới hạn. Nâng cấp lên Member để dùng thêm.",
+      "quotaMessage": "Đã đạt giới hạn. Nâng cấp lên Pro để dùng thêm.",
       "upgrade": "Nâng cấp"
     },
     "view": {
@@ -797,7 +797,7 @@
       "meaningContext": "Nghĩa và ngữ cảnh",
       "aiGenerate": "AI tạo",
       "aiFeatureName": "AI tạo (mục tiêu văn bản)",
-      "aiDescription": "Tự động tạo văn bản đích và ví dụ bằng AI. Nâng cấp lên Member để mở khóa.",
+      "aiDescription": "Tự động tạo văn bản đích và ví dụ bằng AI. Nâng cấp lên Pro để mở khóa.",
       "generating": "Đang tạo...",
       "wait": "Chờ {seconds}s",
       "cancel": "Hủy",
@@ -932,7 +932,7 @@
       "importFailedRows": "Nhập thất bại. {failed} dòng không nhập được.",
       "fallbackError": "Không nhập được tệp. Hãy kiểm tra định dạng tệp và thử lại.",
       "importFailedTitle": "Nhập thất bại",
-      "quotaMessage": "Đã đạt giới hạn. Nâng cấp lên Member để dùng thêm.",
+      "quotaMessage": "Đã đạt giới hạn. Nâng cấp lên Pro để dùng thêm.",
       "upgrade": "Nâng cấp",
       "resultsTitle": "Kết quả nhập",
       "resultsDescription": "Kết quả chi tiết của thao tác nhập.",
@@ -1023,7 +1023,7 @@
     },
     "waitlist": {
       "title": "Hãy là người đầu tiên biết",
-      "body": "Tham gia danh sách chờ độc quyền để dùng sớm các tính năng Member",
+      "body": "Tham gia danh sách chờ độc quyền để dùng sớm các tính năng Pro",
       "emailPlaceholder": "Nhập địa chỉ email của bạn",
       "notify": "Thông báo cho tôi",
       "noSpam": "Không spam, chỉ có cập nhật chính xác."
@@ -1304,7 +1304,7 @@
       "questionTypePlaceholder": "Chọn loại câu hỏi",
       "upgrade": "Nâng cấp",
       "upsellFeature": "Bài nghe dịch",
-      "upsellDescription": "Bài kiểm tra nghe dịch có trong gói Member. Nâng cấp để mở khóa.",
+      "upsellDescription": "Bài kiểm tra nghe dịch có trong gói Pro. Nâng cấp để mở khóa.",
       "selectedWords": "Từ đã chọn",
       "selectedCount": "Đã chọn {count}",
       "pickWords": "Chọn từ trong danh sách để bắt đầu luyện.",
@@ -1864,8 +1864,8 @@
     },
     "distribution": {
       "title": "Phân bố mức thành thạo",
-      "low": "THẤP (0–3)",
-      "mid": "TRUNG BÌNH (4–6)",
+      "low": "THẤP (0–4)",
+      "mid": "TRUNG BÌNH (5–6)",
       "high": "CAO (7–10)",
       "count": "Số lượng",
       "aria": "Số lượng từ theo mức thành thạo"
@@ -1984,7 +1984,7 @@
       "description": "Đăng ký, nội dung và tình trạng tác vụ trong một cái nhìn.",
       "users": "Người dùng",
       "total": "Tổng người dùng",
-      "byRole": "Quản trị {admin} · Thành viên {member} · Khách {guest}",
+      "byRole": "Quản trị {admin} · Pro {member} · Free {guest}",
       "active": "Đang hoạt động",
       "deactivated": "Đã vô hiệu hóa",
       "newSevenDays": "Mới trong 7 ngày",
@@ -2015,8 +2015,8 @@
       },
       "roles": {
         "ADMIN": "Quản trị viên",
-        "MEMBER": "Thành viên",
-        "GUEST": "Khách"
+        "MEMBER": "Pro",
+        "GUEST": "Free"
       },
       "columns": {
         "name": "Tên",
@@ -2185,8 +2185,8 @@
       },
       "roles": {
         "ADMIN": "Quản trị",
-        "MEMBER": "Thành viên",
-        "GUEST": "Khách"
+        "MEMBER": "Pro",
+        "GUEST": "Free"
       },
       "history": {
         "description": "Thông báo hiển thị trên chuông cho đến khi hết hạn hoặc bạn xóa.",
