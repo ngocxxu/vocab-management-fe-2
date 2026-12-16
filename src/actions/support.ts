@@ -3,9 +3,10 @@
 import { getTranslations } from 'next-intl/server';
 import { Resend } from 'resend';
 import { toDisplayMessage } from '@/i18n/validation';
+import { logger } from '@/libs/Logger';
 import { supportSchema } from '@/libs/validations/support';
 import type { TSupportFormData } from '@/libs/validations/support';
-import { toActionError } from './utils';
+import { toActionError, translateError } from './utils';
 
 const SUPPORT_TO = 'ngocquach97@gmail.com';
 
@@ -38,6 +39,13 @@ export async function sendSupportEmail(data: TSupportFormData): Promise<{ messag
       text: `From: ${email}\nCategory: ${category}\n\n${message}`,
       html: `<h2>Support Request — ${category}</h2><p><strong>From:</strong> ${email}</p><p><strong>Subject:</strong> ${subject}</p><hr /><p>${message.replace(/\n/g, '<br />')}</p>`,
     });
+    if (result.error) {
+      logger.error('Support email was rejected by the mail service', {
+        name: result.error.name,
+        statusCode: result.error.statusCode,
+      });
+      throw new Error(await translateError('sendSupportEmail'));
+    }
     return { messageId: result.data?.id };
   } catch (error) {
     throw await toActionError(error, 'sendSupportEmail');
