@@ -7,7 +7,7 @@ Bảng điều khiển cho thấy việc học của bạn đang tiến triển 
 - `Tổng quan` hiển thị bốn số: `Tổng số từ`, `Mức thành thạo TB`, `Độ chính xác` và `Cần ôn lại`.
 - `Việc cần làm tiếp` cho biết việc ôn của bạn cấp bách đến mức nào. Nhãn là `ƯU TIÊN CAO`, `CẦN CHÚ Ý` hoặc `ỔN ĐỊNH`.
 - Thẻ `Lặp lại ngắt quãng` và `Bài kiểm tra Cổ điển` giúp bạn bắt đầu ôn tập hoặc làm bài kiểm tra.
-- `Hoạt động` là lịch luyện tập trong năm.
+- `Hoạt động` là lịch luyện tập trong năm dương lịch hiện tại.
 - `Từ cần ôn` liệt kê các từ có tỉ lệ sai cao nhất, theo từng ngôn ngữ.
 - `Biểu đồ` gồm `Tiến độ thành thạo`, `Phân bố kết quả trả lời`, `Phân bố mức thành thạo` và `Thành thạo theo chủ đề`.
 
@@ -20,16 +20,41 @@ Bảng điều khiển cho thấy việc học của bạn đang tiến triển 
 3. Ở thẻ `Lặp lại ngắt quãng`, bấm `Ôn ngay` hoặc `Mở bộ luyện tập`. Ở thẻ `Bài kiểm tra Cổ điển`, bấm `Bắt đầu kiểm tra`.
 4. Trong `Từ cần ôn`, chọn ngôn ngữ. Rồi bấm nút bắt đầu bằng `Luyện`.
 
-![Phần đầu mục Top 10 từ có vấn đề, có tab ngôn ngữ và nút luyện tập.](/docs/guide/dashboard-2.png)
+![Phần đầu mục Top 10 từ có vấn đề, có tab ngôn ngữ và nút Luyện 10 từ này.](/docs/guide/dashboard-2.png)
 
-## Quy tắc
+## Cách tính các số
 
-- `Từ cần ôn` hiện tối đa 10 từ khó nhất cho mỗi ngôn ngữ, dựa trên tỉ lệ sai.
-- `Phân bố mức thành thạo` chia từ thành `THẤP (0–3)`, `TRUNG BÌNH (4–6)` và `CAO (7–10)`.
-- `Hoạt động` cho biết mỗi ngày bạn có bao nhiêu buổi luyện tập.
+- `Tổng số từ`: tất cả từ trong các thư mục của bạn.
+- `Mức thành thạo TB`: điểm thành thạo trung bình của các từ bạn đã luyện. Từ chưa luyện không được tính.
+- `Độ chính xác`: số câu đúng chia cho tổng số câu đã trả lời, tính từ trước đến nay. Chỉ tính câu trả lời trong `Trắc nghiệm`, `Điền vào chỗ trống (chọn đáp án)` và `Điền vào chỗ trống`. Không tính lượt ôn lặp lại ngắt quãng và `Dịch bằng âm thanh`.
+- `Cần ôn lại`: số từ có tỉ lệ sai từ 40% trở lên.
+- `Tỉ lệ sai` của một từ: số câu sai chia cho tổng số câu đã trả lời của từ đó. Dùng cùng loại câu như `Độ chính xác`. Từ chưa có câu trả lời nào thì không có tỉ lệ sai.
+- Các thẻ trong `Tổng quan` có thể hiện mức thay đổi. Mức thay đổi so sánh số đó với 7 ngày trước.
+
+## Nhãn Việc cần làm tiếp
+
+- `ƯU TIÊN CAO`: có ít nhất một từ có tỉ lệ sai từ 60% trở lên.
+- `CẦN CHÚ Ý`: không có từ nào từ 60% trở lên, nhưng có ít nhất một từ có tỉ lệ sai từ 40% đến 59%.
+- `ỔN ĐỊNH`: không có từ nào có tỉ lệ sai từ 40% trở lên.
+
+## Từ cần ôn
+
+- Chỉ hiện các từ có tỉ lệ sai từ 40% trở lên.
+- Hiện tối đa 10 từ cho mỗi ngôn ngữ.
+- Tỉ lệ sai cao nhất đứng đầu. Nếu hai từ bằng nhau, từ có nhiều câu sai hơn đứng trước.
+
+## Phân bố mức thành thạo
+
+- Chỉ đếm các từ bạn đã luyện.
+- Các nhóm điểm: `THẤP` là điểm 0 đến 4. `TRUNG BÌNH` là điểm 5 đến 6. `CAO` là điểm 7 đến 10.
+
+## Hoạt động
+
+- Mỗi ngày cho biết bạn có bao nhiêu buổi luyện tập trong ngày đó.
+- Lịch cũng hiện tổng số buổi của cả năm.
 
 ## Trang liên quan
 
 - [Bộ luyện tập Cổ điển](/docs/guide/classic-trainer)
 - [Lặp lại ngắt quãng](/docs/guide/spaced-repetition)
-- [Danh sách từ](/docs/guide/vocab-list)
+- [Danh sách từ vựng](/docs/guide/vocab-list)

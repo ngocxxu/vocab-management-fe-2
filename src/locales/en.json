@@ -418,7 +418,7 @@
       "createNew": "Create New Folder",
       "createShort": "Create Folder",
       "featureName": "Create language folder",
-      "featureDescription": "Create more language folders on the Member plan. Upgrade to unlock unlimited folders."
+      "featureDescription": "Create more language folders on the Pro plan. Upgrade to unlock unlimited folders."
     },
     "search": {
       "placeholder": "Search for language folders...",
@@ -491,7 +491,7 @@
       "deleteFailed": "Failed to delete language folder. Please try again.",
       "folderLimit": "Folder limit reached.",
       "upgrade": "Upgrade",
-      "quotaMessage": "Limit reached. Upgrade to Member for more."
+      "quotaMessage": "Limit reached. Upgrade to Pro for more."
     }
   },
   "subjects": {
@@ -685,7 +685,7 @@
       "errorTitle": "Error",
       "fixFields": "Please fix the highlighted fields",
       "fixFieldsTab": "Check tab {tab} — each target needs a subject.",
-      "quotaMessage": "Limit reached. Upgrade to Member for more.",
+      "quotaMessage": "Limit reached. Upgrade to Pro for more.",
       "upgrade": "Upgrade"
     },
     "view": {
@@ -797,7 +797,7 @@
       "meaningContext": "Meaning and Context",
       "aiGenerate": "AI Generate",
       "aiFeatureName": "AI Generate (text target)",
-      "aiDescription": "Auto-generate target text and examples with AI. Upgrade to Member to unlock.",
+      "aiDescription": "Auto-generate target text and examples with AI. Upgrade to Pro to unlock.",
       "generating": "Generating...",
       "wait": "Wait {seconds}s",
       "cancel": "Cancel",
@@ -932,7 +932,7 @@
       "importFailedRows": "Import failed. {failed} rows failed to import.",
       "fallbackError": "Failed to import file. Please check the file format and try again.",
       "importFailedTitle": "Import failed",
-      "quotaMessage": "Limit reached. Upgrade to Member for more.",
+      "quotaMessage": "Limit reached. Upgrade to Pro for more.",
       "upgrade": "Upgrade",
       "resultsTitle": "Import Results",
       "resultsDescription": "Detailed results of the import operation.",
@@ -1023,7 +1023,7 @@
     },
     "waitlist": {
       "title": "Be the first to know",
-      "body": "Join our exclusive waitlist for early access to Member features",
+      "body": "Join our exclusive waitlist for early access to Pro features",
       "emailPlaceholder": "Enter your email address",
       "notify": "Notify Me",
       "noSpam": "No spam, only precision updates."
@@ -1304,7 +1304,7 @@
       "questionTypePlaceholder": "Select question type",
       "upgrade": "Upgrade",
       "upsellFeature": "Translation Audio",
-      "upsellDescription": "Translation Audio exam is available on the Member plan. Upgrade to unlock it.",
+      "upsellDescription": "Translation Audio exam is available on the Pro plan. Upgrade to unlock it.",
       "selectedWords": "Selected Words",
       "selectedCount": "{count} Selected",
       "pickWords": "Pick words from the list to start training.",
@@ -1864,8 +1864,8 @@
     },
     "distribution": {
       "title": "Mastery Distribution",
-      "low": "LOW (0–3)",
-      "mid": "MID (4–6)",
+      "low": "LOW (0–4)",
+      "mid": "MID (5–6)",
       "high": "HIGH (7–10)",
       "count": "Count",
       "aria": "Vocabulary count by mastery level"
@@ -1984,7 +1984,7 @@
       "description": "Sign-ups, content and job health at a glance.",
       "users": "Users",
       "total": "Total users",
-      "byRole": "Admins {admin} · Members {member} · Guests {guest}",
+      "byRole": "Admins {admin} · Pro {member} · Free {guest}",
       "active": "Active",
       "deactivated": "Deactivated",
       "newSevenDays": "New in 7 days",
@@ -2015,8 +2015,8 @@
       },
       "roles": {
         "ADMIN": "Admin",
-        "MEMBER": "Member",
-        "GUEST": "Guest"
+        "MEMBER": "Pro",
+        "GUEST": "Free"
       },
       "columns": {
         "name": "Name",
@@ -2185,8 +2185,8 @@
       },
       "roles": {
         "ADMIN": "Admin",
-        "MEMBER": "Member",
-        "GUEST": "Guest"
+        "MEMBER": "Pro",
+        "GUEST": "Free"
       },
       "history": {
         "description": "Messages stay in the bell until they expire or you delete them.",

@@ -28,7 +28,7 @@ Profile has five sections: `Account`, `Spaced repetition`, `Security`, `Plan` an
 
 - `Timezone` applies to all spaced repetition trainers. Your review day starts at 04:00 in the timezone you set.
 - Other spaced repetition settings apply only to new trainers. Trainers you already have are not changed.
-- `Email me when cards are due` sends at most one email per trainer per day, and only when cards are due. It stops after 3 emails without a review.
+- `Email me when cards are due` sends at most one email per trainer per day, and only when cards are due. It stops after 3 emails without a review. A review starts the emails again. The emails are sent at about 09:00 in your timezone.
 - Classic trainers have no defaults here. You set their question type and time limit when you create them.
 - If you change a value and do not save, the app shows `You have unsaved changes`.
 - A sign-in method that is already used by another user cannot be connected. Nothing changes.

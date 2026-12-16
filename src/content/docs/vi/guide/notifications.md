@@ -22,9 +22,10 @@ Trang Thông báo hiện tin về từ, chủ đề, bộ luyện tập và bài
 ## Quy tắc
 
 - Trang chia tin theo `HÔM NAY`, `HÔM QUA` và `TUẦN TRƯỚC`.
-- Nếu chấm bài bị lỗi, tin báo rằng chấm bài bị lỗi và bảo bạn chạm để chấm lại.
+- Nếu chấm bài bị lỗi, tin hiện `Chấm bài "tên bài" bị lỗi. Chạm để chấm lại.`
 - Khi không có tin mới, trang hiện `Bạn đã xem hết!`.
 - Cài đặt thông báo gồm `Nhắc nhở học tập`, `Thành tích` và `Cập nhật sản phẩm`.
+- Tin nhắc nhở được giữ 90 ngày. Các tin khác của bộ luyện tập, như tin hoàn thành, được giữ 30 ngày.
 
 ## Trang liên quan
 

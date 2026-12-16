@@ -29,6 +29,6 @@
 
 - [Bắt đầu sử dụng](/docs/guide/getting-started)
 - [Bảng điều khiển](/docs/guide/dashboard)
-- [Danh sách từ](/docs/guide/vocab-list)
+- [Danh sách từ vựng](/docs/guide/vocab-list)
 - [Thư viện](/docs/guide/library)
 - [Chủ đề](/docs/guide/subjects)

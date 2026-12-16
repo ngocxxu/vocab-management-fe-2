@@ -22,6 +22,31 @@ A Classic trainer is a timed test of the words you pick. It repeats on a reminde
 9. Read `Exam Results`. It shows your score, `PASSED` or `FAILED`, and your `Target`.
 10. To take the exam again, click `Retry Exam`. If it shows `Retry in` and seconds, wait for the countdown.
 
+## Question types
+
+- `Multiple Choice`, `Fill in the Blank (Choice)` and `Fill in the Blank`: each right answer adds 1 point to the word's Mastery Score. Each wrong answer takes away 1 point. The score stays between 0 and 10.
+- `Translation Audio`: AI grades your recording. It does not count toward passes and does not change the Mastery Score.
+- `Flip Card`: you only study the cards. Nothing is submitted, so it does not count toward passes and does not change the Mastery Score.
+
+## Passes
+
+- A pass is a counted exam with a score of 70% or more.
+- `Max passes` is how many passes complete the trainer. The default is 6. You can set 3 to 20.
+- When you reach `Max passes`, the trainer is complete. It is removed from your list, and you get a completion notice.
+
+## When an exam counts
+
+- With reminders off, at most one exam counts every 24 hours.
+- With reminders on, the first exam counts. After that, an exam counts only when the reminder for your last counted exam has been sent, has failed for good, or has been cancelled.
+- An exam does not count while a reminder email for this trainer is still waiting to be sent or is being sent.
+- An exam that does not count still saves your score. It still changes the Mastery Score for the question types that change it. It does not add a pass, and it does not change your count of fails in a row.
+
+## Reminder emails
+
+- After a counted exam, the reminder email comes after the number of days you set in `Days between reminders`.
+- If you do not take an exam after that reminder, you get up to 3 more emails, one day apart.
+- If you take an exam after a reminder, the follow-up emails stop.
+
 ## Rules
 
 - `Days between reminders` must be from 2 to 30 days.
@@ -29,7 +54,7 @@ A Classic trainer is a timed test of the words you pick. It repeats on a reminde
 - Results can take a few moments. If grading fails, the result shows `Grading failed`. Click `Regrade`. The result shows how many regrades are left. If none are left, take the exam again to get a new result.
 - `Translation Audio` needs a paid plan.
 - You must wait 60 seconds between starting exams. If you start too soon, the app shows `Please wait before starting another exam`. The wait is shared by all your trainers in this browser.
-- If you fail several attempts in a row, the app asks `Keep reminders on?`. `Yes, keep reminders on` keeps reminders on and resets the count. `No, turn reminders off` turns them off.
+- After 3 counted exams in a row end with `FAILED`, with reminders on, the app asks `Keep reminders on?`. `Yes, keep reminders on` keeps reminders on and resets the count. `No, turn reminders off` turns them off.
 
 ## Related pages
 

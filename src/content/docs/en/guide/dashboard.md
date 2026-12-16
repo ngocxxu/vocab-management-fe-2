@@ -7,7 +7,7 @@ The dashboard shows how your learning is going. It has your totals, your next st
 - `Overview` shows four numbers: `Total words`, `Avg. mastery`, `Accuracy` and `Need review`.
 - `Next action` shows how urgent your review is, with a badge: `HIGH PRIORITY`, `NEEDS ATTENTION` or `ALL GOOD`.
 - The `Spaced repetition` and `Classic exam` cards give you a quick way to start a review or an exam.
-- `Activity` is a calendar of your practice sessions for the year.
+- `Activity` is a calendar of your practice sessions for this calendar year.
 - `Words to review` lists the words with the highest error rate.
 - `Charts` shows `Mastery Progress`, `Answer Distribution`, `Mastery Distribution` and `Mastery by Subject`.
 
@@ -22,11 +22,36 @@ The dashboard shows how your learning is going. It has your totals, your next st
 
 ![The Top 10 Problematic Vocabs header with language tabs and the Practice These 10 Words button.](/docs/guide/dashboard-2.png)
 
-## Rules
+## How the numbers are calculated
 
-- `Words to review` shows up to the top 10 words for each language, based on error rate.
-- `Mastery Distribution` groups words as `LOW (0–3)`, `MID (4–6)` and `HIGH (7–10)`.
-- `Activity` shows how many practice sessions you had each day.
+- `Total words`: all words in your folders.
+- `Avg. mastery`: the average Mastery Score of the words you have practised. Words you have not practised are not counted.
+- `Accuracy`: your correct answers divided by all your answers, from the start. Only answers from `Multiple Choice`, `Fill in the Blank (Choice)` and `Fill in the Blank` count. Spaced repetition reviews and `Translation Audio` do not count.
+- `Need review`: the number of words with an error rate of 40% or more.
+- `Error rate` of a word: its wrong answers divided by all its answers. It uses the same answers as `Accuracy`. A word with no answers has no error rate.
+- The `Overview` cards can show a change. The change compares the number with 7 days ago.
+
+## Next action badge
+
+- `HIGH PRIORITY`: at least one word has an error rate of 60% or more.
+- `NEEDS ATTENTION`: no word has an error rate of 60% or more, but at least one word has an error rate from 40% to 59%.
+- `ALL GOOD`: no word has an error rate of 40% or more.
+
+## Words to review
+
+- Lists only words with an error rate of 40% or more.
+- Shows up to 10 words for each language.
+- The highest error rate comes first. If two words have the same rate, the word with more wrong answers comes first.
+
+## Mastery Distribution
+
+- Counts only the words you have practised.
+- Groups the scores like this: `LOW` is scores 0 to 4. `MID` is scores 5 to 6. `HIGH` is scores 7 to 10.
+
+## Activity
+
+- Each day shows how many practice sessions you had that day.
+- The calendar also shows the total for the year.
 
 ## Related pages
 

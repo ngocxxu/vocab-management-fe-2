@@ -22,6 +22,31 @@ Bộ luyện tập Cổ điển là bài kiểm tra có giới hạn thời gian
 9. Đọc `Kết quả bài kiểm tra`. Kết quả hiện điểm, `ĐẠT` hoặc `CHƯA ĐẠT`, và `Mục tiêu`.
 10. Để làm lại, bấm `Làm lại bài kiểm tra`. Nếu hiện `Làm lại sau` kèm số giây, hãy chờ đếm ngược.
 
+## Loại câu hỏi
+
+- `Trắc nghiệm`, `Điền vào chỗ trống (chọn đáp án)` và `Điền vào chỗ trống`: mỗi câu đúng cộng 1 điểm, mỗi câu sai trừ 1 điểm vào `Điểm thành thạo` của từ đó. Điểm luôn nằm từ 0 đến 10.
+- `Dịch bằng âm thanh`: AI chấm bản ghi âm của bạn. Lượt này không tính vào số lần đạt và không đổi `Điểm thành thạo`.
+- `Thẻ lật`: bạn chỉ học thẻ. Không có gì được nộp, nên lượt này không tính vào số lần đạt và không đổi `Điểm thành thạo`.
+
+## Số lần đạt
+
+- Lần đạt là một bài được tính, với điểm từ 70% trở lên.
+- `Số lần đạt tối đa` là số lần đạt để hoàn thành bộ luyện tập. Mặc định là 6. Bạn đặt được từ 3 đến 20.
+- Khi đạt đủ `Số lần đạt tối đa`, bộ luyện tập hoàn thành. Bộ luyện tập bị gỡ khỏi danh sách, và bạn nhận thông báo hoàn thành.
+
+## Khi nào một bài được tính
+
+- Khi tắt nhắc nhở: nhiều nhất một bài được tính mỗi 24 giờ.
+- Khi bật nhắc nhở: bài đầu tiên được tính. Các bài sau chỉ được tính khi email nhắc của lần tính trước đã được gửi, gửi lỗi hẳn, hoặc bị hủy.
+- Bài không được tính khi email nhắc của bộ luyện tập này đang chờ gửi hoặc đang được gửi.
+- Bài không được tính vẫn lưu điểm. Điểm vẫn đổi `Điểm thành thạo` với các loại câu hỏi đổi điểm. Bài đó không thêm lần đạt và không đổi số lần sai liên tiếp.
+
+## Email nhắc
+
+- Sau một bài được tính, email nhắc đến sau số ngày bạn đặt ở `Số ngày giữa các lần nhắc`.
+- Nếu bạn không làm bài sau lần nhắc đó, bạn nhận thêm tối đa 3 email, cách nhau một ngày.
+- Nếu bạn làm bài sau một lần nhắc, các email tiếp theo sẽ dừng.
+
 ## Quy tắc
 
 - `Số ngày giữa các lần nhắc` phải từ 2 đến 30 ngày.
@@ -29,11 +54,11 @@ Bộ luyện tập Cổ điển là bài kiểm tra có giới hạn thời gian
 - Kết quả có thể mất vài phút. Nếu chấm lỗi, kết quả hiện `Chấm lỗi`. Bấm `Chấm lại`, và kết quả cho biết còn bao nhiêu lượt. Hết lượt thì làm lại bài.
 - `Dịch bằng âm thanh` cần gói trả phí.
 - Bạn phải chờ 60 giây giữa hai lần bắt đầu bài kiểm tra, ở mọi bộ luyện tập trên trình duyệt này. Nếu bắt đầu sớm, ứng dụng hiện `Vui lòng chờ trước khi bắt đầu bài kiểm tra khác`.
-- Nếu trượt nhiều lần liên tiếp, ứng dụng hỏi `Giữ nhắc nhở không?`. `Có, giữ nhắc nhở` giữ nhắc nhở và đặt lại số lần sai. `Không, tắt nhắc nhở` tắt nhắc nhở.
+- Khi nhắc nhở đang bật và 3 bài được tính liên tiếp đều có kết quả `CHƯA ĐẠT`, ứng dụng hỏi `Giữ nhắc nhở không?`. `Có, giữ nhắc nhở` giữ nhắc nhở và đặt lại số lần sai. `Không, tắt nhắc nhở` tắt nhắc nhở.
 
 ## Trang liên quan
 
-- [Danh sách từ](/docs/guide/vocab-list)
+- [Danh sách từ vựng](/docs/guide/vocab-list)
 - [Lặp lại ngắt quãng](/docs/guide/spaced-repetition)
 - [Thông báo](/docs/guide/notifications)
 - [Bảng điều khiển](/docs/guide/dashboard)

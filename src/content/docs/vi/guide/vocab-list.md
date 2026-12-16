@@ -23,13 +23,30 @@ Danh sách từ vựng hiển thị các từ trong một thư mục ngôn ngữ
 7. Để tìm trong danh sách, nhập vào ô `Tìm từ vựng...`.
 8. Để tìm theo nghĩa, dùng tìm kiếm chung. Mục `Liên quan theo nghĩa` khớp theo nghĩa, không theo chính tả. Bấm `Tìm trong tất cả thư mục` để mở rộng tìm kiếm.
 
+## Điểm thành thạo
+
+- `Điểm thành thạo` cho biết bạn biết một từ đến mức nào. Đây là số nguyên từ 0 đến 10.
+- Từ mới bắt đầu ở 0. Nhãn là `Chưa học`.
+- Mỗi câu đúng cộng 1 điểm. Mỗi câu sai trừ 1 điểm. Điểm luôn nằm từ 0 đến 10.
+- Câu trả lời trong bài kiểm tra của bộ luyện tập Cổ điển làm đổi điểm: `Trắc nghiệm`, `Điền vào chỗ trống (chọn đáp án)` và `Điền vào chỗ trống`.
+- `Dịch bằng âm thanh`, `Thẻ lật` và các lượt ôn của Lặp lại ngắt quãng không đổi điểm.
+- Nhãn theo điểm:
+  - 0: `Chưa học`
+  - 1 đến 3: `Mới bắt đầu`
+  - 4 đến 7: `Đang học`
+  - 8 đến 10: `Thành thạo`
+- Vòng tròn quanh điểm hiện điểm theo phần trăm. Mỗi điểm bằng 10%.
+- `Thành thạo` ở đây nói về một từ. Thẻ của Lặp lại ngắt quãng có trạng thái `Đã thành thạo` riêng. Xem [Lặp lại ngắt quãng](/docs/guide/spaced-repetition).
+
 ## Quy tắc
 
 - Mỗi mục tiêu văn bản cần ít nhất một chủ đề.
-- Người dùng khách không dùng được `AI tạo`.
+- Người dùng gói `Free` không dùng được `AI tạo`.
+- Người dùng gói `Free` không nhập được từ.
+- Nếu từ đã có trong cùng thư mục, khi nhập sẽ thêm các mục tiêu văn bản mới. Các mục tiêu cũ giữ nguyên.
 - Không thể xóa từ đang nằm trong bộ luyện tập. Ứng dụng hiện `Không thể xóa từ vựng`. Bấm `Xem bộ luyện tập`, rồi gỡ từ khỏi các bộ luyện tập đó trước.
 - `Đồng nghĩa` và `Trái nghĩa` không thể chọn cùng lúc.
-- Khi đạt giới hạn gói, ứng dụng hiện `Đã đạt giới hạn. Nâng cấp lên Member để dùng thêm.`
+- Khi đạt giới hạn gói, ứng dụng hiện `Đã đạt giới hạn. Nâng cấp lên Pro để dùng thêm.`
 
 ## Trang liên quan
 

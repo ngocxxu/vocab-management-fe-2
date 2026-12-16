@@ -33,5 +33,5 @@ Kết nối AI cho phép ChatGPT và Claude đọc, thêm, sửa và xóa các t
 
 ## Trang liên quan
 
-- [Danh sách từ](/docs/guide/vocab-list)
+- [Danh sách từ vựng](/docs/guide/vocab-list)
 - [Bắt đầu](/docs/guide/getting-started)

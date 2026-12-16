@@ -22,9 +22,10 @@ The Notifications page lists messages about your words, subjects, trainers and e
 ## Rules
 
 - The page groups messages under `TODAY`, `YESTERDAY` and `LAST WEEK`.
-- If grading fails, the message says `Grading failed` and tells you to tap it to try again.
+- If grading fails, the message says `Grading failed for "<test name>". Tap to try again.`
 - When there is nothing new, the page says `All caught up!`.
 - The notification settings include `Learning Reminders`, `Achievements` and `Product Updates`.
+- A reminder message stays for 90 days. Other trainer messages, such as the completion notice, stay for 30 days.
 
 ## Related pages
 
