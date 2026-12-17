@@ -12,10 +12,9 @@ The project has five repositories:
 - **Browser extension**: a Chrome extension that saves words from web pages. It uses the same backend API.
 - **Infrastructure**: deploys the frontend and the backend, and sets up the database and Redis.
 
-Sign-in uses two services:
+Sign-in uses one service:
 
-- **Auth0**: the sign-in service for the web app. It handles Google and password sign-in. Auth0 holds passwords. Vocab does not store them.
-- **Supabase**: an older sign-in service. The mobile app and the browser extension sign in with it. The backend still accepts Supabase tokens while the move to Auth0 is in progress.
+- **Auth0**: the sign-in service for the whole project. It handles Google and password sign-in. Auth0 holds passwords. Vocab does not store them. The backend accepts only Auth0 tokens.
 
 ## How it works
 
@@ -26,9 +25,7 @@ flowchart TD
   frontend --> auth0
   frontend --> backend["Backend (NestJS API)"]
   mobile["Mobile app (Expo)"] --> backend
-  mobile --> supabase["Supabase sign-in"]
   extension["Browser extension"] --> backend
-  backend --> supabase
   backend --> db["PostgreSQL"]
   backend --> redis["Redis"]
   infra["Infrastructure repo"] -.-> frontend
@@ -51,7 +48,7 @@ Sign-in works like this:
 3. The frontend swaps the code for tokens on the server and saves them in cookies.
 4. The frontend tells the backend about the sign-in. The backend creates your user record the first time.
 
-The mobile app and the browser extension sign in with Supabase instead. See [Mobile app](/docs/architecture/mobile) and [Browser extension](/docs/architecture/extension).
+The mobile app and the browser extension also send Auth0 tokens to the backend. See [Mobile app](/docs/architecture/mobile) and [Browser extension](/docs/architecture/extension).
 
 ## Key files
 
