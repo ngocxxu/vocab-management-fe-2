@@ -2331,6 +2331,13 @@
     "sidebarLabel": "Tài liệu",
     "guide": "Hướng dẫn",
     "architecture": "Kiến trúc",
-    "openApp": "Mở ứng dụng"
+    "openApp": "Mở ứng dụng",
+    "groups": {
+      "start": "Bắt đầu",
+      "learn": "Học",
+      "account": "Tài khoản và AI",
+      "apps": "Ứng dụng",
+      "help": "Hỗ trợ"
+    }
   }
 }

@@ -42,5 +42,4 @@ flowchart TD
 
 - [Tổng quan](/docs/architecture/overview)
 - [Frontend](/docs/architecture/frontend)
-- [Quyết định chính](/docs/architecture/key-decisions)
 - [Connect AI](/docs/guide/connect-ai)

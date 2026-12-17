@@ -42,5 +42,4 @@ Read the diagram from top to bottom. Each request passes the auth guard, then th
 
 - [Overview](/docs/architecture/overview)
 - [Frontend](/docs/architecture/frontend)
-- [Key decisions](/docs/architecture/key-decisions)
 - [Connect AI](/docs/guide/connect-ai)

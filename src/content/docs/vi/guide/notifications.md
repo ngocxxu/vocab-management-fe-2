@@ -4,7 +4,6 @@ Trang Thông báo hiện tin về từ, chủ đề, bộ luyện tập và bài
 
 ## Trang này làm gì
 
-- Hiện tin khi từ hoặc chủ đề được thêm, cập nhật hoặc xóa.
 - Cho biết khi một bộ luyện tập đã hoàn thành.
 - Hiện lời nhắc có nút `Bắt đầu kiểm tra` hoặc `Bắt đầu ôn tập`.
 - Báo khi kết quả bài kiểm tra đã có, hoặc khi chấm bài bị lỗi.

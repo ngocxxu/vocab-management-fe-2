@@ -38,7 +38,7 @@ describe('docs content', () => {
 
 describe('findDocPage', () => {
   it('returns the page for a listed section and slug', () => {
-    expect(findDocPage('guide', 'dashboard')).toEqual({ section: 'guide', slug: 'dashboard' });
+    expect(findDocPage('guide', 'dashboard')).toEqual({ section: 'guide', slug: 'dashboard', subgroup: 'learn' });
   });
 
   it('rejects unlisted slugs, other sections and path tricks', () => {

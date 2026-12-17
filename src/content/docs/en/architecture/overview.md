@@ -67,5 +67,4 @@ The mobile app and the browser extension sign in with Supabase instead. See [Mob
 - [Mobile app](/docs/architecture/mobile)
 - [Browser extension](/docs/architecture/extension)
 - [Infrastructure and deploy](/docs/architecture/infrastructure)
-- [Key decisions](/docs/architecture/key-decisions)
 - [Getting started](/docs/guide/getting-started)

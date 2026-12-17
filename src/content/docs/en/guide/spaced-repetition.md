@@ -25,6 +25,32 @@ A spaced repetition trainer gives short daily reviews. Each word comes back just
 - Each gap has a small random change. So cards do not all come back on the same day.
 - If a normal gap would go past the `Deadline`, the app makes it shorter. The review then comes about 1 to 3 days before the deadline.
 
+## The FSRS method
+
+The schedule uses FSRS. FSRS means Free Spaced Repetition Scheduler. It is a free, open-source method. It decides when each card comes back. It uses a model of memory with three numbers for each card:
+
+- `Difficulty`: how hard the card is for you, from 1 (easy) to 10 (hard).
+- `Stability`: how strong the memory is. It is the number of days until your chance of recall drops to 90%. A higher stability means a longer gap.
+- `Retrievability`: your chance to recall the card right now, from 0% to 100%.
+
+Each time you rate a card:
+
+- `Again` makes the memory weaker. `Hard`, `Good` and `Easy` make it stronger. `Easy` makes stability grow the most.
+- The app picks the next gap so that your chance of recall on that day is close to your `Desired retention`. The default is 90%.
+
+Settings in this app:
+
+- `Desired retention`: the target chance that you remember the card when it comes back. A higher value means more reviews. A lower value means fewer reviews but more forgetting. The range is 70% to 97%.
+- `Longest gap between reviews (days)`: the longest gap the app may set. The maximum is 36500 days.
+- No learning steps: every rating, even `Again`, sets a gap of at least 1 day.
+- Each gap has a small random change, called "fuzz". It spreads the reviews over the days.
+
+Limits to know:
+
+- The app uses the default weights of the FSRS library. It does not learn these numbers from your own reviews. So the schedule is a good estimate for most learners, but not an exact fit to your memory.
+- The `Deadline` rule is not part of FSRS. The app adds it.
+- `Mastered` and `Leeches` are also the app's own rules, not parts of FSRS.
+
 ## What the stats mean
 
 - `New`: a card you have not reviewed yet.
@@ -55,6 +81,14 @@ A spaced repetition trainer gives short daily reviews. Each word comes back just
 - A `Deadline` cannot be in the past. When it passes, the cycle ends, but your progress is kept.
 - Removing a word deletes its review schedule in that trainer. Its review history is kept. The app asks you to confirm with `Remove and update`.
 - Your review day starts at 04:00 in the timezone you set under `Timezone` in `Profile`.
+
+## Sources
+
+- FSRS algorithm wiki, with the formulas and papers: [The Algorithm](https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm)
+- FSRS project, MIT license: [free-spaced-repetition-scheduler](https://github.com/open-spaced-repetition/free-spaced-repetition-scheduler)
+- ts-fsrs, the TypeScript library the app uses, MIT license: [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) and its [model guide](https://open-spaced-repetition.github.io/ts-fsrs/guide/model/)
+- Paper: Ye, Su and Cao, "A Stochastic Shortest Path Algorithm for Optimizing Spaced Repetition Scheduling", ACM SIGKDD 2022. Link from the FSRS wiki: [MaiMemo papers](http://www.maimemo.com/paper/)
+- Paper: "Optimizing Spaced Repetition Schedule by Capturing the Dynamics of Memory", IEEE TKDE 2023. Listed in the [FSRS wiki](https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm)
 
 ## Related pages
 

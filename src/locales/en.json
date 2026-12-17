@@ -2331,6 +2331,13 @@
     "sidebarLabel": "Documentation",
     "guide": "Guide",
     "architecture": "Architecture",
-    "openApp": "Open app"
+    "openApp": "Open app",
+    "groups": {
+      "start": "Start",
+      "learn": "Learn",
+      "account": "Account & AI",
+      "apps": "Apps",
+      "help": "Help"
+    }
   }
 }

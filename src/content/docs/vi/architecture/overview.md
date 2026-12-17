@@ -67,5 +67,4 @@ Yêu cầu lấy dữ liệu diễn ra như sau:
 - [Ứng dụng di động](/docs/architecture/mobile)
 - [Tiện ích trình duyệt](/docs/architecture/extension)
 - [Hạ tầng và deploy](/docs/architecture/infrastructure)
-- [Quyết định chính](/docs/architecture/key-decisions)
 - [Bắt đầu sử dụng](/docs/guide/getting-started)

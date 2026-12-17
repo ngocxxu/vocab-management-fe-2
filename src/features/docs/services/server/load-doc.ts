@@ -1,5 +1,5 @@
 import type { TLocale } from '@/i18n/config';
-import type { TDocNavGroup, TDocPage, TDocSection } from '../../nav';
+import type { TDocNavGroup, TDocPage, TDocSection, TDocSubgroup } from '../../nav';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { DEFAULT_LOCALE, isLocale } from '@/i18n/config';
@@ -58,7 +58,11 @@ export async function loadDocView(locale: string, section: string, slug: string)
   return { title, markdown };
 }
 
-export async function loadDocNav(locale: string, labels: Record<TDocSection, string>): Promise<TDocNavGroup[]> {
+export async function loadDocNav(
+  locale: string,
+  labels: Record<TDocSection, string>,
+  subgroupLabels: Record<TDocSubgroup, string>,
+): Promise<TDocNavGroup[]> {
   const docLocale = toLocale(locale);
   const titles = await Promise.all(
     DOC_PAGES.map(async (page) => {
@@ -71,7 +75,13 @@ export async function loadDocNav(locale: string, labels: Record<TDocSection, str
     .map(section => ({
       section,
       label: labels[section],
-      items: titles.flatMap(({ page, title }) => (page.section === section && title ? [{ href: docHref(page), title }] : [])),
+      items: titles.flatMap(({ page, title }) => (page.section === section && title
+        ? [{
+            href: docHref(page),
+            title,
+            subgroup: page.subgroup ? { key: page.subgroup, label: subgroupLabels[page.subgroup] } : undefined,
+          }]
+        : [])),
     }))
     .filter(group => group.items.length > 0);
 }

@@ -55,4 +55,3 @@ Backup:
 - [Tổng quan](/docs/architecture/overview)
 - [Frontend](/docs/architecture/frontend)
 - [Backend](/docs/architecture/backend)
-- [Quyết định chính](/docs/architecture/key-decisions)
