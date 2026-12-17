@@ -28,7 +28,7 @@ export function DocsHeader() {
         <div className="ml-auto flex items-center gap-3">
           <LandingLocaleSwitch />
           <Button asChild className="rounded-xl shadow-sm">
-            <Link href="/dashboard">{t('openApp')}</Link>
+            <Link href="/dashboard" prefetch={false}>{t('openApp')}</Link>
           </Button>
         </div>
       </div>
