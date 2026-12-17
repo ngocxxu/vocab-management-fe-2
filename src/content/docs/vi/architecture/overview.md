@@ -12,10 +12,9 @@ Dự án có năm kho mã:
 - **Tiện ích trình duyệt**: tiện ích Chrome, lưu từ từ các trang web. Nó dùng cùng API backend.
 - **Hạ tầng**: triển khai frontend và backend, và thiết lập cơ sở dữ liệu cùng Redis.
 
-Đăng nhập dùng hai dịch vụ:
+Đăng nhập dùng một dịch vụ:
 
-- **Auth0**: dịch vụ đăng nhập cho ứng dụng web. Nó xử lý đăng nhập bằng Google và mật khẩu. Auth0 giữ mật khẩu. Vocab không lưu mật khẩu.
-- **Supabase**: dịch vụ đăng nhập cũ hơn. Ứng dụng di động và tiện ích trình duyệt đăng nhập qua dịch vụ này. Trong khi chuyển sang Auth0, backend vẫn nhận token Supabase.
+- **Auth0**: dịch vụ đăng nhập của cả dự án. Nó xử lý đăng nhập bằng Google và mật khẩu. Auth0 giữ mật khẩu. Vocab không lưu mật khẩu. Backend chỉ nhận token của Auth0.
 
 ## Cách hoạt động
 
@@ -26,9 +25,7 @@ flowchart TD
   frontend --> auth0
   frontend --> backend["Backend (NestJS API)"]
   mobile["Mobile app (Expo)"] --> backend
-  mobile --> supabase["Supabase sign-in"]
   extension["Browser extension"] --> backend
-  backend --> supabase
   backend --> db["PostgreSQL"]
   backend --> redis["Redis"]
   infra["Infrastructure repo"] -.-> frontend
@@ -51,7 +48,7 @@ Yêu cầu lấy dữ liệu diễn ra như sau:
 3. Frontend đổi mã lấy token trên server và lưu token vào cookie.
 4. Frontend báo cho backend biết về phiên đăng nhập. Lần đầu tiên, backend tạo hồ sơ người dùng cho bạn.
 
-Ứng dụng di động và tiện ích trình duyệt đăng nhập bằng Supabase. Xem [Ứng dụng di động](/docs/architecture/mobile) và [Tiện ích trình duyệt](/docs/architecture/extension).
+Ứng dụng di động và tiện ích trình duyệt cũng gửi token của Auth0 tới backend. Xem [Ứng dụng di động](/docs/architecture/mobile) và [Tiện ích trình duyệt](/docs/architecture/extension).
 
 ## File chính
 

@@ -16,16 +16,13 @@ The extension has five parts:
 
 Sign-in:
 
-- Email and password use `/auth/signin`. Google uses `/auth/oauth`, then `/auth/oauth/sync` after the callback.
-- Both paths use Supabase on the backend.
+- The extension sends an Auth0 access token to the backend.
 - The extension keeps the session in `chrome.storage.local`.
 
 Saving a word:
 
 - The background worker reads the folder and subjects saved for your account, then calls `/vocabs`.
 - After a successful save, it stores the time. The next save must wait 60 seconds.
-
-While the move to Auth0 is in progress, the backend accepts these Supabase tokens on protected routes.
 
 ## Key files
 

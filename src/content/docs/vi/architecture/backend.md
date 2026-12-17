@@ -10,7 +10,7 @@ Dữ liệu nằm trong PostgreSQL. Code đọc và ghi dữ liệu bằng Prism
 
 - **Route.** Các route nằm dưới một tiền tố chung, như `/api/v1`. Bước kiểm tra dữ liệu (validation) so khớp dữ liệu yêu cầu với các lớp DTO. DTO mô tả cấu trúc của một yêu cầu.
 - **Xác thực trên mọi route.** Một guard toàn cục đọc bearer token. Nó kiểm tra chữ ký, issuer, audience và thời hạn của token Auth0. Route công khai bỏ qua bước này. Vai trò chỉ lấy từ cơ sở dữ liệu, không lấy từ claim trong token.
-- **Bảng identity.** Mỗi đăng nhập ánh xạ tới một dòng người dùng theo issuer và subject. Email không bao giờ được dùng để ghép tài khoản. Một đường dẫn Supabase cũ vẫn chấp nhận phiên cũ. Đường dẫn này ghi log mỗi lần dùng, nên có thể gỡ bỏ sau.
+- **Bảng identity.** Mỗi đăng nhập ánh xạ tới một dòng người dùng theo issuer và subject. Email không bao giờ được dùng để ghép tài khoản. Danh tính Auth0 là cách liên kết đăng nhập duy nhất.
 - **Tác vụ nền.** Các hàng đợi Bull trên Redis chạy email, thông báo đẩy, phản hồi trò chuyện và các tác vụ AI. Một bộ lập lịch kiểm tra nhắc nhở theo định kỳ.
 - **Cập nhật trực tiếp.** Socket.IO gửi cập nhật trò chuyện và thông báo. Một Redis adapter cho phép mọi instance API tới được mọi kết nối đang mở.
 - **Tìm kiếm.** Khi một từ thay đổi, một worker tạo embedding mới và lưu vào Qdrant. Worker kiểm tra thay đổi mỗi 30 giây. Dịch vụ theo dõi thay đổi Sequin gửi webhook để đánh thức worker sớm hơn.

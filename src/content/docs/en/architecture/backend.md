@@ -10,7 +10,7 @@ Data lives in PostgreSQL. The code reads and writes it with Prisma, a database t
 
 - **Routes.** Routes sit under a shared prefix, such as `/api/v1`. A validation step checks request data against DTO classes. A DTO describes the shape of a request.
 - **Auth on every route.** A global guard reads the bearer token. It checks the Auth0 signature, issuer, audience, and expiry. Public routes skip this check. Roles come only from the database, never from token claims.
-- **Identity table.** Each login maps to one user row by issuer and subject. Email is never used to join accounts. A legacy Supabase path still accepts old sessions. It logs each use, so it can be removed later.
+- **Identity table.** Each login maps to one user row by issuer and subject. Email is never used to join accounts. Auth0 identities are the only login link.
 - **Background jobs.** Bull queues on Redis run email, push messages, chat replies, and AI jobs. A scheduler checks reminders on a timer.
 - **Live updates.** Socket.IO sends chat and notification updates. A Redis adapter lets any API instance reach any open connection.
 - **Search.** When a vocab word changes, a worker builds a new embedding and stores it in Qdrant. The worker checks for changes every 30 seconds. A change feed, Sequin, sends a webhook that wakes the worker sooner.

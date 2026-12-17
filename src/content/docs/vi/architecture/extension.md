@@ -16,16 +16,13 @@ Tiện ích có năm phần:
 
 Đăng nhập:
 
-- Email và mật khẩu dùng `/auth/signin`. Google dùng `/auth/oauth`, rồi `/auth/oauth/sync` sau khi quay lại từ trang đăng nhập.
-- Cả hai cách đều dùng Supabase ở phía backend.
+- Tiện ích gửi access token của Auth0 tới backend.
 - Tiện ích giữ phiên trong `chrome.storage.local`.
 
 Lưu một từ:
 
 - Service worker đọc thư mục và chủ đề đã lưu cho tài khoản của bạn, rồi gọi `/vocabs`.
 - Sau khi lưu thành công, nó ghi lại thời điểm. Lần lưu tiếp theo phải chờ 60 giây.
-
-Trong khi chuyển sang Auth0, backend vẫn nhận các token Supabase này ở các route được bảo vệ.
 
 ## File chính
 
