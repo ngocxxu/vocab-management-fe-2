@@ -25,6 +25,40 @@ Bộ luyện tập lặp lại ngắt quãng có các buổi ôn ngắn mỗi ng
 - Mỗi khoảng cách có một chút ngẫu nhiên, nên các thẻ không quay lại cùng một ngày.
 - Nếu một khoảng cách thông thường sẽ vượt qua `Hạn chót`, ứng dụng rút ngắn khoảng cách đó. Lượt ôn khi đó rơi vào khoảng 1 đến 3 ngày trước hạn.
 
+## Phương pháp FSRS
+
+Lịch ôn dùng FSRS. FSRS là viết tắt của Free Spaced Repetition Scheduler, nghĩa là bộ lập lịch lặp lại ngắt quãng miễn phí. Đây là phương pháp mã nguồn mở. Nó quyết định khi nào mỗi thẻ quay lại. FSRS dùng một mô hình trí nhớ với ba chỉ số cho mỗi thẻ:
+
+- `Độ khó`: thẻ khó với bạn đến mức nào, từ 1 (dễ) đến 10 (khó).
+- `Độ bền`: trí nhớ chắc đến mức nào. Đây là số ngày cho đến khi khả năng nhớ còn 90%. Độ bền càng cao thì khoảng cách càng dài.
+- `Khả năng nhớ`: xác suất bạn nhớ thẻ ngay lúc này, từ 0% đến 100%.
+
+Mỗi khi bạn chấm một thẻ:
+
+- `Quên` làm trí nhớ yếu đi. `Khó`, `Nhớ` và `Dễ` làm trí nhớ mạnh lên. `Dễ` làm độ bền tăng nhiều nhất.
+- Ứng dụng chọn khoảng cách tiếp theo, để khả năng nhớ vào ngày đó gần bằng `Tỉ lệ nhớ mong muốn`. Mặc định là 90%.
+
+Cài đặt trong ứng dụng này:
+
+- `Tỉ lệ nhớ mong muốn`: mục tiêu khả năng bạn nhớ thẻ khi nó quay lại. Giá trị cao hơn nghĩa là ôn nhiều hơn. Giá trị thấp hơn nghĩa là ôn ít hơn nhưng dễ quên hơn. Phạm vi từ 70% đến 97%.
+- `Khoảng cách ôn lại lâu nhất (ngày)`: khoảng cách dài nhất ứng dụng có thể đặt. Tối đa là 36500 ngày.
+- Không có bước học ngắn: mọi mức chấm, kể cả `Quên`, đều đặt khoảng cách ít nhất 1 ngày.
+- Mỗi khoảng cách có một chút ngẫu nhiên, gọi là "fuzz". Nhờ vậy các buổi ôn trải đều trên các ngày.
+
+Giới hạn cần biết:
+
+- Ứng dụng dùng bộ trọng số mặc định của thư viện FSRS. Nó không học các số này từ lịch sử ôn của bạn. Vì vậy lịch là ước lượng tốt cho đa số người học, nhưng không khớp chính xác với trí nhớ của bạn.
+- Quy tắc `Hạn chót` không thuộc FSRS. Ứng dụng tự thêm.
+- `Đã thành thạo` và `Câu hay quên` cũng là quy tắc của ứng dụng, không phải một phần của FSRS.
+
+## Nguồn tham khảo
+
+- Wiki thuật toán FSRS, có công thức và bài báo: [The Algorithm](https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm)
+- Dự án FSRS, giấy phép MIT: [free-spaced-repetition-scheduler](https://github.com/open-spaced-repetition/free-spaced-repetition-scheduler)
+- ts-fsrs, thư viện TypeScript mà ứng dụng dùng, giấy phép MIT: [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) và [hướng dẫn mô hình](https://open-spaced-repetition.github.io/ts-fsrs/guide/model/)
+- Bài báo: Ye, Su và Cao, "A Stochastic Shortest Path Algorithm for Optimizing Spaced Repetition Scheduling", ACM SIGKDD 2022. Liên kết từ wiki FSRS: [các bài báo MaiMemo](http://www.maimemo.com/paper/)
+- Bài báo: "Optimizing Spaced Repetition Schedule by Capturing the Dynamics of Memory", IEEE TKDE 2023. Được liệt kê trong [wiki FSRS](https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm)
+
 ## Ý nghĩa các số thống kê
 
 - `Mới`: thẻ bạn chưa ôn lần nào.
