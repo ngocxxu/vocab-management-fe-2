@@ -55,4 +55,3 @@ Backups:
 - [Overview](/docs/architecture/overview)
 - [Frontend](/docs/architecture/frontend)
 - [Backend](/docs/architecture/backend)
-- [Key decisions](/docs/architecture/key-decisions)

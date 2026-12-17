@@ -4,7 +4,6 @@ The Notifications page lists messages about your words, subjects, trainers and e
 
 ## What it does
 
-- Shows messages when words or subjects are added, updated or deleted.
 - Tells you when a trainer is complete.
 - Shows reminders with a `Start Exam` or `Start review` button.
 - Tells you when an exam result is ready, or when grading failed.

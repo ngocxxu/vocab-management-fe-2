@@ -8,6 +8,12 @@ export default async function DocsLayout({ children }: Readonly<{ children: Reac
   const groups = await loadDocNav(locale, {
     guide: t('guide'),
     architecture: t('architecture'),
+  }, {
+    start: t('groups.start'),
+    learn: t('groups.learn'),
+    account: t('groups.account'),
+    apps: t('groups.apps'),
+    help: t('groups.help'),
   });
 
   return (

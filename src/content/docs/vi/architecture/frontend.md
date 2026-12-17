@@ -46,5 +46,4 @@ flowchart LR
 
 - [Tổng quan](/docs/architecture/overview)
 - [Backend](/docs/architecture/backend)
-- [Quyết định chính](/docs/architecture/key-decisions)
 - [Bắt đầu sử dụng](/docs/guide/getting-started)

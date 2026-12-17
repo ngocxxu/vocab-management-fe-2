@@ -46,5 +46,4 @@ Read the diagram from left to right. Every request passes the route guard first.
 
 - [Overview](/docs/architecture/overview)
 - [Backend](/docs/architecture/backend)
-- [Key decisions](/docs/architecture/key-decisions)
 - [Getting started](/docs/guide/getting-started)
