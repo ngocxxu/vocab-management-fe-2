@@ -64,7 +64,7 @@ const components: Components = {
     );
   },
   code: ({ children }) => (
-    <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.9em] text-foreground">{children}</code>
+    <code className="rounded-md border border-foreground/15 bg-foreground/8 px-1.5 py-0.5 font-mono text-[0.9em] font-medium text-foreground">{children}</code>
   ),
   img: ({ src, alt }) => {
     const imageSrc = typeof src === 'string' ? src : '';
