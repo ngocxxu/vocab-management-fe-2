@@ -51,14 +51,6 @@ Giới hạn cần biết:
 - Quy tắc `Hạn chót` không thuộc FSRS. Ứng dụng tự thêm.
 - `Đã thành thạo` và `Câu hay quên` cũng là quy tắc của ứng dụng, không phải một phần của FSRS.
 
-## Nguồn tham khảo
-
-- Wiki thuật toán FSRS, có công thức và bài báo: [The Algorithm](https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm)
-- Dự án FSRS, giấy phép MIT: [free-spaced-repetition-scheduler](https://github.com/open-spaced-repetition/free-spaced-repetition-scheduler)
-- ts-fsrs, thư viện TypeScript mà ứng dụng dùng, giấy phép MIT: [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) và [hướng dẫn mô hình](https://open-spaced-repetition.github.io/ts-fsrs/guide/model/)
-- Bài báo: Ye, Su và Cao, "A Stochastic Shortest Path Algorithm for Optimizing Spaced Repetition Scheduling", ACM SIGKDD 2022. Liên kết từ wiki FSRS: [các bài báo MaiMemo](http://www.maimemo.com/paper/)
-- Bài báo: "Optimizing Spaced Repetition Schedule by Capturing the Dynamics of Memory", IEEE TKDE 2023. Được liệt kê trong [wiki FSRS](https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm)
-
 ## Ý nghĩa các số thống kê
 
 - `Mới`: thẻ bạn chưa ôn lần nào.
@@ -89,6 +81,14 @@ Giới hạn cần biết:
 - `Hạn chót` không thể là ngày đã qua. Khi hết hạn, chu kỳ kết thúc nhưng tiến độ vẫn được giữ.
 - Gỡ một từ sẽ xóa lịch ôn của từ đó trong bộ luyện tập, nhưng giữ lịch sử ôn. Ứng dụng hỏi xác nhận bằng `Gỡ và cập nhật`.
 - Ngày ôn bắt đầu lúc 04:00 theo `Múi giờ` bạn đặt trong `Hồ sơ`.
+
+## Nguồn tham khảo
+
+- Wiki thuật toán FSRS, có công thức và bài báo: [The Algorithm](https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm)
+- Dự án FSRS, giấy phép MIT: [free-spaced-repetition-scheduler](https://github.com/open-spaced-repetition/free-spaced-repetition-scheduler)
+- ts-fsrs, thư viện TypeScript mà ứng dụng dùng, giấy phép MIT: [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) và [hướng dẫn mô hình](https://open-spaced-repetition.github.io/ts-fsrs/guide/model/)
+- Bài báo: Ye, Su và Cao, "A Stochastic Shortest Path Algorithm for Optimizing Spaced Repetition Scheduling", ACM SIGKDD 2022. Liên kết từ wiki FSRS: [các bài báo MaiMemo](http://www.maimemo.com/paper/)
+- Bài báo: "Optimizing Spaced Repetition Schedule by Capturing the Dynamics of Memory", IEEE TKDE 2023. Được liệt kê trong [wiki FSRS](https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm)
 
 ## Trang liên quan
 

@@ -51,14 +51,6 @@ Limits to know:
 - The `Deadline` rule is not part of FSRS. The app adds it.
 - `Mastered` and `Leeches` are also the app's own rules, not parts of FSRS.
 
-## Sources
-
-- FSRS algorithm wiki, with the formulas and papers: [The Algorithm](https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm)
-- FSRS project, MIT license: [free-spaced-repetition-scheduler](https://github.com/open-spaced-repetition/free-spaced-repetition-scheduler)
-- ts-fsrs, the TypeScript library the app uses, MIT license: [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) and its [model guide](https://open-spaced-repetition.github.io/ts-fsrs/guide/model/)
-- Paper: Ye, Su and Cao, "A Stochastic Shortest Path Algorithm for Optimizing Spaced Repetition Scheduling", ACM SIGKDD 2022. Link from the FSRS wiki: [MaiMemo papers](http://www.maimemo.com/paper/)
-- Paper: "Optimizing Spaced Repetition Schedule by Capturing the Dynamics of Memory", IEEE TKDE 2023. Listed in the [FSRS wiki](https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm)
-
 ## What the stats mean
 
 - `New`: a card you have not reviewed yet.
@@ -89,6 +81,14 @@ Limits to know:
 - A `Deadline` cannot be in the past. When it passes, the cycle ends, but your progress is kept.
 - Removing a word deletes its review schedule in that trainer. Its review history is kept. The app asks you to confirm with `Remove and update`.
 - Your review day starts at 04:00 in the timezone you set under `Timezone` in `Profile`.
+
+## Sources
+
+- FSRS algorithm wiki, with the formulas and papers: [The Algorithm](https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm)
+- FSRS project, MIT license: [free-spaced-repetition-scheduler](https://github.com/open-spaced-repetition/free-spaced-repetition-scheduler)
+- ts-fsrs, the TypeScript library the app uses, MIT license: [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) and its [model guide](https://open-spaced-repetition.github.io/ts-fsrs/guide/model/)
+- Paper: Ye, Su and Cao, "A Stochastic Shortest Path Algorithm for Optimizing Spaced Repetition Scheduling", ACM SIGKDD 2022. Link from the FSRS wiki: [MaiMemo papers](http://www.maimemo.com/paper/)
+- Paper: "Optimizing Spaced Repetition Schedule by Capturing the Dynamics of Memory", IEEE TKDE 2023. Listed in the [FSRS wiki](https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm)
 
 ## Related pages
 
