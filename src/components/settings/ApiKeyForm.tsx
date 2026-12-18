@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ResponsiveSelect } from '@/components/ui/responsive-select';
 
 export const ApiKeyForm: React.FC<ApiKeyFormProps> = ({ onSubmit, onCancel, isLoading }) => {
   const t = useTranslations('settings.apiKeys');
@@ -124,26 +124,17 @@ export const ApiKeyForm: React.FC<ApiKeyFormProps> = ({ onSubmit, onCancel, isLo
                   </div>
                 )
               : (
-                  <Select value={languageFolderId} onValueChange={setLanguageFolderId}>
-                    <SelectTrigger id="api-key-folder" className="w-full">
-                      <SelectValue placeholder={t('selectFolder')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {folders.map(folder => (
-                        <SelectItem key={folder.id} value={folder.id}>
-                          {folder.name}
-                          {' '}
-                          (
-                          {folder.sourceLanguageCode}
-                          {' '}
-                          →
-                          {' '}
-                          {folder.targetLanguageCode}
-                          )
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <ResponsiveSelect
+                    id="api-key-folder"
+                    value={languageFolderId ?? ''}
+                    onValueChange={setLanguageFolderId}
+                    placeholder={t('selectFolder')}
+                    triggerClassName="w-full"
+                    options={folders.map(folder => ({
+                      value: folder.id,
+                      label: `${folder.name} (${folder.sourceLanguageCode} → ${folder.targetLanguageCode})`,
+                    }))}
+                  />
                 )}
         </div>
       )}

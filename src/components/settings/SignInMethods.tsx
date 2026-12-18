@@ -121,7 +121,7 @@ export const SignInMethods: React.FC<TSignInMethodsProps> = ({ signInMethods: in
           // A form POST on purpose: it sets a cookie and redirects off-site, so it must not be client-routed or prefetched.
           <form method="post" action={LINK_START_PATH}>
             <input type="hidden" name="method" value="google" />
-            <Button type="submit" variant="outline" size="sm">{t('connectGoogle')}</Button>
+            <Button type="submit" variant="outline" size="sm" className="max-md:h-11">{t('connectGoogle')}</Button>
           </form>
         )}
       />
@@ -133,7 +133,7 @@ export const SignInMethods: React.FC<TSignInMethodsProps> = ({ signInMethods: in
           : isPasswordPending && <Badge variant="outline">{t('status.pending')}</Badge>}
         hint={isPasswordPending && <p role="status" className="mt-1 text-sm text-muted-foreground">{t('pendingHint')}</p>}
         action={!isConnected('password') && (
-          <Button variant="outline" size="sm" disabled={isSending} onClick={addPassword}>
+          <Button variant="outline" size="sm" className="max-md:h-11" disabled={isSending} onClick={addPassword}>
             {isPasswordPending ? t('resend') : t('addPassword')}
           </Button>
         )}
@@ -145,7 +145,7 @@ export const SignInMethods: React.FC<TSignInMethodsProps> = ({ signInMethods: in
             // The login already exists, so it is connected by signing in with it (the same fresh sign-in proof as Google).
             <form method="post" action={LINK_START_PATH}>
               <input type="hidden" name="method" value="password" />
-              <Button type="submit" variant="outline" size="sm">{t('connectExistingPassword')}</Button>
+              <Button type="submit" variant="outline" size="sm" className="max-md:h-11">{t('connectExistingPassword')}</Button>
             </form>
           )}
         </div>

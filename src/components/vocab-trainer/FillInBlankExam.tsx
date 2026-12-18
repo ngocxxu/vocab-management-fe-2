@@ -24,6 +24,7 @@ import { Kbd, KbdGroup } from '@/shared/ui/kbd';
 import { logger } from '@/libs/Logger';
 import { markExamCooldownNow } from '@/utils/exam-cooldown';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
+import ExamMobileExitBar from './ExamMobileExitBar';
 import FillInBlankCard from './FillInBlankCard';
 import VocabExamHeader from './VocabExamHeader';
 
@@ -234,6 +235,7 @@ const FillInBlankExam: React.FC<FillInBlankExamProps> = ({ trainerId, examData }
 
   return (
     <div className="min-h-screen bg-background">
+      <ExamMobileExitBar hasProgress={answeredCount > 0} />
       <div className={`${PAGE_CONTAINER_CLASS} space-y-5 sm:space-y-8`}>
         <VocabExamHeader
           trainerName={examData.name || t('trainer.fillInSubmit.untitled')}

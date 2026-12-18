@@ -17,6 +17,12 @@ Subjects are your own topic labels for words, such as a course or a theme. Use t
 4. To change the order, drag the handle in the `Reorder` column. The order decides how subjects appear on your dashboard.
 5. To delete a subject, use its delete button, then click `Delete` to confirm.
 
+## On a phone
+
+- On screens narrower than 768 px, each subject is a card instead of a table.
+- Use the up and down arrows on a card to change the order. Drag is not used on a phone.
+- The pen icon edits a subject. The trash icon deletes it after you confirm.
+
 ## Rules
 
 - A subject needs a name.

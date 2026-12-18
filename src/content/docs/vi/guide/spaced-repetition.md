@@ -15,7 +15,7 @@ Bộ luyện tập lặp lại ngắt quãng có các buổi ôn ngắn mỗi ng
 2. Chọn `Lặp lại ngắt quãng` ở `Chế độ học`, rồi chọn `Loại câu hỏi`.
 3. Chọn từ, rồi chọn `Chiều học`.
 4. Tùy chọn: đặt `Hạn chót`. Trong `Nâng cao`, đổi `Tỉ lệ nhớ mong muốn`, `Số câu mới mỗi ngày` hoặc `Khoảng cách ôn lại lâu nhất (ngày)`.
-5. Bấm `Tạo bộ luyện tập`, rồi bấm `Bắt đầu ôn tập`.
+5. Bấm `Tạo bộ luyện tập`, rồi bấm `Bắt đầu ôn tập`. Trên điện thoại, biểu mẫu hiện toàn màn hình với `Hủy` ở góc trên bên trái và `Tạo bộ luyện tập` ở góc trên bên phải. Nếu đóng khi có thay đổi chưa lưu, ứng dụng sẽ hỏi trước khi bỏ.
 6. Với mỗi thẻ, chọn mức nhớ: `Quên`, `Khó`, `Nhớ` hoặc `Dễ`. Với câu trả lời bằng chữ, bấm `Kiểm tra`. Nếu không nhớ, bấm `Tôi không biết` hoặc `Hiện đáp án`. Nhấn Enter để tiếp tục.
 7. Khi xong, `Hoàn thành phiên` hiện `Kết quả của bạn`. Vòng ôn lại chỉ để luyện tập, lịch không đổi.
 

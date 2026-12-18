@@ -16,6 +16,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/libs/utils';
 
 import type { DeleteActionButtonProps } from '@/types';
 
@@ -26,6 +27,7 @@ const DeleteActionButton: React.FC<DeleteActionButtonProps> = ({
   onSuccess,
   successMessage,
   errorMessage,
+  className,
 }) => {
   const t = useTranslations('shared');
 
@@ -54,7 +56,7 @@ const DeleteActionButton: React.FC<DeleteActionButtonProps> = ({
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 rounded-lg hover:bg-destructive/10"
+          className={cn('h-8 w-8 rounded-lg hover:bg-destructive/10 max-md:h-11 max-md:w-11', className)}
           aria-label={t('deleteAria', { name: itemName })}
         >
           <TrashBin2 size={16} weight="BoldDuotone" className="text-destructive" />

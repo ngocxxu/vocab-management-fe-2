@@ -42,7 +42,7 @@ export function ProblematicVocabsTable({ languages, itemsByLang }: ProblematicVo
           <CardTitle className="text-xl font-bold text-foreground">{t('problematic.title')}</CardTitle>
           <p className="text-sm text-muted-foreground">{t('problematic.subtitle')}</p>
         </CardHeader>
-        <CardContent className="p-6">
+        <CardContent className="p-6 max-md:p-4">
           <p className="text-center text-sm text-muted-foreground">
             {t('problematic.empty')}
           </p>
@@ -60,6 +60,14 @@ export function ProblematicVocabsTable({ languages, itemsByLang }: ProblematicVo
     .sort((a, b) => b.errorRate - a.errorRate)
     .slice(0, TOP_PROBLEMATIC_LIMIT);
 
+  // Shared by the table (md and up) and the card list (below md), so both show the same values.
+  const rows = sortedData.map(item => ({
+    item,
+    errorRatePct: toErrorRatePct(item.errorRate),
+    statusStyle: errorRateStatusConfig[item.healthStatus],
+    definition: getDefinition(item.vocab.textTargets?.[0]),
+  }));
+
   const totalAvailable = activeLanguage.total;
   const practiceCount = Math.min(totalAvailable, TOP_PROBLEMATIC_LIMIT);
   const showingSubset = totalAvailable > TOP_PROBLEMATIC_LIMIT;
@@ -76,7 +84,7 @@ export function ProblematicVocabsTable({ languages, itemsByLang }: ProblematicVo
             </p>
           </div>
           {practiceCount > 0 && (
-            <Button asChild className="shrink-0 rounded-xl font-semibold">
+            <Button asChild className="shrink-0 rounded-xl font-semibold max-md:h-11 max-md:w-full">
               <Link href={`/vocab-trainer?preset=problematic&sourceLanguageCode=${encodeURIComponent(activeCodeSafe)}`}>
                 {t('problematic.practice', { count: practiceCount })}
               </Link>
@@ -84,9 +92,9 @@ export function ProblematicVocabsTable({ languages, itemsByLang }: ProblematicVo
           )}
         </div>
         <Tabs value={activeCodeSafe} onValueChange={setActiveCode} className="mt-4 w-full">
-          <TabsList variant="underline">
+          <TabsList variant="underline" className="max-w-full max-md:overflow-x-auto max-md:pb-px">
             {languages.map(language => (
-              <TabsTrigger key={language.sourceLanguageCode} value={language.sourceLanguageCode} variant="underline">
+              <TabsTrigger key={language.sourceLanguageCode} value={language.sourceLanguageCode} variant="underline" className="max-md:shrink-0 max-md:whitespace-nowrap">
                 {languageLabel(language)}
               </TabsTrigger>
             ))}
@@ -94,7 +102,7 @@ export function ProblematicVocabsTable({ languages, itemsByLang }: ProblematicVo
         </Tabs>
       </CardHeader>
       <CardContent className="">
-        <div className="overflow-x-auto">
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border">
@@ -104,7 +112,7 @@ export function ProblematicVocabsTable({ languages, itemsByLang }: ProblematicVo
               </tr>
             </thead>
             <tbody>
-              {sortedData.length === 0
+              {rows.length === 0
                 ? (
                     <tr>
                       <td colSpan={3} className="px-4 py-6 text-center text-sm text-muted-foreground">
@@ -112,38 +120,68 @@ export function ProblematicVocabsTable({ languages, itemsByLang }: ProblematicVo
                       </td>
                     </tr>
                   )
-                : sortedData.map((item) => {
-                    const errorRatePct = toErrorRatePct(item.errorRate);
-                    const status = item.healthStatus;
-                    const statusStyle = errorRateStatusConfig[status];
-                    const target = item.vocab.textTargets?.[0];
-                    const definition = getDefinition(target);
-
-                    return (
-                      <tr
-                        key={item.vocabId}
-                        className="border-b border-border/60 transition-colors last:border-0 hover:bg-muted/30"
-                      >
-                        <td className="px-4 py-2.5">
-                          <div className="flex flex-col">
-                            <span className="font-medium text-foreground">{item.vocab.textSource}</span>
-                            <span className="mt-0.5 text-xs text-muted-foreground">{definition}</span>
-                          </div>
-                        </td>
-                        <td className={`px-4 py-2.5 font-medium ${getErrorRateTextClass(errorRatePct)}`}>
-                          {errorRatePct}
-                          %
-                        </td>
-                        <td className="px-4 py-2.5">
-                          <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${statusStyle.className}`}>
-                            {t(statusStyle.labelKey)}
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                : rows.map(({ item, errorRatePct, statusStyle, definition }) => (
+                    <tr
+                      key={item.vocabId}
+                      className="border-b border-border/60 transition-colors last:border-0 hover:bg-muted/30"
+                    >
+                      <td className="px-4 py-2.5">
+                        <div className="flex flex-col">
+                          <span className="font-medium text-foreground">{item.vocab.textSource}</span>
+                          <span className="mt-0.5 text-xs text-muted-foreground">{definition}</span>
+                        </div>
+                      </td>
+                      <td className={`px-4 py-2.5 font-medium ${getErrorRateTextClass(errorRatePct)}`}>
+                        {errorRatePct}
+                        %
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${statusStyle.className}`}>
+                          {t(statusStyle.labelKey)}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
             </tbody>
           </table>
+        </div>
+
+        {/* Phone (below md): one card per word. Same values as the table row. */}
+        <div className="md:hidden">
+          {rows.length === 0
+            ? (
+                <p className="px-1 py-6 text-center text-sm text-muted-foreground">
+                  {t('problematic.emptyLanguage')}
+                </p>
+              )
+            : (
+                <ul className="flex flex-col divide-y divide-border/60">
+                  {rows.map(({ item, errorRatePct, statusStyle, definition }) => (
+                    <li
+                      key={item.vocabId}
+                      className="py-3 first:pt-0 last:pb-0"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-medium break-words text-foreground">{item.vocab.textSource}</p>
+                          <p className="mt-0.5 text-xs break-words text-muted-foreground">{definition}</p>
+                        </div>
+                        <span className={`inline-flex shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${statusStyle.className}`}>
+                          {t(statusStyle.labelKey)}
+                        </span>
+                      </div>
+                      <p className="mt-3 text-sm text-muted-foreground">
+                        {t('problematic.errorRate')}
+                        {': '}
+                        <span className={`font-medium ${getErrorRateTextClass(errorRatePct)}`}>
+                          {errorRatePct}
+                          %
+                        </span>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
         </div>
       </CardContent>
     </Card>

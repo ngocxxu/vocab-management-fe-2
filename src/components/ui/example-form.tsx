@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ResponsiveSelect } from '@/components/ui/responsive-select';
 import { Textarea } from '@/components/ui/textarea';
 
 export function ExampleForm() {
@@ -58,16 +58,16 @@ export function ExampleForm() {
 
           <div className="space-y-2">
             <Label htmlFor="difficulty">Difficulty Level</Label>
-            <Select value={difficulty} onValueChange={setDifficulty} required>
-              <SelectTrigger>
-                <SelectValue placeholder="Select difficulty" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="beginner">Beginner</SelectItem>
-                <SelectItem value="intermediate">Intermediate</SelectItem>
-                <SelectItem value="advanced">Advanced</SelectItem>
-              </SelectContent>
-            </Select>
+            <ResponsiveSelect
+              value={difficulty}
+              onValueChange={setDifficulty}
+              placeholder="Select difficulty"
+              options={[
+                { value: 'beginner', label: 'Beginner' },
+                { value: 'intermediate', label: 'Intermediate' },
+                { value: 'advanced', label: 'Advanced' },
+              ]}
+            />
           </div>
 
           <Button type="submit" className="w-full">

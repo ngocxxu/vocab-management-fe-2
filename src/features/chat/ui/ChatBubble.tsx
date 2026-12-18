@@ -4,12 +4,15 @@ import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shared/ui/tooltip';
 import { useChat } from '@/providers/ChatProvider';
+import { useBubbleScrollHide } from '../hooks/useBubbleScrollHide';
 import { formatMessageTime } from './MessageBubble';
 
 export function ChatBubble() {
   const t = useTranslations('chat.bubble');
   const locale = useLocale();
   const { toggleOpen, dismissPreview, state } = useChat();
+  const isScrollHidden = useBubbleScrollHide();
+  const scrollHideClass = isScrollHidden ? 'max-md:pointer-events-none max-md:opacity-0' : '';
 
   const handleToggle = () => {
     void toggleOpen(!state.isOpen);
@@ -32,7 +35,8 @@ export function ChatBubble() {
               void toggleOpen(true);
             }
           }}
-          className="group fixed right-8 bottom-24 z-50 flex w-72 cursor-pointer items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-xl transition-shadow hover:shadow-2xl"
+          inert={isScrollHidden || undefined}
+          className={`group chat-bubble-preview-mobile fixed right-8 bottom-24 z-50 flex w-72 cursor-pointer items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-xl transition-shadow hover:shadow-2xl max-md:right-4 max-md:transition-[opacity,box-shadow] max-md:duration-200 max-md:motion-reduce:duration-0 ${scrollHideClass}`}
         >
           <button
             type="button"
@@ -72,7 +76,8 @@ export function ChatBubble() {
             type="button"
             onClick={handleToggle}
             aria-label={t('openAi')}
-            className={`fixed right-8 bottom-6 z-50 flex size-14 items-center justify-center rounded-full bg-primary/70 shadow-xl transition-all duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${!state.isOpen ? 'hover:-translate-y-1 hover:shadow-xl' : ''} `}
+            inert={isScrollHidden || undefined}
+            className={`chat-bubble-mobile fixed right-8 bottom-6 z-50 flex size-14 items-center justify-center rounded-full bg-primary/70 shadow-xl transition-all duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:right-4 max-md:size-11 max-md:motion-reduce:transition-none ${state.isOpen ? 'max-md:hidden' : 'hover:-translate-y-1 hover:shadow-xl'} ${scrollHideClass} `}
           >
             <div className="relative">
               <Image
@@ -80,7 +85,7 @@ export function ChatBubble() {
                 alt={t('assistantAlt')}
                 width={40}
                 height={40}
-                className="rounded-full object-cover"
+                className="rounded-full object-cover max-md:size-8"
               />
               {hasUnread && (
                 <span className="absolute -top-1 -right-1 size-3 rounded-full bg-destructive ring-2 ring-primary" />

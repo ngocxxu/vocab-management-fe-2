@@ -3,9 +3,11 @@
 import type { AddVocabDialogProps } from '@/types/vocab-list';
 import { MagicStick, RefreshCircle } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { PremiumFeatureGate } from '@/components/premium';
 import { UserRole } from '@/constants/auth';
+import { useIsBelowMd } from '@/hooks/useIsBelowMd';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/shared/ui/alert-dialog';
 import { Button } from '@/shared/ui/button';
 import {
   Dialog,
@@ -57,6 +59,22 @@ const AddVocabDialog: React.FC<AddVocabDialogProps> = ({
 }) => {
   const t = useTranslations('vocabList.addDialog');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
+  const isBelowMd = useIsBelowMd();
+  // Form and relation drafts as JSON when the dialog opened. Changes are compared with this snapshot.
+  const openSnapshotRef = useRef<string | null>(null);
+  const currentSnapshot = JSON.stringify({ formData, relationDrafts });
+
+  useEffect(() => {
+    // Snapshot once per open. Edits made while open must not reset it.
+    openSnapshotRef.current = open ? currentSnapshot : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const hasUnsavedChanges = () => {
+    const snapshot = openSnapshotRef.current;
+    return snapshot !== null && currentSnapshot !== snapshot;
+  };
 
   const activeTargetIndex = Math.min(
     Math.max(0, Number.parseInt(activeTab, 10) || 0),
@@ -83,25 +101,70 @@ const AddVocabDialog: React.FC<AddVocabDialogProps> = ({
     }
   };
 
+  const closeNow = () => {
+    onReset();
+    onActiveTabChange('0');
+    setOpen(false);
+  };
+
+  // Below md the full-screen dialog asks before discarding edits. From md up closing is unchanged.
+  const requestClose = () => {
+    if (isBelowMd && hasUnsavedChanges()) {
+      setDiscardConfirmOpen(true);
+      return;
+    }
+    closeNow();
+  };
+
+  const handleConfirmDiscard = () => {
+    setDiscardConfirmOpen(false);
+    closeNow();
+  };
+
   const handleOpenChange = (newOpen: boolean) => {
     if (!newOpen) {
-      onReset();
-      onActiveTabChange('0');
+      requestClose();
+      return;
     }
     setOpen(newOpen);
   };
 
+  const submitLabel = isSubmitting
+    ? (
+        <>
+          <RefreshCircle size={16} weight="BoldDuotone" className="mr-2 animate-spin" />
+          {editMode ? t('updating') : t('validating')}
+        </>
+      )
+    : (editMode ? t('updateVocab') : t('addVocab'));
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[1100px]">
-        <div className="mx-auto w-full">
-          <DialogHeader>
-            <DialogTitle>{editMode ? t('editTitle') : t('addTitle')}</DialogTitle>
-            <DialogDescription>
-              {editMode ? t('editDescription') : t('addDescription')}
-            </DialogDescription>
+      {/* Below md the dialog is a full-screen page: top bar, scrolling body, footer moved into the top bar. */}
+      <DialogContent mobileFullScreen className="max-h-[90vh] overflow-y-auto max-md:flex max-md:flex-col max-md:gap-0 max-md:!p-0 sm:max-w-[1100px]">
+        {/* Spacer for the notch/status bar on phones only. */}
+        <div aria-hidden="true" className="pt-safe md:hidden" />
+        <div className="mx-auto flex min-h-0 w-full flex-col max-md:min-h-0 max-md:flex-1">
+          {/* Below md the header is the top bar: Cancel left, title centre, Save right. */}
+          <DialogHeader className="max-md:shrink-0 max-md:flex-row max-md:items-center max-md:gap-2 max-md:border-b max-md:px-3 max-md:pt-2 max-md:pb-2">
+            {isBelowMd && (
+              <Button variant="ghost" className="min-h-11 px-3" onClick={requestClose} disabled={isSubmitting}>
+                {t('cancel')}
+              </Button>
+            )}
+            <div className="min-w-0 flex-1 max-md:text-center">
+              <DialogTitle className="max-md:truncate max-md:text-[17px] max-md:leading-tight">{editMode ? t('editTitle') : t('addTitle')}</DialogTitle>
+              <DialogDescription className="max-md:sr-only">
+                {editMode ? t('editDescription') : t('addDescription')}
+              </DialogDescription>
+            </div>
+            {isBelowMd && (
+              <Button className="min-h-11 px-3" onClick={handleSubmit} disabled={isSubmitting || hasInvalidRelationDrafts}>
+                {submitLabel}
+              </Button>
+            )}
           </DialogHeader>
-          <div className="grid grid-cols-1 gap-4 p-6 pb-0 lg:grid-cols-[minmax(0,300px)_1fr]">
+          <div className="grid grid-cols-1 gap-4 p-6 pb-0 max-md:min-h-0 max-md:flex-1 max-md:overflow-y-auto max-md:p-4 lg:grid-cols-[minmax(0,300px)_1fr]">
             <div className="flex flex-col gap-4">
               <div className="rounded-lg border bg-card">
                 <div className="border-b bg-muted px-4 py-3">
@@ -229,30 +292,40 @@ const AddVocabDialog: React.FC<AddVocabDialogProps> = ({
                 </div>
               </div>
             </div>
+            {/* Bottom safe-area space at the end of the scrolling body on phones only. */}
+            <div aria-hidden="true" className="pb-safe md:hidden" />
           </div>
-          <DialogFooter className="pt-4">
-            <DialogClose asChild>
-              <Button variant="outline" disabled={isSubmitting}>
-                {t('cancel')}
+          {/* Phone: the same actions live in the top bar, so the footer is not rendered. */}
+          {!isBelowMd && (
+            <DialogFooter className="pt-4">
+              <DialogClose asChild>
+                <Button variant="outline" disabled={isSubmitting}>
+                  {t('cancel')}
+                </Button>
+              </DialogClose>
+              <Button
+                onClick={handleSubmit}
+                disabled={isSubmitting || hasInvalidRelationDrafts}
+                className="bg-primary text-primary-foreground hover:bg-primary/90"
+              >
+                {submitLabel}
               </Button>
-            </DialogClose>
-            <Button
-              onClick={handleSubmit}
-              disabled={isSubmitting || hasInvalidRelationDrafts}
-              className="bg-primary text-primary-foreground hover:bg-primary/90"
-            >
-              {isSubmitting
-                ? (
-                    <>
-                      <RefreshCircle size={16} weight="BoldDuotone" className="mr-2 animate-spin" />
-                      {editMode ? t('updating') : t('validating')}
-                    </>
-                  )
-                : (editMode ? t('updateVocab') : t('addVocab'))}
-            </Button>
-          </DialogFooter>
+            </DialogFooter>
+          )}
         </div>
       </DialogContent>
+      <AlertDialog open={discardConfirmOpen} onOpenChange={setDiscardConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('discardTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>{t('discardDescription')}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('keepEditing')}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmDiscard}>{t('discard')}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Dialog>
   );
 };

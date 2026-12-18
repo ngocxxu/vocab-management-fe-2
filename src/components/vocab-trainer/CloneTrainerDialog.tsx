@@ -104,7 +104,7 @@ function CloneForm({ trainer, onClose, onCloned }: Readonly<{ trainer: TVocabTra
 
 const CloneTrainerDialog: React.FC<CloneTrainerDialogProps> = ({ trainer, onClose, onCloned }) => (
   <Dialog open={trainer !== null} onOpenChange={open => !open && onClose()}>
-    <DialogContent className="sm:max-w-md">
+    <DialogContent className="sm:max-w-md" mobileSheet>
       {/* Keyed by trainer so the form always starts from the trainer that was chosen. */}
       {trainer && <CloneForm key={trainer.id} trainer={trainer} onClose={onClose} onCloned={onCloned} />}
     </DialogContent>

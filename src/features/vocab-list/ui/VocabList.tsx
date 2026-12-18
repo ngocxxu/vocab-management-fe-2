@@ -32,8 +32,9 @@ import type { TVocabInUse } from '@/types/vocab-conflict';
 import { isQuotaError } from '@/utils/quota-error';
 import { BulkDeleteDialog, DeleteActionButton, ErrorState } from '@/shared/ui/shared';
 import { Button } from '@/shared/ui/button';
-import { Checkbox } from '@/shared/ui/checkbox';
 import { Form } from '@/shared/ui/form';
+import { RowCardSelect } from '@/components/shared/RowCardSelect';
+import { SelectToggle } from '@/components/shared/SelectToggle';
 import { DataTable } from '@/shared/ui/table';
 import { useApiPagination, useBulkDelete, useDialogState } from '@/hooks';
 import { SemanticSuggestions } from '@/features/vocab-search';
@@ -47,6 +48,8 @@ import ImportVocabDialog from './ImportVocabDialog';
 import MasteryScoreCell from './MasteryScoreCell';
 import TextSourceCell from './TextSourceCell';
 import VocabFeedPanel from './VocabFeedPanel';
+import VocabCard from './VocabCard';
+import VocabListFilter from './VocabListFilter';
 import VocabListHeader from './VocabListHeader';
 import VocabTableView from './VocabTableView';
 import VocabViewSwitcher from './VocabViewSwitcher';
@@ -520,17 +523,17 @@ const VocabList: React.FC<VocabListProps> = ({
     {
       id: 'select',
       header: ({ table }) => (
-        <Checkbox
+        <SelectToggle
           checked={table.getIsAllPageRowsSelected()}
-          onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
-          aria-label={t('columns.selectAll')}
+          onCheckedChange={checked => table.toggleAllPageRowsSelected(checked)}
+          label={t('columns.selectAll')}
         />
       ),
       cell: ({ row }) => (
-        <Checkbox
+        <SelectToggle
           checked={row.getIsSelected()}
-          onCheckedChange={value => row.toggleSelected(!!value)}
-          aria-label={t('columns.selectRow')}
+          onCheckedChange={checked => row.toggleSelected(checked)}
+          label={t('columns.selectRow')}
         />
       ),
       enableSorting: false,
@@ -646,9 +649,22 @@ const VocabList: React.FC<VocabListProps> = ({
     },
   ], [expanded, handleDeleteVocab, handleEdit, handleSpeakTextSource, openFeed, router, startTransition, t]);
 
+  // Phone only: icon-only filter in the search row. Shared by the table view and the collapse view.
+  const filterAccessory = (
+    <VocabListFilter
+      iconOnly
+      subjects={subjects}
+      isSubjectsLoading={isSubjectsLoading}
+      selectedSubjectIds={selectedSubjectIds}
+      onSubjectFilterChange={handleSubjectFilterChange}
+      onClearFilters={clearFilters}
+      hasActiveFilters={selectedSubjectIds.length > 0 || !!textSource}
+    />
+  );
+
   return (
     <Form {...form}>
-      <div className="space-y-6">
+      <div className="space-y-6 max-md:space-y-4">
         <VocabListHeader
           totalCount={totalItems}
           onAddVocab={() => dialogState.setOpen(true)}
@@ -740,6 +756,8 @@ const VocabList: React.FC<VocabListProps> = ({
                 searchPlaceholder={t('searchPlaceholder')}
                 searchValue={textSource}
                 onSearchChangeAction={handleSearchChange}
+                searchAccessory={filterAccessory}
+                flatMobile
                 showSearch={true}
                 showPagination={true}
                 pageSize={pagination.pageSize}
@@ -770,12 +788,27 @@ const VocabList: React.FC<VocabListProps> = ({
                 onSortingChange={handleSort}
                 onPageSizeChange={handlers.handlePageSizeChange}
                 onBulkDelete={bulkDelete.handleBulkDelete}
+                renderCard={row => (
+                  <VocabCard
+                    vocab={row.original}
+                    textTarget={row.original.textTargets[0] ?? null}
+                    textTargetIndex={0}
+                    isFirstTarget
+                    onEdit={handleEdit}
+                    onSpeak={handleSpeakTextSource}
+                    onDeleteVocab={handleDeleteVocab}
+                    onDeleteSuccess={handleDeleteSuccess}
+                    isSelected={row.getIsSelected()}
+                    leading={<RowCardSelect row={row} />}
+                  />
+                )}
               />
             )}
 
             {!vocabListLoadFailed && view === 'table' && (
               <VocabTableView
                 vocabs={data}
+                searchAccessory={filterAccessory}
                 searchValue={textSource}
                 onSearchChangeAction={handleSearchChange}
                 pageSize={pagination.pageSize}
@@ -792,6 +825,7 @@ const VocabList: React.FC<VocabListProps> = ({
                 onDeleteSuccess={handleDeleteSuccess}
                 onOpenFeed={openFeed}
                 onView={vocab => router.push(`/vocab-list/${vocab.id}`)}
+                onBulkDelete={bulkDelete.handleBulkDelete}
               />
             )}
 

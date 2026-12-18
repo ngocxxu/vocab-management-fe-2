@@ -42,7 +42,7 @@ export default function ReminderPromptDialog({ trainer, open, onOpenChange, onAn
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent mobileSheet>
         <DialogHeader>
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>{t('description', { name: trainer.name, count: trainer.reminderFailStreakForPrompt })}</DialogDescription>

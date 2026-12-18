@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Controller } from 'react-hook-form';
 import type { Control, FieldErrors } from 'react-hook-form';
 import { Label } from '@/shared/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { ResponsiveSelect } from '@/shared/ui/responsive-select';
 import { UserRecipientPicker } from './UserRecipientPicker';
 
 type TFormControl = Control<TBroadcastFormValues>;
@@ -33,16 +33,17 @@ function TargetField({ idPrefix, control }: Readonly<{ idPrefix: string; control
         control={control}
         name="target"
         render={({ field }) => (
-          <Select value={field.value} onValueChange={field.onChange}>
-            <SelectTrigger id={`${idPrefix}-target`} className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">{t('target.all')}</SelectItem>
-              <SelectItem value="ROLE">{t('target.role')}</SelectItem>
-              <SelectItem value="USERS">{t('target.users')}</SelectItem>
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            id={`${idPrefix}-target`}
+            value={field.value}
+            onValueChange={field.onChange}
+            triggerClassName="w-full"
+            options={[
+              { value: 'ALL', label: t('target.all') },
+              { value: 'ROLE', label: t('target.role') },
+              { value: 'USERS', label: t('target.users') },
+            ]}
+          />
         )}
       />
     </div>
@@ -59,16 +60,13 @@ function RoleField({ idPrefix, control, errors }: Readonly<{ idPrefix: string; c
         control={control}
         name="role"
         render={({ field }) => (
-          <Select value={field.value} onValueChange={field.onChange}>
-            <SelectTrigger id={`${idPrefix}-role`} className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {ROLES.map(role => (
-                <SelectItem key={role} value={role}>{t(`roles.${role}`)}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            id={`${idPrefix}-role`}
+            value={field.value ?? ''}
+            onValueChange={field.onChange}
+            triggerClassName="w-full"
+            options={ROLES.map(role => ({ value: role, label: t(`roles.${role}`) }))}
+          />
         )}
       />
       {errors.role && <p role="alert" className="text-sm text-destructive">{t('compose.errors.role')}</p>}

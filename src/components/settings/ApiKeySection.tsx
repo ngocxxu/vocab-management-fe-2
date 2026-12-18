@@ -8,6 +8,7 @@ import React, { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { createApiKey, deleteApiKey } from '@/actions/api-keys';
 import { ApiKeyForm } from '@/components/settings/ApiKeyForm';
+import { ApiKeyCard } from '@/components/settings/ApiKeyCard';
 import { ApiKeyRevealDialog } from '@/components/settings/ApiKeyRevealDialog';
 import { ApiKeyTableRow } from '@/components/settings/ApiKeyTableRow';
 import { SettingsPageShell } from '@/components/settings/SettingsPageShell';
@@ -60,7 +61,7 @@ export const ApiKeySection: React.FC<ApiKeySectionProps> = ({ initialApiKeysData
           {t('create')}
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent mobileSheet>
         <DialogHeader>
           <DialogTitle>{t('create')}</DialogTitle>
         </DialogHeader>
@@ -93,9 +94,9 @@ export const ApiKeySection: React.FC<ApiKeySectionProps> = ({ initialApiKeysData
             </Card>
           )
         : (
-            <Card className="overflow-hidden border-0 bg-card/80 shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
-              <CardContent className="p-0">
-                <div className="-mx-4 overflow-x-auto sm:mx-0">
+            <Card className="overflow-hidden border-0 bg-card/80 shadow-[0_8px_30px_rgb(0,0,0,0.08)] max-md:bg-transparent max-md:py-0 max-md:shadow-none">
+              <CardContent className="p-0 max-md:px-0">
+                <div className="-mx-4 hidden overflow-x-auto sm:mx-0 md:block">
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-border">
@@ -114,6 +115,11 @@ export const ApiKeySection: React.FC<ApiKeySectionProps> = ({ initialApiKeysData
                     </tbody>
                   </table>
                 </div>
+                <ul className="flex flex-col gap-3 md:hidden">
+                  {apiKeys.map(apiKey => (
+                    <ApiKeyCard key={apiKey.id} apiKey={apiKey} onDelete={handleDelete} />
+                  ))}
+                </ul>
               </CardContent>
             </Card>
           )}

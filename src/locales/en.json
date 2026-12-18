@@ -570,6 +570,9 @@
       "loadError": "Could not load conflicting vocabularies. Try again or return to subjects.",
       "actionRequired": "Action required",
       "alertBody": "These {count} vocabularies are preventing the deletion of this subject. Reassign or delete them to proceed with the subject removal.",
+      "blockingBadge": "{count} blocking",
+      "totalBadge": "{count} total",
+      "reassignSubjectLabel": "Reassign Subject",
       "searchPlaceholder": "Search vocabularies...",
       "bulk": {
         "title": "Bulk Reassign Subject",
@@ -610,11 +613,15 @@
       "emptyBody": "Create your first subject to get started",
       "columnReorder": "Reorder",
       "columnDetails": "Subject Details",
+      "cardMeta": "{count} words · Created {date}",
+      "orderLabel": "Order #{order}",
       "columnWordCount": "Word Count",
       "columnCreated": "Created Date",
       "columnActions": "Actions",
       "dragHintBefore": "You can drag the",
-      "dragHintAfter": "handle to reorder how subjects appear in your dashboard."
+      "dragHintAfter": "handle to reorder how subjects appear in your dashboard.",
+      "moveUpAria": "Move subject up",
+      "moveDownAria": "Move subject down"
     }
   },
   "trainerConflicts": {
@@ -724,7 +731,8 @@
       "exporting": "Exporting...",
       "success": "Vocabularies exported successfully",
       "failed": "Failed to export vocabularies. Please try again.",
-      "sampleTemplate": "Sample Template"
+      "sampleTemplate": "Sample Template",
+      "templateShort": "Template"
     },
     "deleteConflict": {
       "countVocabs": "{count, plural, one {# Vocab} other {# Vocabs}}",
@@ -787,6 +795,10 @@
       "failed": "Failed to generate content"
     },
     "addDialog": {
+      "discardTitle": "Discard changes?",
+      "discardDescription": "Your changes to this vocabulary will be lost.",
+      "keepEditing": "Keep editing",
+      "discard": "Discard",
       "editTitle": "Edit Vocabulary",
       "addTitle": "Add New Vocabulary",
       "editDescription": "Update the details for your vocabulary item",
@@ -859,6 +871,10 @@
       "deleteFailed": "Failed to delete text target"
     },
     "textTargetDialog": {
+      "discardTitle": "Discard changes?",
+      "discardDescription": "Your changes to this meaning will be lost.",
+      "keepEditing": "Keep editing",
+      "discard": "Discard",
       "editTitle": "Edit Text Target",
       "addTitle": "Add Text Target",
       "editDescription": "Update the details for this text target",
@@ -918,6 +934,10 @@
       "deleteError": "Failed to delete text target. Please try again."
     },
     "importDialog": {
+      "discardTitle": "Discard changes?",
+      "discardDescription": "The selected file will be cleared.",
+      "keepEditing": "Keep editing",
+      "discard": "Discard",
       "title": "Import Vocabulary",
       "description": "Upload an Excel file (.xls, .xlsx) or CSV file to import vocabulary data.",
       "fileLabel": "File",
@@ -1245,6 +1265,7 @@
     "filter": "Filter",
     "filterTitle": "Filter Trainers",
     "filterStatus": "Filter by Status",
+    "allStatuses": "All",
     "statusPlaceholder": "Choose statuses to filter by...",
     "filterQuestionType": "Filter by Question Type",
     "questionTypePlaceholder": "Choose question types to filter by...",
@@ -1324,7 +1345,11 @@
       "create": "Create Trainer",
       "removeTitle": "{count, plural, one {# word} other {# words}} will lose their review schedule",
       "removeDescription": "Removing a word deletes its review schedule in this trainer. Its review history is kept. Adding the word back later starts it as new.",
-      "removeConfirm": "Remove and update"
+      "removeConfirm": "Remove and update",
+      "discardTitle": "Discard changes?",
+      "discardDescription": "Your changes to this trainer will be lost.",
+      "keepEditing": "Keep editing",
+      "discard": "Discard"
     },
     "clone": {
       "title": "Start a new cycle",
@@ -1386,7 +1411,14 @@
       "next": "Next",
       "previous": "Previous",
       "complete": "Complete Exam",
-      "card": "Card"
+      "card": "Card",
+      "exit": {
+        "back": "Back",
+        "leaveTitle": "Leave this exam?",
+        "leaveDescription": "Your answers in this exam will be lost.",
+        "keepGoing": "Keep going",
+        "leave": "Leave"
+      }
     },
     "header": {
       "questionOf": "QUESTION {current} OF {total}",
@@ -1948,7 +1980,14 @@
     "sortAsc": "Sort ascending",
     "sortDesc": "Sort descending",
     "sortClear": "Clear sort",
-    "resizeHint": "Drag to resize, double-click to reset"
+    "resizeHint": "Drag to resize, double-click to reset",
+    "selectAll": "Select all",
+    "clear": "Clear",
+    "selectRow": "Select row",
+    "pageOf": "Page {current} of {total}",
+    "selectedOfTotal": "{selected} of {total} selected",
+    "reassign": "Reassign",
+    "delete": "Delete"
   },
   "multiSelect": {
     "defaultPlaceholder": "Select options",
@@ -2018,6 +2057,7 @@
         "status": "Status",
         "allRoles": "All roles",
         "allStatuses": "All statuses",
+        "button": "Filter",
         "active": "Active",
         "deactivated": "Deactivated"
       },

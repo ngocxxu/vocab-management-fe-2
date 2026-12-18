@@ -1,12 +1,11 @@
 'use client';
 
 import type { VocabTrainerHeaderProps } from '@/types/vocab-trainer';
-import { AddCircle, Filter } from '@solar-icons/react/ssr';
+import { AddCircle } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { MultiSelect } from '@/components/ui/multi-select';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import VocabTrainerFilter from './VocabTrainerFilter';
 
 const VocabTrainerHeader: React.FC<VocabTrainerHeaderProps> = ({
   totalCount,
@@ -25,91 +24,77 @@ const VocabTrainerHeader: React.FC<VocabTrainerHeaderProps> = ({
 
   return (
     <div className="flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
-      <div className="space-y-3">
+      <div className="space-y-3 max-md:space-y-2">
         <div className="flex items-center space-x-3">
-          <h1 className="text-3xl font-bold text-foreground">{t('title')}</h1>
-          <span className="inline-flex items-center rounded-full bg-accent px-2.5 py-0.5 text-sm font-medium text-accent-foreground">
+          <h1 className="text-3xl font-bold text-foreground max-md:text-[26px] max-md:font-semibold">{t('title')}</h1>
+          <span className="inline-flex items-center rounded-full bg-accent px-2.5 py-0.5 text-sm font-medium text-accent-foreground max-md:text-[13px] max-md:font-semibold">
             {totalCount}
             {' '}
             {t('total')}
           </span>
         </div>
 
-        <p className="text-muted-foreground">
+        <p className="text-muted-foreground max-md:text-[13px] max-md:leading-relaxed">
           {t('subtitle')}
         </p>
       </div>
 
-      <div className="flex items-center space-x-3">
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="outline" className="bg-card/80 backdrop-blur-sm">
-              <Filter size={16} weight="BoldDuotone" className="mr-2" />
-              {t('filter')}
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-80" align="end">
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <h4 className="font-medium text-foreground">{t('filterTitle')}</h4>
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <label
-                      htmlFor="status-filter"
-                      className="text-sm font-medium text-foreground"
-                    >
-                      {t('filterStatus')}
-                    </label>
-                    <MultiSelect
-                      id="status-filter"
-                      options={statusOptions}
-                      defaultValue={selectedStatuses}
-                      onValueChange={onStatusFilterChange}
-                      placeholder={t('statusPlaceholder')}
-                      maxCount={3}
-                      className="w-full"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label
-                      htmlFor="question-type-filter"
-                      className="text-sm font-medium text-foreground"
-                    >
-                      {t('filterQuestionType')}
-                    </label>
-                    <MultiSelect
-                      id="question-type-filter"
-                      options={questionTypeOptions}
-                      defaultValue={selectedQuestionTypes}
-                      onValueChange={onQuestionTypeFilterChange}
-                      placeholder={t('questionTypePlaceholder')}
-                      maxCount={3}
-                      className="w-full"
-                    />
-                  </div>
-                </div>
-              </div>
-              <div className="flex justify-end space-x-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={onClearFilters}
-                  disabled={!hasActiveFilters}
-                >
-                  {t('clearFilters')}
-                </Button>
-              </div>
-            </div>
-          </PopoverContent>
-        </Popover>
+      <div className="flex items-center gap-3 max-md:w-full max-md:flex-wrap">
+        {/* Desktop only: on phone the filter sits in the search row (see VocabTrainerList). */}
+        <div className="max-md:hidden">
+          <VocabTrainerFilter
+            statusOptions={statusOptions}
+            selectedStatuses={selectedStatuses}
+            onStatusFilterChange={onStatusFilterChange}
+            questionTypeOptions={questionTypeOptions}
+            selectedQuestionTypes={selectedQuestionTypes}
+            onQuestionTypeFilterChange={onQuestionTypeFilterChange}
+            onClearFilters={onClearFilters}
+            hasActiveFilters={hasActiveFilters}
+          />
+        </div>
         <Button
           onClick={onAddTrainer}
           disabled={isCreateDisabled}
-          className="bg-primary text-primary-foreground shadow-lg hover:bg-primary/90"
+          className="bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 max-md:order-first max-md:h-11 max-md:w-full"
         >
           <AddCircle size={16} weight="BoldDuotone" className="mr-2" />
           {t('create')}
         </Button>
+      </div>
+
+      {/* Phone only: quick chips reuse the status filter, so they show the same choices as the filter popover. */}
+      <div
+        role="group"
+        aria-label={t('filterStatus')}
+        className="hidden w-full gap-2 overflow-x-auto pb-1 max-md:flex"
+      >
+        <button
+          type="button"
+          aria-pressed={selectedStatuses.length === 0}
+          onClick={() => onStatusFilterChange([])}
+          className={`h-11 shrink-0 rounded-full px-4 text-sm font-medium transition-colors ${selectedStatuses.length === 0 ? 'bg-primary text-primary-foreground' : 'border border-border bg-card text-foreground'}`}
+        >
+          {t('allStatuses')}
+        </button>
+        {statusOptions.map((option) => {
+          const isActive = selectedStatuses.includes(option.value);
+          return (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => onStatusFilterChange(
+                isActive
+                  ? selectedStatuses.filter(value => value !== option.value)
+                  : [...selectedStatuses, option.value],
+              )}
+              className={`h-11 shrink-0 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors ${isActive ? 'bg-primary text-primary-foreground' : 'border border-border bg-card text-foreground'}`}
+            >
+              {option.label}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

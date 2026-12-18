@@ -2,6 +2,7 @@
 
 import { createLanguageFolder, deleteLanguageFolder } from '@/actions/language-folders';
 import { PAGE_CONTAINER_CLASS } from '@/components/shared/page-layout';
+import { PhoneBreadcrumb } from '@/components/shared/PhoneBreadcrumb';
 import type { LibraryProps, TCreateLanguageFolder, TLanguageFolder } from '@/types/language-folder';
 import { useRouter } from 'next/navigation';
 import React, { useCallback, useMemo, useState, useTransition } from 'react';
@@ -20,6 +21,7 @@ import LibrarySearch from './LibrarySearch';
 const Library: React.FC<LibraryProps> = ({ initialData, initialLanguagesData, currentUser, currentPlan }) => {
   const t = useTranslations('library.toast');
   const tErrors = useTranslations('errors');
+  const tNav = useTranslations('shell.nav');
   const router = useRouter();
   const [, startTransition] = useTransition();
   const user = currentUser ?? null;
@@ -142,7 +144,12 @@ const Library: React.FC<LibraryProps> = ({ initialData, initialLanguagesData, cu
 
   return (
     <div className="min-h-screen bg-background">
-      <div className={`${PAGE_CONTAINER_CLASS} gap-6 sm:gap-8 md:gap-10`}>
+      <div className={`${PAGE_CONTAINER_CLASS} gap-6 max-md:gap-4 max-md:pt-2 sm:gap-8 md:gap-10`}>
+        <PhoneBreadcrumb
+          className="mb-0"
+          items={[{ label: tNav('dashboard'), href: '/dashboard' }]}
+          current={tNav('library')}
+        />
         <LibraryHeader
           onCreateFolder={handleCreateFolder}
           userRole={user?.role}

@@ -29,6 +29,17 @@ export type SubjectTableRowProps = {
   onDelete: (id: string) => void;
 };
 
+export type SubjectCardProps = {
+  subject: TSubject;
+  index: number;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  onEdit: (subject: TSubject) => void;
+  onDelete: (id: string) => void;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
+};
+
 export type SubjectFormProps = {
   subject?: TSubject | null;
   onSubmit: (data: TCreateSubject) => Promise<void>;

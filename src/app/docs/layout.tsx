@@ -19,7 +19,7 @@ export default async function DocsLayout({ children }: Readonly<{ children: Reac
   return (
     <div className="min-h-screen bg-background">
       <DocsHeader />
-      <div className="container mx-auto flex flex-col gap-10 px-4 py-10 lg:flex-row lg:gap-16">
+      <div className="container mx-auto flex flex-col gap-10 px-4 py-10 max-md:pb-24 lg:flex-row lg:gap-16">
         <DocsSidebar groups={groups} label={t('sidebarLabel')} />
         <main className="min-w-0 flex-1">{children}</main>
       </div>

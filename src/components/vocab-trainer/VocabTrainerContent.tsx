@@ -1,5 +1,6 @@
 import type { VocabTrainerContentProps } from '@/types/vocab-trainer';
 import { PAGE_CONTAINER_CLASS } from '@/components/shared/page-layout';
+import { cn } from '@/libs/utils';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import {
@@ -21,13 +22,13 @@ const VocabTrainerContent = async ({ initialData, initialLanguagesData, currentU
       suppressHydrationWarning
     >
       <div
-        className={PAGE_CONTAINER_CLASS}
+        className={cn(PAGE_CONTAINER_CLASS, 'max-md:pt-2')}
         suppressHydrationWarning
       >
-        <Breadcrumb className="mb-6">
+        <Breadcrumb className="mb-6 max-md:mb-3">
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink asChild>
+              <BreadcrumbLink asChild className="max-md:-my-3 max-md:inline-flex max-md:items-center max-md:py-3">
                 <Link href="/dashboard">{t('dashboard')}</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>

@@ -4,7 +4,7 @@ import type { SubjectsPaginationProps } from '@/types/subject';
 import { AltArrowLeft, AltArrowRight } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { ResponsiveSelect } from '@/shared/ui/responsive-select';
 import { PAGE_SIZE_OPTIONS } from '@/constants/pagination';
 
 export function SubjectsPagination({ currentPage, totalItems, pageSize, onPageChange, onPageSizeChange, pageSizeOptions = PAGE_SIZE_OPTIONS as unknown as number[] }: SubjectsPaginationProps) {
@@ -17,24 +17,21 @@ export function SubjectsPagination({ currentPage, totalItems, pageSize, onPageCh
   return (
     <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
       <div className="flex items-center gap-3">
-        <div className="text-sm text-muted-foreground">
+        <div className="text-[13px] text-muted-foreground">
           {t('showing', { shown: showing, total: totalItems })}
         </div>
         {onPageSizeChange && (
           <div className="flex items-center gap-1.5">
-            <span className="text-xs text-muted-foreground">{t('rowsPerPage')}</span>
-            <Select value={String(pageSize)} onValueChange={v => onPageSizeChange(Number(v))}>
-              <SelectTrigger className="h-7 w-[70px] border-border bg-background text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {pageSizeOptions.map(size => (
-                  <SelectItem key={size} value={String(size)} className="text-xs">
-                    {size}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <span className="text-[13px] text-muted-foreground">{t('rowsPerPage')}</span>
+            <ResponsiveSelect
+              value={String(pageSize)}
+              onValueChange={v => onPageSizeChange(Number(v))}
+              triggerClassName="h-7 w-[70px] border-border bg-background text-[13px] max-md:h-11"
+              options={pageSizeOptions.map(size => ({
+                value: String(size),
+                label: <span className="text-[13px]">{size}</span>,
+              }))}
+            />
           </div>
         )}
       </div>
@@ -44,7 +41,7 @@ export function SubjectsPagination({ currentPage, totalItems, pageSize, onPageCh
           size="sm"
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage <= 1}
-          className="h-8 gap-1 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+          className="h-8 gap-1 text-[13px] text-muted-foreground hover:bg-accent hover:text-accent-foreground max-md:h-11"
         >
           <AltArrowLeft size={16} weight="BoldDuotone" />
         </Button>
@@ -57,7 +54,7 @@ export function SubjectsPagination({ currentPage, totalItems, pageSize, onPageCh
               variant={isActive ? 'default' : 'ghost'}
               size="sm"
               onClick={() => onPageChange(pageNum)}
-              className={`h-8 w-8 rounded-full p-0 text-sm font-medium ${
+              className={`h-8 w-8 rounded-full p-0 text-[13px] font-medium max-md:h-11 max-md:w-11 ${
                 isActive
                   ? 'bg-primary text-primary-foreground hover:bg-primary/90'
                   : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
@@ -72,7 +69,7 @@ export function SubjectsPagination({ currentPage, totalItems, pageSize, onPageCh
           size="sm"
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= totalPages}
-          className="h-8 gap-1 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+          className="h-8 gap-1 text-[13px] text-muted-foreground hover:bg-accent hover:text-accent-foreground max-md:h-11"
         >
           <AltArrowRight size={16} weight="BoldDuotone" />
         </Button>

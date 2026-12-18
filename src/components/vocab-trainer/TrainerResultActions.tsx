@@ -14,32 +14,64 @@ import { Button } from '@/shared/ui/button';
 import type { TVocabTrainer } from '@/types/vocab-trainer';
 import { getRegradeOptions } from '@/utils/exam-regrade';
 
-type TrainerResultActionsProps = {
+type TrainerResultPartProps = {
   trainer: TVocabTrainer;
 };
 
-/**
- * Row actions for AI-graded trainers. Preview opens a saved result (translation audio, fill-in-blank). A failed grading shows the badge and Chấm lại.
- */
-const TrainerResultActions: React.FC<TrainerResultActionsProps> = ({ trainer }) => {
+type TrainerPreviewButtonProps = TrainerResultPartProps & {
+  /** `table` keeps the desktop row markup. `card` uses the phone card icon size and 44px hit area. */
+  variant?: 'table' | 'card';
+};
+
+const TABLE_PREVIEW_CLASS = 'h-8 w-8 rounded-lg hover:bg-accent max-md:h-11 max-md:w-11';
+const CARD_PREVIEW_CLASS = 'h-11 w-11 rounded-lg hover:bg-accent';
+
+/** Returns the saved result URL only when grading finished. FSRS trainers have no saved result. */
+const getPreviewUrl = (trainer: TVocabTrainer): string | null => {
+  if (trainer.mode === ETrainerMode.FSRS || trainer.gradingStatus !== 'graded') {
+    return null;
+  }
+  return getStoredResultUrl(trainer.id, trainer.questionType);
+};
+
+/** Eye icon button that opens a saved result (translation audio, fill-in-blank). Renders nothing when there is no result to preview. */
+export const TrainerPreviewButton: React.FC<TrainerPreviewButtonProps> = ({ trainer, variant = 'table' }) => {
+  const t = useTranslations('trainer.regrade');
+  const router = useRouter();
+
+  const previewUrl = getPreviewUrl(trainer);
+  if (previewUrl === null) {
+    return null;
+  }
+
+  const isCard = variant === 'card';
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className={isCard ? CARD_PREVIEW_CLASS : TABLE_PREVIEW_CLASS}
+      aria-label={t('preview')}
+      title={t('preview')}
+      onClick={() => router.push(previewUrl)}
+    >
+      <Eye size={16} weight="BoldDuotone" className="text-primary" />
+    </Button>
+  );
+};
+
+/** Failed badge and Chấm lại button. Renders nothing unless grading failed. */
+export const TrainerRegradeButton: React.FC<TrainerResultPartProps> = ({ trainer }) => {
   const t = useTranslations('trainer.regrade');
   const router = useRouter();
   const [isBusy, setIsBusy] = useState(false);
   const [isPending, startTransition] = useTransition();
 
-  if (trainer.mode === ETrainerMode.FSRS) {
+  if (trainer.mode === ETrainerMode.FSRS || trainer.gradingStatus !== 'grading_failed') {
     return null;
   }
 
-  const gradingStatus = trainer.gradingStatus ?? null;
-  const isFailed = gradingStatus === 'grading_failed';
-  const regrade = getRegradeOptions({ gradingStatus, regradeCount: trainer.regradeCount ?? 0 });
-  const previewUrl = getStoredResultUrl(trainer.id, trainer.questionType);
-  const canPreview = previewUrl !== null && gradingStatus === 'graded';
-
-  if (!isFailed && !canPreview) {
-    return null;
-  }
+  const regrade = getRegradeOptions({ gradingStatus: trainer.gradingStatus, regradeCount: trainer.regradeCount ?? 0 });
 
   const handleRegrade = async () => {
     setIsBusy(true);
@@ -56,33 +88,41 @@ const TrainerResultActions: React.FC<TrainerResultActionsProps> = ({ trainer }) 
   };
 
   return (
+    <>
+      <Badge variant="destructive">{t('badge')}</Badge>
+      <Button
+        variant="outline"
+        size="sm"
+        className="max-md:h-11"
+        disabled={!regrade.canRegrade || isBusy || isPending}
+        title={regrade.isExhausted ? t('exhausted') : undefined}
+        onClick={() => void handleRegrade()}
+      >
+        {t('button')}
+      </Button>
+    </>
+  );
+};
+
+/**
+ * Row actions for AI-graded trainers, used by the desktop table. Preview opens a saved result. A failed grading shows the badge and Chấm lại.
+ */
+const TrainerResultActions: React.FC<TrainerResultPartProps> = ({ trainer }) => {
+  if (trainer.mode === ETrainerMode.FSRS) {
+    return null;
+  }
+
+  const isFailed = trainer.gradingStatus === 'grading_failed';
+  const canPreview = getPreviewUrl(trainer) !== null;
+
+  if (!isFailed && !canPreview) {
+    return null;
+  }
+
+  return (
     <div className="flex items-center space-x-2">
-      {canPreview && (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 rounded-lg hover:bg-accent"
-          aria-label={t('preview')}
-          title={t('preview')}
-          onClick={() => router.push(previewUrl)}
-        >
-          <Eye size={16} weight="BoldDuotone" className="text-primary" />
-        </Button>
-      )}
-      {isFailed && (
-        <>
-          <Badge variant="destructive">{t('badge')}</Badge>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!regrade.canRegrade || isBusy || isPending}
-            title={regrade.isExhausted ? t('exhausted') : undefined}
-            onClick={() => void handleRegrade()}
-          >
-            {t('button')}
-          </Button>
-        </>
-      )}
+      <TrainerPreviewButton trainer={trainer} />
+      <TrainerRegradeButton trainer={trainer} />
     </div>
   );
 };

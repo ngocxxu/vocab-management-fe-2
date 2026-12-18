@@ -11,7 +11,7 @@ import type { TBroadcastFormValues } from '@/libs/validations/broadcast';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { ResponsiveSelect } from '@/shared/ui/responsive-select';
 import { Textarea } from '@/shared/ui/textarea';
 import { useAdminBroadcastActions } from '../hooks/useAdminBroadcastActions';
 import { BroadcastAudienceFields } from './BroadcastAudienceFields';
@@ -37,16 +37,17 @@ function PriorityField({ idPrefix, control }: Readonly<{ idPrefix: string; contr
         control={control}
         name="priority"
         render={({ field }) => (
-          <Select value={field.value} onValueChange={field.onChange}>
-            <SelectTrigger id={`${idPrefix}-priority`} className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="LOW">{t('priority.low')}</SelectItem>
-              <SelectItem value="MEDIUM">{t('priority.medium')}</SelectItem>
-              <SelectItem value="HIGH">{t('priority.high')}</SelectItem>
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            id={`${idPrefix}-priority`}
+            value={field.value}
+            onValueChange={field.onChange}
+            triggerClassName="w-full"
+            options={[
+              { value: 'LOW', label: t('priority.low') },
+              { value: 'MEDIUM', label: t('priority.medium') },
+              { value: 'HIGH', label: t('priority.high') },
+            ]}
+          />
         )}
       />
     </div>

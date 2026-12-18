@@ -39,7 +39,7 @@ export function InstallPrompt() {
   }
 
   return (
-    <div className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 flex items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-lg">
+    <div className="fixed inset-x-4 pwa-prompt-offset z-50 flex items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-lg max-md:pwa-prompt-offset-nav">
       <p className="flex-1 text-sm text-foreground">
         {t('body')}
       </p>

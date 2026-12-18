@@ -21,6 +21,7 @@ import { uploadAudioToCloudinary } from '@/utils/cloudinary';
 import { markExamCooldownNow } from '@/utils/exam-cooldown';
 import AudioRecorder from './AudioRecorder';
 import DialogueDisplay from './DialogueDisplay';
+import ExamMobileExitBar from './ExamMobileExitBar';
 import VocabExamHeader from './VocabExamHeader';
 
 const TranslationAudioExam: React.FC<TranslationAudioExamProps> = ({ trainerId, examData }) => {
@@ -245,6 +246,7 @@ const TranslationAudioExam: React.FC<TranslationAudioExamProps> = ({ trainerId, 
 
   return (
     <div className="min-h-screen bg-background">
+      <ExamMobileExitBar hasProgress={audioBlob !== null} />
       <div className={`${PAGE_CONTAINER_CLASS} space-y-5 sm:space-y-8`}>
         <VocabExamHeader
           trainerName={examData.name || t('untitled')}

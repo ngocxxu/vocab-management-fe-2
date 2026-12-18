@@ -1,6 +1,6 @@
 'use client';
 
-import type { ColumnDef } from '@tanstack/react-table';
+import type { ColumnDef, RowSelectionState } from '@tanstack/react-table';
 import type { TExamples, TFlatVocabRow, TVocab } from '@/types/vocab-list';
 import type { TRelatedWordItem } from '@/types/vocab-related-word';
 import { Eye, Pen } from '@solar-icons/react/ssr';
@@ -9,13 +9,18 @@ import Link from 'next/link';
 import React, { useMemo } from 'react';
 import { DeleteActionButton } from '@/shared/ui/shared';
 import { Button } from '@/shared/ui/button';
+import { RowCardSelect } from '@/components/shared/RowCardSelect';
+import { SelectToggle } from '@/components/shared/SelectToggle';
 import { DataTable } from '@/shared/ui/table';
 import { flattenVocabTextTargets } from '../utils/flattenVocabTextTargets';
 import { groupRelatedWordsByType } from '../utils/groupRelatedWordsByType';
 import TextSourceCell from './TextSourceCell';
+import VocabCard from './VocabCard';
 
 type VocabTableViewProps = {
   vocabs: TVocab[];
+  /** Phone only: rendered in the search row (the icon-only filter). */
+  searchAccessory?: React.ReactNode;
   searchValue: string;
   onSearchChangeAction: (value: string) => void;
   pageSize: number;
@@ -32,9 +37,27 @@ type VocabTableViewProps = {
   onDeleteSuccess: () => void;
   onView: (vocab: TVocab) => void;
   onOpenFeed: (vocabId: string) => void;
+  /** Receives unique vocab ids (table row ids are `vocabId::index`). Enables the phone bulk bar. */
+  onBulkDelete?: (ids: string[], setRowSelection: React.Dispatch<React.SetStateAction<RowSelectionState>>) => void;
 };
 
 type TRelationTone = 'synonym' | 'antonym' | 'related';
+
+/** Table rows are one per text target, with ids `${vocabId}::${index}`. */
+const toVocabId = (rowId: string): string => rowId.split('::')[0] ?? rowId;
+
+/** Select or clear all row ids of one vocab, so a vocab is selected as a whole (same as the card view). */
+const setGroupSelection = (prev: RowSelectionState, rowIds: string[], checked: boolean): RowSelectionState => {
+  const next = { ...prev };
+  rowIds.forEach((rowId) => {
+    if (checked) {
+      next[rowId] = true;
+    } else {
+      delete next[rowId];
+    }
+  });
+  return next;
+};
 
 const LINKED_CHIP_TONE: Record<TRelationTone, string> = {
   synonym: 'bg-success/10 text-success hover:bg-success/20',
@@ -80,6 +103,7 @@ function RelatedWordsGroup({ label, tone, words }: { label: string; tone: TRelat
 
 const VocabTableView: React.FC<VocabTableViewProps> = ({
   vocabs,
+  searchAccessory,
   searchValue,
   onSearchChangeAction,
   pageSize,
@@ -96,14 +120,35 @@ const VocabTableView: React.FC<VocabTableViewProps> = ({
   onDeleteSuccess,
   onView,
   onOpenFeed,
+  onBulkDelete,
 }) => {
   const t = useTranslations('vocabList');
   const flatRows = useMemo(() => flattenVocabTextTargets(vocabs), [vocabs]);
+  // Row ids of each vocab, so one checkbox selects all text-target rows of that vocab.
+  const groupRowIdsByVocab = useMemo(() => {
+    const map = new Map<string, string[]>();
+    flatRows.forEach((r) => {
+      map.set(r.vocab.id, [...(map.get(r.vocab.id) ?? []), r.id]);
+    });
+    return map;
+  }, [flatRows]);
 
   // Cell rendering is fully controlled by `renderBody` below — these defs only supply
   // headers + sortability for the header row. `textSource` stays sortable (matches the
   // Collapse view's sort field); the rest have no single-value accessor, so sorting is disabled.
   const tableColumns = useMemo<ColumnDef<TFlatVocabRow>[]>(() => [
+    {
+      id: 'select',
+      header: ({ table }) => (
+        <SelectToggle
+          checked={table.getIsAllPageRowsSelected()}
+          onCheckedChange={checked => table.toggleAllPageRowsSelected(checked)}
+          label={t('columns.selectAll')}
+        />
+      ),
+      enableSorting: false,
+      enableHiding: false,
+    },
     { id: 'textSource', accessorFn: row => row.vocab.textSource, header: t('columns.textSource'), enableSorting: true },
     { id: 'textTarget', header: t('columns.textTarget'), enableSorting: false },
     { id: 'context', header: t('columns.context'), enableSorting: false },
@@ -116,6 +161,8 @@ const VocabTableView: React.FC<VocabTableViewProps> = ({
       columns={tableColumns}
       data={flatRows}
       displayCount={vocabs.length}
+      searchAccessory={searchAccessory}
+      flatMobile
       searchPlaceholder={t('searchPlaceholder')}
       searchValue={searchValue}
       onSearchChangeAction={onSearchChangeAction}
@@ -133,7 +180,24 @@ const VocabTableView: React.FC<VocabTableViewProps> = ({
       onPageChange={onPageChange}
       onSortingChange={onSortingChange}
       onPageSizeChange={onPageSizeChange}
-      renderBody={() => (
+      onBulkDelete={onBulkDelete
+        ? (rowIds, setRowSelection) => onBulkDelete([...new Set(rowIds.map(toVocabId))], setRowSelection)
+        : undefined}
+      renderCard={row => (
+        <VocabCard
+          vocab={row.original.vocab}
+          textTarget={row.original.textTarget}
+          textTargetIndex={row.original.textTargetIndex}
+          isFirstTarget={row.original.isGroupStart}
+          onEdit={onEdit}
+          onSpeak={onSpeak}
+          onDeleteVocab={onDeleteVocab}
+          onDeleteSuccess={onDeleteSuccess}
+          isSelected={row.getIsSelected()}
+          leading={<RowCardSelect row={row} />}
+        />
+      )}
+      renderBody={table => (
         flatRows.length === 0
           ? (
               <tr className="border-b border-border">
@@ -148,6 +212,15 @@ const VocabTableView: React.FC<VocabTableViewProps> = ({
 
               return (
                 <tr key={row.id} className="border-b border-border transition-colors duration-200 hover:bg-muted/30">
+                  {row.isGroupStart && (
+                    <td rowSpan={row.groupSize} className="px-3 py-3 align-top sm:px-6 sm:py-4">
+                      <SelectToggle
+                        checked={(groupRowIdsByVocab.get(row.vocab.id) ?? []).every(id => table.getState().rowSelection[id])}
+                        onCheckedChange={checked => table.setRowSelection(prev => setGroupSelection(prev, groupRowIdsByVocab.get(row.vocab.id) ?? [], checked))}
+                        label={t('columns.selectRow')}
+                      />
+                    </td>
+                  )}
                   {row.isGroupStart && (
                     <>
                       <td rowSpan={row.groupSize} className="border-r border-border px-3 py-3 align-top sm:px-6 sm:py-4">

@@ -40,7 +40,7 @@ export function SubjectDeleteConflictDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} className="max-w-md gap-6 rounded-xl sm:max-w-md">
+      <DialogContent showCloseButton={false} mobileSheet className="max-w-md gap-6 rounded-xl sm:max-w-md">
         <div className="flex flex-col items-center text-center">
           <div
             className="mb-4 flex size-14 items-center justify-center rounded-full bg-destructive/10 dark:bg-destructive/90"

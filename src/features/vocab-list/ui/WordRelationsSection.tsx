@@ -8,6 +8,7 @@ import type {
 import { useTranslations } from 'next-intl';
 import React from 'react';
 import { cn } from '@/libs/utils';
+import { ResponsivePopover } from '@/shared/ui/responsive-popover';
 import { Button } from '@/shared/ui/button';
 import {
   Command,
@@ -20,7 +21,6 @@ import {
   Popover,
   PopoverAnchor,
   PopoverContent,
-  PopoverTrigger,
 } from '@/shared/ui/popover';
 
 const RELATION_FLAG_CLASSES: Record<keyof TWordRelationPendingFlags, {
@@ -360,13 +360,15 @@ export default function WordRelationsSection({
 
             return (
               <div key={relation.id} className="w-full">
-                <Popover
+                <ResponsivePopover
                   open={isOpen}
+                  title={relation.word}
+                  align="start"
+                  contentClassName="w-[20rem] rounded-2xl"
                   onOpenChange={(open) => {
                     onOpenRelationEditor(open ? relation.id : null);
                   }}
-                >
-                  <PopoverTrigger asChild>
+                  trigger={(
                     <div
                       role="button"
                       tabIndex={0}
@@ -411,14 +413,13 @@ export default function WordRelationsSection({
                         ×
                       </button>
                     </div>
-                  </PopoverTrigger>
-                  <PopoverContent align="start" className="w-[20rem] rounded-2xl">
-                    <RelationEditor
-                      relation={relation}
-                      onUpdateRelationFlags={onUpdateRelationFlags}
-                    />
-                  </PopoverContent>
-                </Popover>
+                  )}
+                >
+                  <RelationEditor
+                    relation={relation}
+                    onUpdateRelationFlags={onUpdateRelationFlags}
+                  />
+                </ResponsivePopover>
                 {hasNoFlags && (
                   <p className="mt-1 text-xs text-destructive">
                     {t('atLeastOne')}

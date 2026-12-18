@@ -39,7 +39,7 @@ export const LocaleSwitcher: React.FC = () => {
             disabled={isPending}
             aria-pressed={locale === currentLocale}
             onClick={() => handleSelect(locale)}
-            className={cn(locale === currentLocale && 'border-primary bg-primary/10 text-primary')}
+            className={cn('max-md:h-11', locale === currentLocale && 'border-primary bg-primary/10 text-primary')}
           >
             {LOCALE_LABELS[locale]}
           </Button>

@@ -18,6 +18,7 @@ import * as XLSX from 'xlsx';
 import { z } from 'zod';
 import { createSubject } from '@/actions/subjects';
 import { importVocabsCsv } from '@/actions/vocabs';
+import { useIsBelowMd } from '@/hooks/useIsBelowMd';
 import { isQuotaError } from '@/utils/quota-error';
 import {
   AlertDialog,
@@ -62,6 +63,8 @@ const ImportVocabDialog: React.FC<ImportVocabDialogProps> = ({
   const [showErrorDialog, setShowErrorDialog] = useState(false);
   const [creatingSubjects, setCreatingSubjects] = useState<Set<string>>(() => new Set());
   const [createdSubjects, setCreatedSubjects] = useState<Set<string>>(() => new Set());
+  const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
+  const isBelowMd = useIsBelowMd();
   const router = useRouter();
   const [, startTransition] = useTransition();
 
@@ -195,6 +198,35 @@ const ImportVocabDialog: React.FC<ImportVocabDialogProps> = ({
     setCreatedSubjects(new Set());
   };
 
+  // The only editable state is the selected file. Below md, a selected file asks before it is cleared.
+  const hasUnsavedChanges = () => Boolean(form.getValues('file')) && !isUploading;
+
+  // Below md the full-screen dialog asks before discarding. From md up closing is unchanged.
+  const handleDialogOpenChange = (newOpen: boolean) => {
+    if (newOpen) {
+      onOpenChange(true);
+      return;
+    }
+    if (isBelowMd && hasUnsavedChanges()) {
+      setDiscardConfirmOpen(true);
+      return;
+    }
+    onOpenChange(false);
+  };
+
+  const requestCancel = () => {
+    if (hasUnsavedChanges()) {
+      setDiscardConfirmOpen(true);
+      return;
+    }
+    handleClose();
+  };
+
+  const handleConfirmDiscard = () => {
+    setDiscardConfirmOpen(false);
+    handleClose();
+  };
+
   // Submits the file still held in the form, so the user does not pick it again after fixing the problems.
   const handleImportAgain = () => form.handleSubmit(onSubmit)();
 
@@ -202,17 +234,33 @@ const ImportVocabDialog: React.FC<ImportVocabDialogProps> = ({
 
   return (
     <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-[500px]" aria-describedby="import-dialog-description">
-          <DialogHeader>
-            <DialogTitle>{t('title')}</DialogTitle>
-            <DialogDescription id="import-dialog-description">
-              {t('description')}
-            </DialogDescription>
+      <Dialog open={open} onOpenChange={handleDialogOpenChange}>
+        {/* Below md the dialog is a full-screen page: top bar, scrolling body, Import moved into the top bar. */}
+        <DialogContent mobileFullScreen className="max-md:flex max-md:flex-col max-md:gap-0 max-md:!p-0 sm:max-w-[500px]" aria-describedby="import-dialog-description">
+          {/* Spacer for the notch/status bar on phones only. */}
+          <div aria-hidden="true" className="pt-safe md:hidden" />
+          {/* Below md the header is the top bar: Cancel left, title centre, Import right. */}
+          <DialogHeader className="max-md:shrink-0 max-md:flex-row max-md:items-center max-md:gap-2 max-md:border-b max-md:px-3 max-md:pt-2 max-md:pb-2">
+            {isBelowMd && (
+              <Button variant="ghost" className="min-h-11 px-3" onClick={requestCancel} disabled={isUploading}>
+                {t('cancel')}
+              </Button>
+            )}
+            <div className="min-w-0 flex-1 max-md:text-center">
+              <DialogTitle className="max-md:truncate max-md:text-[17px] max-md:leading-tight">{t('title')}</DialogTitle>
+              <DialogDescription id="import-dialog-description">
+                {t('description')}
+              </DialogDescription>
+            </div>
+            {isBelowMd && (
+              <Button type="submit" form="import-vocab-form" className="min-h-11 px-3" disabled={isUploading}>
+                {isUploading ? t('uploading') : t('import')}
+              </Button>
+            )}
           </DialogHeader>
 
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form id="import-vocab-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 max-md:min-h-0 max-md:flex-1 max-md:overflow-y-auto max-md:p-4">
               <FormField
                 control={form.control}
                 name="file"
@@ -238,44 +286,72 @@ const ImportVocabDialog: React.FC<ImportVocabDialogProps> = ({
                 )}
               />
 
-              <DialogFooter>
-                <Button type="button" variant="outline" onClick={handleClose}>
-                  {t('cancel')}
-                </Button>
-                <Button type="submit" disabled={isUploading}>
-                  {isUploading
-                    ? (
-                        <>
-                          <RefreshCircle size={16} weight="BoldDuotone" className="mr-2 animate-spin" />
-                          {t('uploading')}
-                        </>
-                      )
-                    : (
-                        <>
-                          <Upload size={16} weight="BoldDuotone" className="mr-2" />
-                          {t('import')}
-                        </>
-                      )}
-                </Button>
-              </DialogFooter>
+              {/* Phone: the same actions live in the top bar, so the footer is not rendered. */}
+              {!isBelowMd && (
+                <DialogFooter>
+                  <Button type="button" variant="outline" onClick={handleClose}>
+                    {t('cancel')}
+                  </Button>
+                  <Button type="submit" disabled={isUploading}>
+                    {isUploading
+                      ? (
+                          <>
+                            <RefreshCircle size={16} weight="BoldDuotone" className="mr-2 animate-spin" />
+                            {t('uploading')}
+                          </>
+                        )
+                      : (
+                          <>
+                            <Upload size={16} weight="BoldDuotone" className="mr-2" />
+                            {t('import')}
+                          </>
+                        )}
+                  </Button>
+                </DialogFooter>
+              )}
+              {/* Bottom safe-area space at the end of the scrolling body on phones only. */}
+              <div aria-hidden="true" className="pb-safe md:hidden" />
             </form>
           </Form>
         </DialogContent>
       </Dialog>
-
-      <AlertDialog open={showErrorDialog} onOpenChange={setShowErrorDialog}>
-        <AlertDialogContent className="max-w-[95vw] sm:max-w-4xl">
+      <AlertDialog open={discardConfirmOpen} onOpenChange={setDiscardConfirmOpen}>
+        <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2">
+            <AlertDialogTitle>{t('discardTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>{t('discardDescription')}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('keepEditing')}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmDiscard}>{t('discard')}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Result view: full-screen on phone, centred and non-dismissable by outside click on desktop, as before. */}
+      <Dialog open={showErrorDialog} onOpenChange={setShowErrorDialog}>
+        <DialogContent
+          mobileFullScreen
+          showCloseButton={false}
+          onInteractOutside={event => event.preventDefault()}
+          className="max-w-[95vw] max-md:flex max-md:flex-col max-md:gap-0 max-md:overflow-y-auto max-md:!p-0 sm:max-w-4xl"
+        >
+          <div className="sticky top-0 z-10 flex items-center justify-end border-b bg-background px-4 py-3 md:hidden">
+            <Button variant="outline" className="h-11" onClick={handleClose}>
+              {t('close')}
+            </Button>
+          </div>
+          <DialogHeader className="max-md:px-4 max-md:pt-4">
+            <DialogTitle className="flex items-center gap-2">
               <DangerCircle size={20} weight="BoldDuotone" className="text-destructive" />
               {t('resultsTitle')}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
+            </DialogTitle>
+            <DialogDescription>
               {nothingSaved ? t('nothingImported') : t('resultsDescription')}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
+            </DialogDescription>
+          </DialogHeader>
           {importResult && (
-            <div className="space-y-4">
+            <div className="space-y-4 max-md:px-4">
               <div className="grid grid-cols-2 gap-4 rounded-lg bg-muted/30 p-4">
                 <div className="flex items-center gap-2">
                   <CheckCircle size={16} weight="BoldDuotone" className="text-success" />
@@ -310,7 +386,7 @@ const ImportVocabDialog: React.FC<ImportVocabDialogProps> = ({
                 <div>
                   <h4 className="mb-2 font-medium">{t('errorDetails')}</h4>
                   <div className="max-h-60 overflow-auto rounded-lg border">
-                    <table className="w-full table-fixed">
+                    <table className="w-full table-fixed max-md:min-w-[560px]">
                       <colgroup>
                         <col className="w-[8%]" />
                         <col className="w-[32%]" />
@@ -390,12 +466,12 @@ const ImportVocabDialog: React.FC<ImportVocabDialogProps> = ({
               )}
             </div>
           )}
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={handleImportAgain} disabled={isUploading || creatingSubjects.size > 0}>{t('importAgain')}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleClose}>{t('close')}</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+          <DialogFooter className="max-md:px-4 max-md:pb-4">
+            <Button variant="outline" onClick={handleImportAgain} disabled={isUploading || creatingSubjects.size > 0}>{t('importAgain')}</Button>
+            <Button onClick={handleClose}>{t('close')}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

@@ -10,6 +10,7 @@ import React, { useMemo, useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createSubject, deleteSubject, reorderSubjects, updateSubject } from '@/actions/subjects';
+import { SubjectCard } from '@/components/settings/SubjectCard';
 import { SubjectDeleteConflictDialog } from '@/components/settings/SubjectDeleteConflictDialog';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -20,10 +21,20 @@ import { SubjectForm } from '@/components/settings/SubjectForm';
 import { SubjectTableRow } from '@/components/settings/SubjectTableRow';
 import { SubjectsPagination } from '@/components/settings/SubjectsPagination';
 import { SettingsPageShell } from '@/components/settings/SettingsPageShell';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/shared/ui/breadcrumb';
+import Link from 'next/link';
 
 export const SubjectSection: React.FC<SubjectSectionProps> = ({ initialSubjectsData }) => {
   const t = useTranslations('subjects');
   const tErrors = useTranslations('errors');
+  const tShell = useTranslations('shell.sidebar');
   const subjects = initialSubjectsData?.items || [];
   const isLoading = false;
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
@@ -119,19 +130,7 @@ export const SubjectSection: React.FC<SubjectSectionProps> = ({ initialSubjectsD
     }
   };
 
-  const handleDragEnd = async (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!over || String(active.id) === String(over.id)) {
-      return;
-    }
-
-    const oldIndex = sortedSubjects.findIndex(item => item.id === String(active.id));
-    const newIndex = sortedSubjects.findIndex(item => item.id === String(over.id));
-    if (oldIndex === -1 || newIndex === -1) {
-      return;
-    }
-
-    const newOrder = arrayMove(sortedSubjects, oldIndex, newIndex);
+  const persistOrder = async (newOrder: TSubject[]) => {
     try {
       await reorderSubjects(
         newOrder.map((s, i) => ({ id: s.id, order: i + 1 })),
@@ -144,15 +143,40 @@ export const SubjectSection: React.FC<SubjectSectionProps> = ({ initialSubjectsD
     }
   };
 
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || String(active.id) === String(over.id)) {
+      return;
+    }
+
+    const oldIndex = sortedSubjects.findIndex(item => item.id === String(active.id));
+    const newIndex = sortedSubjects.findIndex(item => item.id === String(over.id));
+    if (oldIndex === -1 || newIndex === -1) {
+      return;
+    }
+
+    await persistOrder(arrayMove(sortedSubjects, oldIndex, newIndex));
+  };
+
+  // Phone reorder: move one subject up or down by one place in the full list.
+  const handleMove = async (subjectId: string, direction: -1 | 1) => {
+    const fromIndex = sortedSubjects.findIndex(item => item.id === subjectId);
+    const toIndex = fromIndex + direction;
+    if (fromIndex === -1 || toIndex < 0 || toIndex >= sortedSubjects.length) {
+      return;
+    }
+    await persistOrder(arrayMove(sortedSubjects, fromIndex, toIndex));
+  };
+
   const headerAction = (
     <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
       <DialogTrigger asChild>
-        <Button>
+        <Button className="max-md:h-11 max-md:w-full">
           <AddCircle size={16} weight="BoldDuotone" className="mr-2" />
           {t('list.addNew')}
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent mobileSheet>
         <DialogHeader>
           <DialogTitle>{t('createNew')}</DialogTitle>
         </DialogHeader>
@@ -165,14 +189,32 @@ export const SubjectSection: React.FC<SubjectSectionProps> = ({ initialSubjectsD
     </Dialog>
   );
 
+  // Phone only: desktop has no breadcrumb on this page, so keep it hidden at md and up.
+  const breadcrumb = (
+    <Breadcrumb className="mb-3 hidden max-md:block">
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink asChild className="max-md:-my-3 max-md:inline-flex max-md:items-center max-md:py-3">
+            <Link href="/profile">{tShell('settings')}</Link>
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>{t('title')}</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  );
+
   if (isLoading) {
     return (
       <SettingsPageShell
         title={t('title')}
         description={t('description')}
+        breadcrumb={breadcrumb}
       >
         <Card className="overflow-hidden border-0 bg-card/80 shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
-          <CardContent className="p-0">
+          <CardContent className="p-0 max-md:px-0">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-border">
@@ -208,6 +250,7 @@ export const SubjectSection: React.FC<SubjectSectionProps> = ({ initialSubjectsD
       title={t('title')}
       description={t('description')}
       headerAction={headerAction}
+      breadcrumb={breadcrumb}
     >
       <div className="space-y-6">
         {sortedSubjects.length === 0
@@ -229,9 +272,10 @@ export const SubjectSection: React.FC<SubjectSectionProps> = ({ initialSubjectsD
             )
           : (
               <>
-                <Card className="overflow-hidden border-0 bg-card/80 shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
-                  <CardContent className="p-0">
-                    <div className="-mx-4 overflow-x-auto sm:mx-0">
+                {/* Phone: no outer white panel, the cards sit on the page background as in Stitch. */}
+                <Card className="overflow-hidden border-0 bg-card/80 shadow-[0_8px_30px_rgb(0,0,0,0.08)] max-md:bg-transparent max-md:py-0 max-md:shadow-none">
+                  <CardContent className="p-0 max-md:px-0">
+                    <div className="-mx-4 hidden overflow-x-auto sm:mx-0 md:block">
                       <table className="w-full">
                         <thead>
                           <tr className="border-b border-border">
@@ -276,6 +320,24 @@ export const SubjectSection: React.FC<SubjectSectionProps> = ({ initialSubjectsD
                         </tbody>
                       </table>
                     </div>
+                    <ul className="flex flex-col gap-3 md:hidden">
+                      {paginatedSubjects.map((subject, index) => {
+                        const absoluteIndex = (page - 1) * pageSize + index;
+                        return (
+                          <SubjectCard
+                            key={subject.id}
+                            subject={subject}
+                            index={absoluteIndex}
+                            canMoveUp={absoluteIndex > 0}
+                            canMoveDown={absoluteIndex < sortedSubjects.length - 1}
+                            onEdit={setEditingSubject}
+                            onDelete={handleDelete}
+                            onMoveUp={() => handleMove(subject.id, -1)}
+                            onMoveDown={() => handleMove(subject.id, 1)}
+                          />
+                        );
+                      })}
+                    </ul>
                   </CardContent>
                 </Card>
 
@@ -290,7 +352,7 @@ export const SubjectSection: React.FC<SubjectSectionProps> = ({ initialSubjectsD
                   }}
                 />
 
-                <Alert className="border-border bg-accent/40">
+                <Alert className="border-border bg-accent/40 max-md:hidden">
                   <InfoCircle className="size-5 text-primary" />
                   <AlertDescription>
                     {t('list.dragHintBefore')}
@@ -307,7 +369,7 @@ export const SubjectSection: React.FC<SubjectSectionProps> = ({ initialSubjectsD
       </div>
 
       <Dialog open={!!editingSubject} onOpenChange={() => setEditingSubject(null)}>
-        <DialogContent>
+        <DialogContent mobileSheet>
           <DialogHeader>
             <DialogTitle>{t('editSubject')}</DialogTitle>
           </DialogHeader>

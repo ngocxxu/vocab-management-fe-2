@@ -23,6 +23,7 @@ import { Button } from '@/shared/ui/button';
 import { getExamUrl } from '@/constants/vocab-trainer';
 import { markExamCooldownNow } from '@/utils/exam-cooldown';
 import { useTrainerAfterJob } from '@/hooks/useTrainerAfterJob';
+import ExamMobileExitBar from './ExamMobileExitBar';
 import ExamResults from './ExamResults';
 import QuestionCard from './QuestionCard';
 import ReminderPromptDialog from './ReminderPromptDialog';
@@ -185,6 +186,7 @@ const VocabExam: React.FC<VocabExamProps> = ({ trainerId, examData }) => {
 
   return (
     <div className="min-h-screen bg-background">
+      <ExamMobileExitBar hasProgress={selectedAnswers.size > 0} />
       <div className={`${PAGE_CONTAINER_CLASS} space-y-5 sm:space-y-8`}>
         <VocabExamHeader
           trainerName={examData.name || t('untitled')}

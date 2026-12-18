@@ -4,6 +4,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { CloseCircle } from '@solar-icons/react/ssr';
 import * as React from 'react';
 
+import { PhoneLayerContext } from '@/components/ui/phone-layer-context';
 import { cn } from '@/libs/utils';
 
 function Dialog({
@@ -46,13 +47,27 @@ function DialogOverlay({
   );
 }
 
+// Below md (768px) the opt-in `mobileSheet` variant becomes a bottom sheet.
+// Sheet look and safe-area handling copied from drawer.tsx (side: bottom).
+// `max-md:!max-w-none` uses ! because callers pass sm:max-w-* classes.
+// eslint-disable-next-line react-refresh/only-export-components -- shared with alert-dialog.tsx
+export const MOBILE_SHEET_CLASSES = 'max-md:top-auto max-md:right-0 max-md:bottom-0 max-md:left-0 max-md:translate-x-0 max-md:translate-y-0 max-md:w-full max-md:!max-w-none max-md:max-h-[90dvh] max-md:overflow-y-auto max-md:rounded-t-2xl max-md:rounded-b-none max-md:border-t max-md:pb-sheet-safe max-md:data-[state=closed]:slide-out-to-bottom max-md:data-[state=open]:slide-in-from-bottom';
+
+// Below md the opt-in `mobileFullScreen` variant covers the whole viewport like a page.
+// No radius, border or gap to the edges. The caller owns the padding and the top bar.
+const MOBILE_FULL_SCREEN_CLASSES = 'max-md:top-0 max-md:right-0 max-md:bottom-0 max-md:left-0 max-md:h-dvh max-md:!max-h-none max-md:w-full max-md:!max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:border-0';
+
 function DialogContent({
   className,
   children,
   showCloseButton = true,
+  mobileSheet = false,
+  mobileFullScreen = false,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
+  mobileSheet?: boolean;
+  mobileFullScreen?: boolean;
 }) {
   return (
     <DialogPortal data-slot="dialog-portal">
@@ -61,15 +76,30 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-1rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-4 shadow-lg duration-200 sm:max-w-lg sm:p-6',
+          mobileSheet && MOBILE_SHEET_CLASSES,
+          mobileFullScreen && MOBILE_FULL_SCREEN_CLASSES,
           className,
         )}
         {...props}
       >
-        {children}
+        {mobileSheet && (
+          <div
+            aria-hidden="true"
+            data-slot="dialog-grabber"
+            className="absolute top-2 left-1/2 h-1.5 w-12 -translate-x-1/2 rounded-full bg-muted md:hidden"
+          />
+        )}
+        <PhoneLayerContext value={mobileSheet || mobileFullScreen}>
+          {children}
+        </PhoneLayerContext>
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            className="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+            className={cn(
+              `absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
+              // Full-screen callers provide their own Cancel in the top bar, so the X would overlap Save.
+              mobileFullScreen && 'max-md:hidden',
+            )}
           >
             <CloseCircle size={16} weight="BoldDuotone" />
             <span className="sr-only">Close</span>

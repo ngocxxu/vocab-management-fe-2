@@ -570,6 +570,9 @@
       "loadError": "Không tải được từ vựng xung đột. Thử lại hoặc quay lại chủ đề.",
       "actionRequired": "Cần xử lý",
       "alertBody": "{count} từ vựng này đang chặn việc xóa chủ đề. Hãy chuyển hoặc xóa chúng để tiếp tục.",
+      "blockingBadge": "{count} đang chặn",
+      "totalBadge": "{count} tổng",
+      "reassignSubjectLabel": "Chuyển chủ đề",
       "searchPlaceholder": "Tìm từ vựng...",
       "bulk": {
         "title": "Chuyển hàng loạt sang chủ đề khác",
@@ -610,11 +613,15 @@
       "emptyBody": "Tạo môn học đầu tiên để bắt đầu",
       "columnReorder": "Sắp xếp",
       "columnDetails": "Thông tin môn học",
+      "cardMeta": "{count} từ · Tạo ngày {date}",
+      "orderLabel": "Thứ tự #{order}",
       "columnWordCount": "Số từ",
       "columnCreated": "Ngày tạo",
       "columnActions": "Thao tác",
       "dragHintBefore": "Bạn có thể kéo nút",
-      "dragHintAfter": "để sắp xếp thứ tự môn học hiển thị trên trang tổng quan."
+      "dragHintAfter": "để sắp xếp thứ tự môn học hiển thị trên trang tổng quan.",
+      "moveUpAria": "Chuyển chủ đề lên",
+      "moveDownAria": "Chuyển chủ đề xuống"
     }
   },
   "trainerConflicts": {
@@ -724,7 +731,8 @@
       "exporting": "Đang xuất...",
       "success": "Xuất từ vựng thành công",
       "failed": "Xuất từ vựng thất bại. Vui lòng thử lại.",
-      "sampleTemplate": "Tệp mẫu"
+      "sampleTemplate": "Tệp mẫu",
+      "templateShort": "Mẫu"
     },
     "deleteConflict": {
       "countVocabs": "{count, plural, other {# từ vựng}}",
@@ -787,6 +795,10 @@
       "failed": "Tạo nội dung thất bại"
     },
     "addDialog": {
+      "discardTitle": "Bỏ thay đổi?",
+      "discardDescription": "Các thay đổi với từ vựng này sẽ bị mất.",
+      "keepEditing": "Tiếp tục sửa",
+      "discard": "Bỏ",
       "editTitle": "Sửa từ vựng",
       "addTitle": "Thêm từ vựng mới",
       "editDescription": "Cập nhật thông tin của mục từ vựng",
@@ -859,6 +871,10 @@
       "deleteFailed": "Xóa mục tiêu văn bản thất bại"
     },
     "textTargetDialog": {
+      "discardTitle": "Bỏ thay đổi?",
+      "discardDescription": "Các thay đổi với nghĩa này sẽ bị mất.",
+      "keepEditing": "Tiếp tục sửa",
+      "discard": "Bỏ",
       "editTitle": "Sửa mục tiêu văn bản",
       "addTitle": "Thêm mục tiêu văn bản",
       "editDescription": "Cập nhật thông tin của mục tiêu văn bản này",
@@ -918,6 +934,10 @@
       "deleteError": "Xóa mục tiêu văn bản thất bại. Vui lòng thử lại."
     },
     "importDialog": {
+      "discardTitle": "Bỏ thay đổi?",
+      "discardDescription": "Tệp đã chọn sẽ bị xóa.",
+      "keepEditing": "Tiếp tục sửa",
+      "discard": "Bỏ",
       "title": "Nhập từ vựng",
       "description": "Tải lên tệp Excel (.xls, .xlsx) hoặc CSV để nhập dữ liệu từ vựng.",
       "fileLabel": "Tệp",
@@ -1245,6 +1265,7 @@
     "filter": "Lọc",
     "filterTitle": "Lọc bộ luyện tập",
     "filterStatus": "Lọc theo trạng thái",
+    "allStatuses": "Tất cả",
     "statusPlaceholder": "Chọn trạng thái để lọc...",
     "filterQuestionType": "Lọc theo loại câu hỏi",
     "questionTypePlaceholder": "Chọn loại câu hỏi để lọc...",
@@ -1324,7 +1345,11 @@
       "create": "Tạo bộ luyện tập",
       "removeTitle": "{count, plural, other {# từ}} sẽ mất lịch ôn tập",
       "removeDescription": "Gỡ một từ sẽ xóa lịch ôn tập của từ đó trong bộ luyện tập. Lịch sử ôn tập được giữ lại. Thêm lại từ sau này sẽ bắt đầu lại từ đầu.",
-      "removeConfirm": "Gỡ và cập nhật"
+      "removeConfirm": "Gỡ và cập nhật",
+      "discardTitle": "Bỏ thay đổi?",
+      "discardDescription": "Các thay đổi với bộ luyện tập này sẽ bị mất.",
+      "keepEditing": "Tiếp tục sửa",
+      "discard": "Bỏ"
     },
     "clone": {
       "title": "Bắt đầu chu kỳ mới",
@@ -1386,7 +1411,14 @@
       "next": "Tiếp",
       "previous": "Trước",
       "complete": "Hoàn thành bài kiểm tra",
-      "card": "Thẻ"
+      "card": "Thẻ",
+      "exit": {
+        "back": "Quay lại",
+        "leaveTitle": "Rời khỏi bài kiểm tra này?",
+        "leaveDescription": "Các đáp án của bạn trong bài này sẽ bị mất.",
+        "keepGoing": "Tiếp tục làm bài",
+        "leave": "Rời khỏi"
+      }
     },
     "header": {
       "questionOf": "CÂU {current} / {total}",
@@ -1948,7 +1980,14 @@
     "sortAsc": "Sắp xếp tăng dần",
     "sortDesc": "Sắp xếp giảm dần",
     "sortClear": "Bỏ sắp xếp",
-    "resizeHint": "Kéo để đổi kích thước, nhấp đúp để đặt lại"
+    "resizeHint": "Kéo để đổi kích thước, nhấp đúp để đặt lại",
+    "selectAll": "Chọn tất cả",
+    "clear": "Bỏ chọn",
+    "selectRow": "Chọn dòng",
+    "pageOf": "Trang {current} / {total}",
+    "selectedOfTotal": "{selected} / {total} đã chọn",
+    "reassign": "Gán lại",
+    "delete": "Xóa"
   },
   "multiSelect": {
     "defaultPlaceholder": "Chọn tùy chọn",
@@ -2018,6 +2057,7 @@
         "status": "Trạng thái",
         "allRoles": "Tất cả vai trò",
         "allStatuses": "Tất cả trạng thái",
+        "button": "Bộ lọc",
         "active": "Đang hoạt động",
         "deactivated": "Đã vô hiệu hóa"
       },

@@ -21,7 +21,7 @@ export default async function DocPage({ params }: TDocPageProps) {
   }
 
   return (
-    <article className="max-w-[68ch]">
+    <article className="max-w-[68ch] min-w-0">
       <DocMarkdown markdown={doc.markdown} />
     </article>
   );

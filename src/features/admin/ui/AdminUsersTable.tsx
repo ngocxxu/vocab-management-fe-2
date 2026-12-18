@@ -6,12 +6,15 @@ import type { TAdminUser, TAdminUsersQuery } from '@/types/admin';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
+import { DataTableRowCard } from '@/components/shared/DataTableRowCard';
+import { RowCardSelect } from '@/components/shared/RowCardSelect';
+import { getRowCardCell, getRowCardFields } from '@/components/shared/row-card-cells';
 import { DataTable } from '@/shared/ui/table';
 import { useAdminUserActions } from '../hooks/useAdminUserActions';
 import type { TAdminUsersUrlUpdate } from '../utils/admin-users-query';
 import { buildAdminUsersSearch, formatAdminUserName } from '../utils/admin-users-query';
 import { ActionsCell, McpAccessCell, NameCell, RoleCell, StatusCell } from './AdminUserCells';
-import { AdminUsersFilters } from './AdminUsersFilters';
+import { AdminUsersFilterPopover } from './AdminUsersFilters';
 import { DeleteUserDialog } from './DeleteUserDialog';
 
 type TAdminUsersTableProps = Readonly<{
@@ -134,7 +137,16 @@ export function AdminUsersTable({ query, page, currentUserId }: TAdminUsersTable
         onPageChange={pageNumber => replaceParams({ page: String(pageNumber) })}
         onSortingChange={(sortBy, sortOrder) => replaceParams({ sortBy, sortOrder })}
         onPageSizeChange={pageSize => replaceParams({ pageSize: String(pageSize) })}
-        filterTrigger={<AdminUsersFilters role={query.role} isActive={query.isActive} onChange={replaceParams} />}
+        filterTrigger={<AdminUsersFilterPopover role={query.role} isActive={query.isActive} onChange={replaceParams} />}
+        flatMobile
+        renderCard={row => (
+          <DataTableRowCard
+            leading={<RowCardSelect row={row} />}
+            title={getRowCardCell(row, 'name')}
+            fields={getRowCardFields(row, ['email', 'role', 'status', 'mcp', 'createdAt'])}
+            actions={getRowCardCell(row, 'actions')}
+          />
+        )}
       />
 
       {deleteTarget && (

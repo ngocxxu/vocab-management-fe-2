@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import { deleteTextTarget, updateTextTarget } from '@/actions/text-targets';
 import { Button } from '@/shared/ui/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
+import { ResponsivePopover } from '@/shared/ui/responsive-popover';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -76,8 +76,13 @@ export function TextTargetBalloon({ vocabId, target }: TextTargetBalloonProps) {
 
   return (
     <div className="flex shrink-0 items-center gap-1">
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
+      <ResponsivePopover
+        open={open}
+        onOpenChange={setOpen}
+        title={t('editTitle')}
+        align="end"
+        contentClassName="w-80 space-y-3 p-4"
+        trigger={(
           <Button
             variant="ghost"
             size="icon"
@@ -87,60 +92,59 @@ export function TextTargetBalloon({ vocabId, target }: TextTargetBalloonProps) {
           >
             <Pen size={16} weight="BoldDuotone" className="text-muted-foreground" />
           </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-80 space-y-3 p-4" align="end">
-          <p className="text-sm font-semibold text-foreground">{t('editTitle')}</p>
+        )}
+      >
+        <p className="text-sm font-semibold text-foreground max-md:hidden">{t('editTitle')}</p>
 
-          <div className="space-y-1">
-            <Label htmlFor={`tt-text-${target.id}`} className="text-xs">{t('text')}</Label>
-            <Input
-              id={`tt-text-${target.id}`}
-              value={form.textTarget ?? ''}
-              onChange={e => handleChange('textTarget', e.target.value)}
-              className="h-8 text-sm"
-            />
-          </div>
+        <div className="space-y-1">
+          <Label htmlFor={`tt-text-${target.id}`} className="text-xs">{t('text')}</Label>
+          <Input
+            id={`tt-text-${target.id}`}
+            value={form.textTarget ?? ''}
+            onChange={e => handleChange('textTarget', e.target.value)}
+            className="h-8 text-sm"
+          />
+        </div>
 
-          <div className="space-y-1">
-            <Label htmlFor={`tt-grammar-${target.id}`} className="text-xs">{t('grammar')}</Label>
-            <Input
-              id={`tt-grammar-${target.id}`}
-              value={form.grammar ?? ''}
-              onChange={e => handleChange('grammar', e.target.value)}
-              className="h-8 text-sm"
-            />
-          </div>
+        <div className="space-y-1">
+          <Label htmlFor={`tt-grammar-${target.id}`} className="text-xs">{t('grammar')}</Label>
+          <Input
+            id={`tt-grammar-${target.id}`}
+            value={form.grammar ?? ''}
+            onChange={e => handleChange('grammar', e.target.value)}
+            className="h-8 text-sm"
+          />
+        </div>
 
-          <div className="space-y-1">
-            <Label htmlFor={`tt-src-${target.id}`} className="text-xs">{t('explanationSource')}</Label>
-            <Textarea
-              id={`tt-src-${target.id}`}
-              value={form.explanationSource ?? ''}
-              onChange={e => handleChange('explanationSource', e.target.value)}
-              className="min-h-16 text-sm"
-            />
-          </div>
+        <div className="space-y-1">
+          <Label htmlFor={`tt-src-${target.id}`} className="text-xs">{t('explanationSource')}</Label>
+          <Textarea
+            id={`tt-src-${target.id}`}
+            value={form.explanationSource ?? ''}
+            onChange={e => handleChange('explanationSource', e.target.value)}
+            className="min-h-16 text-sm"
+          />
+        </div>
 
-          <div className="space-y-1">
-            <Label htmlFor={`tt-tgt-${target.id}`} className="text-xs">{t('explanationTarget')}</Label>
-            <Textarea
-              id={`tt-tgt-${target.id}`}
-              value={form.explanationTarget ?? ''}
-              onChange={e => handleChange('explanationTarget', e.target.value)}
-              className="min-h-16 text-sm"
-            />
-          </div>
+        <div className="space-y-1">
+          <Label htmlFor={`tt-tgt-${target.id}`} className="text-xs">{t('explanationTarget')}</Label>
+          <Textarea
+            id={`tt-tgt-${target.id}`}
+            value={form.explanationTarget ?? ''}
+            onChange={e => handleChange('explanationTarget', e.target.value)}
+            className="min-h-16 text-sm"
+          />
+        </div>
 
-          <div className="flex justify-end gap-2 pt-1">
-            <Button variant="outline" size="sm" onClick={() => setOpen(false)} disabled={isPending}>
-              {t('cancel')}
-            </Button>
-            <Button size="sm" onClick={handleSave} disabled={isPending}>
-              {isPending ? t('saving') : t('save')}
-            </Button>
-          </div>
-        </PopoverContent>
-      </Popover>
+        <div className="flex justify-end gap-2 pt-1">
+          <Button variant="outline" size="sm" onClick={() => setOpen(false)} disabled={isPending}>
+            {t('cancel')}
+          </Button>
+          <Button size="sm" onClick={handleSave} disabled={isPending}>
+            {isPending ? t('saving') : t('save')}
+          </Button>
+        </div>
+      </ResponsivePopover>
 
       <AlertDialog>
         <AlertDialogTrigger asChild>

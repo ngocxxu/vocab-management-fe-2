@@ -20,13 +20,7 @@ import {
   FormMessage,
 } from '@/shared/ui/form';
 import { Input } from '@/shared/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/shared/ui/select';
+import { ResponsiveSelect } from '@/shared/ui/responsive-select';
 import { Textarea } from '@/shared/ui/textarea';
 
 type SupportButtonProps = {
@@ -81,7 +75,7 @@ export function SupportButton({ userEmail = '', className, inline = false }: Sup
             <Button
               variant="ghost"
               size="icon"
-              className={`h-10 w-10 flex-shrink-0 rounded-xl hover:bg-accent ${className ?? ''}`}
+              className={`h-11 w-11 flex-shrink-0 rounded-xl hover:bg-accent md:h-10 md:w-10 ${className ?? ''}`}
               onClick={() => setOpen(true)}
               title={t('support.inlineTitle')}
               aria-label={t('support.openAria')}
@@ -102,7 +96,7 @@ export function SupportButton({ userEmail = '', className, inline = false }: Sup
           )}
 
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md" mobileSheet>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <QuestionCircle size={20} weight="BoldDuotone" className="text-primary" />
@@ -118,24 +112,18 @@ export function SupportButton({ userEmail = '', className, inline = false }: Sup
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t('support.category')}</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                      disabled={form.formState.isSubmitting}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder={t('support.selectCategory')} />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {SUPPORT_CATEGORIES.map(cat => (
-                          <SelectItem key={cat} value={cat}>
-                            {t(SUPPORT_CATEGORY_LABEL_KEYS[cat])}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormControl>
+                      <ResponsiveSelect
+                        value={field.value ?? ''}
+                        onValueChange={field.onChange}
+                        disabled={form.formState.isSubmitting}
+                        placeholder={t('support.selectCategory')}
+                        options={SUPPORT_CATEGORIES.map(cat => ({
+                          value: cat,
+                          label: t(SUPPORT_CATEGORY_LABEL_KEYS[cat]),
+                        }))}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}

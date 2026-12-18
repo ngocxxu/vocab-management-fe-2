@@ -12,7 +12,8 @@ import {
 } from '@/shared/ui/form';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { ResponsiveSelect } from '@/shared/ui/responsive-select';
+import type { TResponsiveSelectOption } from '@/shared/ui/responsive-select';
 import { Textarea } from '@/shared/ui/textarea';
 import ExamplesSection from './ExamplesSection';
 import SubjectsSection from './SubjectsSection';
@@ -34,6 +35,15 @@ const TextTargetForm: React.FC<TextTargetFormProps> = ({
 }) => {
   const t = useTranslations('vocabList.textTargetForm');
   const form = useFormContext();
+
+  const wordTypeOptions: TResponsiveSelectOption[] = isLoading
+    ? [{ value: 'loading', label: t('loadingWordTypes'), disabled: true }]
+    : isError
+      ? [{ value: 'error', label: t('errorLoadingWordTypes'), disabled: true }]
+      : [
+          { value: '__none__', label: t('none') },
+          ...wordTypes.map((wordType: WordTypeItem) => ({ value: wordType.id, label: wordType.name })),
+        ];
 
   return (
     <div className="space-y-6">
@@ -61,38 +71,13 @@ const TextTargetForm: React.FC<TextTargetFormProps> = ({
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
               <Label htmlFor={`wordType-${targetIndex}`}>{t('wordType')}</Label>
-              <Select
+              <ResponsiveSelect
                 value={target.wordTypeId || ''}
                 onValueChange={(value: string) => onInputChange('wordTypeId', value === '__none__' ? '' : value, targetIndex)}
-              >
-                <SelectTrigger className="mt-1 w-full">
-                  <SelectValue placeholder={t('selectWordType')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {isLoading
-                    ? (
-                        <SelectItem value="loading" disabled>
-                          {t('loadingWordTypes')}
-                        </SelectItem>
-                      )
-                    : isError
-                      ? (
-                          <SelectItem value="error" disabled>
-                            {t('errorLoadingWordTypes')}
-                          </SelectItem>
-                        )
-                      : (
-                          <>
-                            <SelectItem value="__none__">{t('none')}</SelectItem>
-                            {wordTypes.map((wordType: WordTypeItem) => (
-                              <SelectItem key={wordType.id} value={wordType.id}>
-                                {wordType.name}
-                              </SelectItem>
-                            ))}
-                          </>
-                        )}
-                </SelectContent>
-              </Select>
+                options={wordTypeOptions}
+                placeholder={t('selectWordType')}
+                triggerClassName="mt-1 w-full"
+              />
             </div>
             <div>
               <Label htmlFor={`grammar-${targetIndex}`}>{t('grammarNotes')}</Label>

@@ -63,10 +63,10 @@ const ExportExcelButton: React.FC<ExportExcelButtonProps> = ({ queryParams, disa
       onClick={handleExport}
       disabled={disabled || isLoading}
       variant="outline"
-      className="bg-card/80 backdrop-blur-sm"
+      className="bg-card/80 backdrop-blur-sm max-md:h-11 max-md:w-11 max-md:px-0"
     >
-      <Download size={16} weight="BoldDuotone" className="mr-2" />
-      {isLoading ? t('exporting') : t('button')}
+      <Download size={16} weight="BoldDuotone" className="mr-2 max-md:mr-0" />
+      <span className="max-md:sr-only">{isLoading ? t('exporting') : t('button')}</span>
     </Button>
   );
 };

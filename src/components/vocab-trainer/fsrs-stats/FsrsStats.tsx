@@ -19,6 +19,15 @@ type FsrsStatsProps = Readonly<{
   stats: TFsrsReviewStats;
 }>;
 
+function DirectionStat({ label, value }: Readonly<{ label: string; value: number }>) {
+  return (
+    <div className="flex items-baseline justify-between gap-2">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="font-medium text-foreground">{value}</dd>
+    </div>
+  );
+}
+
 function Tile({ label, value, hint }: Readonly<{ label: string; value: string | number; hint: string }>) {
   return (
     <div className="rounded-2xl border border-border bg-card p-4">
@@ -104,7 +113,8 @@ const FsrsStats: React.FC<FsrsStatsProps> = ({ trainerId, trainerName, stats }) 
           <CardTitle className="text-xl font-bold text-foreground">{t('stats.byDirection')}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
-          <table className="w-full min-w-[480px] text-left text-sm">
+          {/* Phones (below md) show the same numbers as cards below; the table is hidden there. */}
+          <table className="hidden w-full min-w-[480px] text-left text-sm md:table">
             <thead className="text-muted-foreground">
               <tr>
                 <th scope="col" className="py-2 pr-4 font-medium">{t('stats.colDirection')}</th>
@@ -128,6 +138,20 @@ const FsrsStats: React.FC<FsrsStatsProps> = ({ trainerId, trainerName, stats }) 
               ))}
             </tbody>
           </table>
+          <ul className="space-y-3 md:hidden">
+            {stats.byDirection.map(row => (
+              <li key={row.direction} className="rounded-xl border border-border p-4">
+                <p className="mb-3 font-medium text-foreground">{t(directionLabelKey(row.direction))}</p>
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                  <DirectionStat label={t('stats.colQuestions')} value={row.cards} />
+                  <DirectionStat label={t('stats.colNew')} value={row.new} />
+                  <DirectionStat label={t('stats.colInReview')} value={row.review} />
+                  <DirectionStat label={t('stats.colMastered')} value={row.mastered} />
+                  <DirectionStat label={t('stats.colLeeches')} value={row.leeches} />
+                </dl>
+              </li>
+            ))}
+          </ul>
         </CardContent>
       </Card>
 

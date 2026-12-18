@@ -472,6 +472,8 @@ export type ExamLauncherProps = {
   questionType: EQuestionType;
   /** A spaced repetition trainer opens its review session instead of an exam. */
   mode?: ETrainerMode;
+  /** Extra classes for the launcher button, merged after the default size. */
+  className?: string;
 };
 
 export type VocabTrainerListProps = {

@@ -40,7 +40,7 @@ export const ApiKeyRevealDialog: React.FC<ApiKeyRevealDialogProps> = ({ apiKey, 
         }
       }}
     >
-      <DialogContent>
+      <DialogContent mobileSheet>
         <DialogHeader>
           <DialogTitle>{t('revealTitle')}</DialogTitle>
           <DialogDescription>
@@ -49,7 +49,7 @@ export const ApiKeyRevealDialog: React.FC<ApiKeyRevealDialogProps> = ({ apiKey, 
         </DialogHeader>
         <div className="flex items-center gap-2">
           <Input readOnly value={apiKey ?? ''} className="font-mono text-sm" onFocus={e => e.target.select()} />
-          <Button type="button" variant="outline" size="icon" onClick={handleCopy} aria-label={t('copyAria')}>
+          <Button type="button" variant="outline" size="icon" className="max-md:h-11 max-md:w-11" onClick={handleCopy} aria-label={t('copyAria')}>
             <Copy size={16} weight="BoldDuotone" />
           </Button>
         </div>

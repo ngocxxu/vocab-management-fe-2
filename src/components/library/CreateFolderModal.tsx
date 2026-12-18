@@ -42,7 +42,7 @@ const CreateFolderModal: React.FC<CreateFolderModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg" mobileSheet>
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between">
             {t('modal.createTitle')}

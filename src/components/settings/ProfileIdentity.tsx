@@ -66,7 +66,7 @@ export const ProfileIdentity: React.FC<ProfileIdentityProps> = ({ currentUser, c
   const planLabel = getPlanLabel(profile.role, tShell('roles.admin'), currentPlan);
 
   return (
-    <section id="account" aria-labelledby="account-title" className="scroll-mt-24 rounded-2xl border border-border bg-card p-6 shadow-sm">
+    <section id="account" aria-labelledby="account-title" className="scroll-mt-24 rounded-2xl border border-border bg-card p-6 shadow-sm max-md:rounded-xl max-md:p-4">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
         {profile.avatar
           ? (
@@ -96,7 +96,7 @@ export const ProfileIdentity: React.FC<ProfileIdentityProps> = ({ currentUser, c
           )}
         </div>
 
-        <Button variant="outline" className="shrink-0" onClick={() => setIsDetailsOpen(true)}>
+        <Button variant="outline" className="shrink-0 max-md:h-11 max-md:w-full sm:w-auto" onClick={() => setIsDetailsOpen(true)}>
           {t('viewDetails')}
         </Button>
       </div>
@@ -104,7 +104,7 @@ export const ProfileIdentity: React.FC<ProfileIdentityProps> = ({ currentUser, c
       <LocaleSwitcher />
 
       <Dialog open={isDetailsOpen} onOpenChange={setIsDetailsOpen}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="sm:max-w-lg" mobileSheet>
           <DialogHeader>
             <DialogTitle>{t('detailsTitle')}</DialogTitle>
             <DialogDescription>{t('detailsUnavailable')}</DialogDescription>
@@ -113,19 +113,19 @@ export const ProfileIdentity: React.FC<ProfileIdentityProps> = ({ currentUser, c
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="firstName" className="text-sm font-medium text-foreground">{t('firstName')}</Label>
-              <Input id="firstName" value={profile.firstName} readOnly className="h-10 rounded-lg" />
+              <Input id="firstName" value={profile.firstName} readOnly className="h-10 rounded-lg max-md:h-11" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="lastName" className="text-sm font-medium text-foreground">{t('lastName')}</Label>
-              <Input id="lastName" value={profile.lastName} readOnly className="h-10 rounded-lg" />
+              <Input id="lastName" value={profile.lastName} readOnly className="h-10 rounded-lg max-md:h-11" />
             </div>
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="email" className="text-sm font-medium text-foreground">{t('email')}</Label>
-              <Input id="email" value={profile.email} readOnly className="h-10 rounded-lg" />
+              <Input id="email" value={profile.email} readOnly className="h-10 rounded-lg max-md:h-11" />
             </div>
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="phone" className="text-sm font-medium text-foreground">{t('phone')}</Label>
-              <Input id="phone" type="tel" value={profile.phone} readOnly className="h-10 rounded-lg" />
+              <Input id="phone" type="tel" value={profile.phone} readOnly className="h-10 rounded-lg max-md:h-11" />
             </div>
           </div>
 

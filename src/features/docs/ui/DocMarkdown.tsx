@@ -29,7 +29,7 @@ const DOC_IMAGE_SIZES: Record<string, TDocImageSize> = {
 
 const components: Components = {
   h1: ({ children }) => (
-    <h1 className="mb-6 text-4xl font-bold tracking-tight text-foreground">{children}</h1>
+    <h1 className="mb-6 text-[26px] font-bold tracking-tight text-foreground max-md:leading-tight md:text-4xl">{children}</h1>
   ),
   h2: ({ children }) => (
     <h2 className="mt-12 mb-4 border-t border-border pt-8 text-2xl font-semibold text-foreground">{children}</h2>
@@ -37,12 +37,12 @@ const components: Components = {
   h3: ({ children }) => (
     <h3 className="mt-8 mb-3 text-lg font-semibold text-foreground">{children}</h3>
   ),
-  p: ({ children }) => <p className="mb-5 leading-relaxed text-muted-foreground">{children}</p>,
+  p: ({ children }) => <p className="mb-5 leading-relaxed text-muted-foreground max-md:text-[15px]">{children}</p>,
   ul: ({ children }) => (
-    <ul className="mb-5 list-disc space-y-2 pl-6 text-muted-foreground marker:text-primary">{children}</ul>
+    <ul className="mb-5 list-disc space-y-2 pl-6 text-muted-foreground marker:text-primary max-md:text-[15px]">{children}</ul>
   ),
   ol: ({ children }) => (
-    <ol className="mb-5 list-decimal space-y-2 pl-6 text-muted-foreground marker:text-primary">{children}</ol>
+    <ol className="mb-5 list-decimal space-y-2 pl-6 text-muted-foreground marker:text-primary max-md:text-[15px]">{children}</ol>
   ),
   li: ({ children }) => <li className="leading-relaxed">{children}</li>,
   strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
@@ -58,7 +58,7 @@ const components: Components = {
     }
 
     return (
-      <pre className="mb-5 overflow-x-auto rounded-xl border border-border bg-muted p-4 text-sm leading-relaxed text-foreground [&_code]:bg-transparent [&_code]:p-0">
+      <pre className="mb-5 max-w-full overflow-x-auto rounded-xl border border-border bg-muted p-4 text-sm leading-relaxed text-foreground [&_code]:bg-transparent [&_code]:p-0">
         {children}
       </pre>
     );

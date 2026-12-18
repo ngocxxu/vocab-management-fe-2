@@ -14,6 +14,8 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { ResponsivePopover } from '@/components/ui/responsive-popover';
+import { useIsBelowMd } from '@/hooks/useIsBelowMd';
 import { logger } from '@/libs/Logger';
 import { cn } from '@/libs/utils';
 import { NotificationTabContent } from './NotificationTabContent';
@@ -28,6 +30,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
   onNotificationsChanged,
 }) => {
   const t = useTranslations('notifications');
+  const isBelowMd = useIsBelowMd();
   const [displayedCount, setDisplayedCount] = useState(5);
   const [activeTab, setActiveTab] = useState<'all' | 'unread'>('all');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
@@ -101,139 +104,159 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
   const displayedUnreadNotifications = unreadNotificationsWithRecipients.slice(0, displayedCount);
   const displayedAllNotifications = allNotificationsWithRecipients?.slice(0, displayedCount) || [];
 
+  const bellButton = (
+    <Button
+      variant="ghost"
+      size="icon"
+      className={cn(
+        'relative h-11 w-11 rounded-xl hover:bg-accent md:h-10 md:w-10',
+        className,
+      )}
+    >
+      <Bell size={20} weight="BoldDuotone" className="text-muted-foreground" />
+      {count > 0 && (
+        <span
+          className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-primary"
+          aria-label={t('unreadAria', { count })}
+        />
+      )}
+    </Button>
+  );
+
+  // Shared panel body. Desktop: inside the dropdown (w-96). Phone: inside a bottom sheet.
+  const panelBody = (
+    <>
+      <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <h3 className="text-lg font-semibold text-foreground max-md:sr-only">
+          {t('title')}
+        </h3>
+        <button
+          type="button"
+          className="text-sm text-muted-foreground hover:text-foreground"
+          onClick={handleMarkAllAsRead}
+        >
+          {t('markAllRead')}
+        </button>
+      </div>
+
+      {error && (
+        <div className="px-4 py-2 text-sm text-destructive">
+          {error}
+        </div>
+      )}
+
+      <div className="border-b border-border px-4">
+        <div className="flex items-end gap-0" role="tablist" aria-label={t('filtersAria')}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'all'}
+            tabIndex={activeTab === 'all' ? 0 : -1}
+            onClick={() => setActiveTab('all')}
+            className={cn(
+              'relative pb-2.5 pr-3 pt-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+              activeTab === 'all'
+                ? 'text-primary'
+                : 'text-muted-foreground',
+            )}
+          >
+            {t('all')}
+            {activeTab === 'all' && (
+              <span
+                className="absolute bottom-0 left-0 h-0.5 w-5 rounded-full bg-primary"
+                aria-hidden
+              />
+            )}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'unread'}
+            tabIndex={activeTab === 'unread' ? 0 : -1}
+            onClick={() => setActiveTab('unread')}
+            className={cn(
+              'relative flex items-center gap-1.5 pb-2.5 pl-0 pr-0 pt-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+              activeTab === 'unread'
+                ? 'text-primary'
+                : 'text-muted-foreground',
+            )}
+          >
+            {t('unread')}
+            {' '}
+            <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
+              (
+              {count}
+              )
+            </span>
+            {activeTab === 'unread' && (
+              <span
+                className="absolute bottom-0 left-0 h-0.5 w-12 rounded-full bg-primary"
+                aria-hidden
+              />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {activeTab === 'unread' && (
+        <div className="m-0">
+          <NotificationTabContent
+            notifications={displayedUnreadNotifications}
+            isLoading={isLoading}
+            hasError={Boolean(error)}
+            displayedCount={displayedUnreadNotifications.length}
+            totalCount={unreadNotificationsWithRecipients.length}
+            scrollAreaRef={scrollAreaRef}
+            onScroll={handleScroll}
+            onMarkAsRead={handleNotificationRead}
+            onDelete={handleNotificationDelete}
+          />
+        </div>
+      )}
+      {activeTab === 'all' && (
+        <div className="m-0">
+          <NotificationTabContent
+            notifications={displayedAllNotifications}
+            isLoading={isLoading}
+            hasError={Boolean(error)}
+            displayedCount={displayedAllNotifications.length}
+            totalCount={allNotificationsWithRecipients?.length || 0}
+            scrollAreaRef={scrollAreaRef}
+            onScroll={handleScroll}
+            onMarkAsRead={handleNotificationRead}
+            onDelete={handleNotificationDelete}
+          />
+        </div>
+      )}
+
+      <div className="border-t border-border py-2 text-center">
+        <Link
+          href="/notifications"
+          className="text-sm text-muted-foreground hover:text-foreground"
+        >
+          {notifications.length === 0 ? t('viewHistory') : t('viewAll')}
+        </Link>
+      </div>
+    </>
+  );
+
+  // Phone (below md): full-width bottom sheet. Desktop: unchanged dropdown.
+  if (isBelowMd) {
+    return (
+      <ResponsivePopover trigger={bellButton} title={t('title')}>
+        {panelBody}
+      </ResponsivePopover>
+    );
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn(
-            'relative h-10 w-10 rounded-xl hover:bg-accent',
-            className,
-          )}
-        >
-          <Bell size={20} weight="BoldDuotone" className="text-muted-foreground" />
-          {count > 0 && (
-            <span
-              className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-primary"
-              aria-label={t('unreadAria', { count })}
-            />
-          )}
-        </Button>
+        {bellButton}
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className="w-96 p-0" align="end">
-        <div className="flex items-center justify-between border-b border-border px-4 py-3">
-          <h3 className="text-lg font-semibold text-foreground">
-            {t('title')}
-          </h3>
-          <button
-            type="button"
-            className="text-sm text-muted-foreground hover:text-foreground"
-            onClick={handleMarkAllAsRead}
-          >
-            {t('markAllRead')}
-          </button>
-        </div>
-
-        {error && (
-          <div className="px-4 py-2 text-sm text-destructive">
-            {error}
-          </div>
-        )}
-
-        <div className="border-b border-border px-4">
-          <div className="flex items-end gap-0" role="tablist" aria-label={t('filtersAria')}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'all'}
-              tabIndex={activeTab === 'all' ? 0 : -1}
-              onClick={() => setActiveTab('all')}
-              className={cn(
-                'relative pb-2.5 pr-3 pt-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                activeTab === 'all'
-                  ? 'text-primary'
-                  : 'text-muted-foreground',
-              )}
-            >
-              {t('all')}
-              {activeTab === 'all' && (
-                <span
-                  className="absolute bottom-0 left-0 h-0.5 w-5 rounded-full bg-primary"
-                  aria-hidden
-                />
-              )}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'unread'}
-              tabIndex={activeTab === 'unread' ? 0 : -1}
-              onClick={() => setActiveTab('unread')}
-              className={cn(
-                'relative flex items-center gap-1.5 pb-2.5 pl-0 pr-0 pt-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                activeTab === 'unread'
-                  ? 'text-primary'
-                  : 'text-muted-foreground',
-              )}
-            >
-              {t('unread')}
-              {' '}
-              <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
-                (
-                {count}
-                )
-              </span>
-              {activeTab === 'unread' && (
-                <span
-                  className="absolute bottom-0 left-0 h-0.5 w-12 rounded-full bg-primary"
-                  aria-hidden
-                />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {activeTab === 'unread' && (
-          <div className="m-0">
-            <NotificationTabContent
-              notifications={displayedUnreadNotifications}
-              isLoading={isLoading}
-              hasError={Boolean(error)}
-              displayedCount={displayedUnreadNotifications.length}
-              totalCount={unreadNotificationsWithRecipients.length}
-              scrollAreaRef={scrollAreaRef}
-              onScroll={handleScroll}
-              onMarkAsRead={handleNotificationRead}
-              onDelete={handleNotificationDelete}
-            />
-          </div>
-        )}
-        {activeTab === 'all' && (
-          <div className="m-0">
-            <NotificationTabContent
-              notifications={displayedAllNotifications}
-              isLoading={isLoading}
-              hasError={Boolean(error)}
-              displayedCount={displayedAllNotifications.length}
-              totalCount={allNotificationsWithRecipients?.length || 0}
-              scrollAreaRef={scrollAreaRef}
-              onScroll={handleScroll}
-              onMarkAsRead={handleNotificationRead}
-              onDelete={handleNotificationDelete}
-            />
-          </div>
-        )}
-
-        <div className="border-t border-border py-2 text-center">
-          <Link
-            href="/notifications"
-            className="text-sm text-muted-foreground hover:text-foreground"
-          >
-            {notifications.length === 0 ? t('viewHistory') : t('viewAll')}
-          </Link>
-        </div>
+        {panelBody}
       </DropdownMenuContent>
     </DropdownMenu>
   );

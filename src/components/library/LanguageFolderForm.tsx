@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { ColorPicker } from '@/components/ui/color-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ResponsiveSelect } from '@/shared/ui/responsive-select';
 import { cn } from '@/libs/utils';
 
 import type {
@@ -139,22 +139,15 @@ const LanguageFolderForm: React.FC<LanguageFolderFormProps> = ({
         {/* Source Language */}
         <div className="space-y-2">
           <Label htmlFor="source-language">{t('sourceLanguage')}</Label>
-          <Select
+          <ResponsiveSelect
             value={formData.sourceLanguageCode}
             onValueChange={value => handleInputChange('sourceLanguageCode', value)}
             disabled={isSubmitting || isLoadingLanguages}
-          >
-            <SelectTrigger className={cn('w-full', errors.sourceLanguageCode ? 'border-destructive' : '')}>
-              <SelectValue placeholder={t('selectSource')} />
-            </SelectTrigger>
-            <SelectContent>
-              {languages?.map(language => (
-                <SelectItem key={language.code} value={language.code}>
-                  {language.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            placeholder={t('selectSource')}
+            title={t('sourceLanguage')}
+            triggerClassName={cn('w-full', errors.sourceLanguageCode ? 'border-destructive' : '')}
+            options={(languages ?? []).map(language => ({ value: language.code, label: language.name }))}
+          />
           {errors.sourceLanguageCode && (
             <p className="text-sm text-destructive">{errors.sourceLanguageCode}</p>
           )}
@@ -163,22 +156,15 @@ const LanguageFolderForm: React.FC<LanguageFolderFormProps> = ({
         {/* Target Language */}
         <div className="space-y-2">
           <Label htmlFor="target-language">{t('targetLanguage')}</Label>
-          <Select
+          <ResponsiveSelect
             value={formData.targetLanguageCode}
             onValueChange={value => handleInputChange('targetLanguageCode', value)}
             disabled={isSubmitting || isLoadingLanguages}
-          >
-            <SelectTrigger className={cn('w-full', errors.targetLanguageCode ? 'border-destructive' : '')}>
-              <SelectValue placeholder={t('selectTarget')} />
-            </SelectTrigger>
-            <SelectContent>
-              {availableTargetLanguages.map(language => (
-                <SelectItem key={language.code} value={language.code}>
-                  {language.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            placeholder={t('selectTarget')}
+            title={t('targetLanguage')}
+            triggerClassName={cn('w-full', errors.targetLanguageCode ? 'border-destructive' : '')}
+            options={availableTargetLanguages.map(language => ({ value: language.code, label: language.name }))}
+          />
           {errors.targetLanguageCode && (
             <p className="text-sm text-destructive">{errors.targetLanguageCode}</p>
           )}

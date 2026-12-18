@@ -28,7 +28,7 @@ export function UpsellModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-2xl sm:max-w-md">
+      <DialogContent className="rounded-2xl sm:max-w-md" mobileSheet>
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">
             {t('title')}

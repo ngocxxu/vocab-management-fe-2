@@ -36,7 +36,7 @@ const EditFolderDialog = ({ open, onOpenChange, folder, onFolderUpdated, initial
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[425px]" mobileSheet>
         <DialogHeader>
           <DialogTitle>{t('edit.title')}</DialogTitle>
           <DialogDescription>

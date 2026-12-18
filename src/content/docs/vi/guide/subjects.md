@@ -17,6 +17,12 @@ Chủ đề là nhãn riêng của bạn cho các từ, ví dụ một khóa h�
 4. Để đổi thứ tự, kéo nút trong cột `Sắp xếp`. Thứ tự quyết định cách chủ đề hiện trên bảng điều khiển.
 5. Để xóa, bấm nút xóa ở dòng đó, rồi bấm `Xóa` để xác nhận.
 
+## Trên điện thoại
+
+- Trên màn hình hẹp hơn 768 px, mỗi chủ đề là một thẻ thay cho bảng.
+- Dùng mũi tên lên và xuống trên thẻ để đổi thứ tự. Trên điện thoại không dùng kéo thả.
+- Biểu tượng bút để sửa chủ đề. Biểu tượng thùng rác để xóa, sau khi bạn xác nhận.
+
 ## Quy tắc
 
 - Chủ đề cần có tên.

@@ -108,7 +108,7 @@ const LibraryFolderCard: React.FC<LibraryFolderCardProps> = ({
         role="button"
         tabIndex={0}
         className={cn(
-          'flex cursor-pointer flex-col rounded-xl border border-border bg-card p-5 shadow-sm',
+          'flex cursor-pointer flex-col rounded-xl border border-border bg-card p-5 shadow-sm max-md:p-4',
           'transition-colors hover:border-primary/30 hover:shadow-md',
         )}
         onClick={handleCardClick}
@@ -128,7 +128,7 @@ const LibraryFolderCard: React.FC<LibraryFolderCardProps> = ({
               <Folder size={24} weight="BoldDuotone" className="text-primary-foreground" />
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="truncate text-lg font-bold text-foreground">
+              <h3 className="truncate text-lg font-bold text-foreground max-md:text-base max-md:font-semibold">
                 {folder.name}
               </h3>
               <p className="mt-0.5 text-sm font-normal text-muted-foreground">
@@ -143,7 +143,7 @@ const LibraryFolderCard: React.FC<LibraryFolderCardProps> = ({
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 shrink-0 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
+                className="h-8 w-8 shrink-0 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground max-md:h-11 max-md:w-11"
                 onClick={e => e.stopPropagation()}
               >
                 <MenuDots size={18} weight="BoldDuotone" />

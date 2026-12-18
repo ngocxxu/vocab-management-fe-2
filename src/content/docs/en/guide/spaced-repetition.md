@@ -15,7 +15,7 @@ A spaced repetition trainer gives short daily reviews. Each word comes back just
 2. Under `Learning Mode`, pick `Spaced repetition`. Then pick a `Question Type`.
 3. Pick words, then choose `Directions to learn`.
 4. Optional: set the `Deadline`. Under `Advanced`, change `Desired retention`, `New questions per day` or `Longest gap between reviews (days)`.
-5. Click `Create Trainer`, then click `Start review` on the trainer.
+5. Click `Create Trainer`, then click `Start review` on the trainer. On a phone the form is full screen with `Cancel` at the top left and `Create Trainer` at the top right. If you close it with unsaved changes, the app asks before it discards them.
 6. For each card, rate how well you remembered it: `Again`, `Hard`, `Good` or `Easy`. For a typed answer, click `Check`. If you cannot remember, use `I don't know` or `Show answer`. Press Enter to continue.
 7. At the end, `Session complete` shows `Your answers`. A retry round is practice only, so your schedule does not change.
 

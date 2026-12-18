@@ -5,10 +5,12 @@ import type { TSubjectResponse } from '@/types/subject';
 import type { TWordTypeResponse } from '@/types/word-type';
 import { MagicStick, RefreshCircle } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { createTextTarget, updateTextTarget } from '@/actions/text-targets';
+import { useIsBelowMd } from '@/hooks/useIsBelowMd';
 import { useAIGenerate } from '../hooks/useAIGenerate';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/shared/ui/alert-dialog';
 import { Button } from '@/shared/ui/button';
 import {
   Dialog,
@@ -22,7 +24,7 @@ import {
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import { MultiSelect } from '@/shared/ui/multi-select';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { ResponsiveSelect } from '@/shared/ui/responsive-select';
 import { Textarea } from '@/shared/ui/textarea';
 import ExamplesSection from './ExamplesSection';
 
@@ -78,6 +80,10 @@ const TextTargetDialog: React.FC<TextTargetDialogProps> = ({
   const t = useTranslations('vocabList.textTargetDialog');
   const [form, setForm] = useState<FormState>(defaultForm());
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
+  const isBelowMd = useIsBelowMd();
+  // Form JSON when the dialog opened. Changes are compared with this snapshot.
+  const openSnapshotRef = useRef<string | null>(null);
 
   const updateField = <K extends keyof FormState>(field: K, value: FormState[K]) => {
     setForm(prev => ({ ...prev, [field]: value }));
@@ -114,26 +120,52 @@ const TextTargetDialog: React.FC<TextTargetDialogProps> = ({
   const subjects = initialSubjectsData?.items || [];
 
   useEffect(() => {
-    if (editMode && editingItem) {
-      setForm({
-        textTarget: editingItem.textTarget,
-        grammar: editingItem.grammar,
-        explanationSource: editingItem.explanationSource,
-        explanationTarget: editingItem.explanationTarget,
-        wordTypeId: editingItem.wordTypeId || '',
-        subjectIds: editingItem.textTargetSubjects.map(ts => ts.subject.id),
-        vocabExamples: editingItem.vocabExamples.length > 0
-          ? editingItem.vocabExamples.map(e => ({ id: generateId(), source: e.source, target: e.target }))
-          : [{ id: generateId(), source: '', target: '' }],
-      });
-    } else {
-      setForm(defaultForm());
-    }
+    const nextForm: FormState = editMode && editingItem
+      ? {
+          textTarget: editingItem.textTarget,
+          grammar: editingItem.grammar,
+          explanationSource: editingItem.explanationSource,
+          explanationTarget: editingItem.explanationTarget,
+          wordTypeId: editingItem.wordTypeId || '',
+          subjectIds: editingItem.textTargetSubjects.map(ts => ts.subject.id),
+          vocabExamples: editingItem.vocabExamples.length > 0
+            ? editingItem.vocabExamples.map(e => ({ id: generateId(), source: e.source, target: e.target }))
+            : [{ id: generateId(), source: '', target: '' }],
+        }
+      : defaultForm();
+    setForm(nextForm);
+    // Snapshot the same object that was just set, once per open.
+    openSnapshotRef.current = open ? JSON.stringify(nextForm) : null;
   }, [editMode, editingItem, open]);
 
   const handleClose = () => {
     setForm(defaultForm());
     onOpenChange(false);
+  };
+
+  const hasUnsavedChanges = () => {
+    const snapshot = openSnapshotRef.current;
+    return snapshot !== null && JSON.stringify(form) !== snapshot;
+  };
+
+  // Below md the full-screen dialog asks before discarding edits. From md up closing is unchanged.
+  const requestClose = () => {
+    if (isBelowMd && hasUnsavedChanges()) {
+      setDiscardConfirmOpen(true);
+      return;
+    }
+    handleClose();
+  };
+
+  const handleConfirmDiscard = () => {
+    setDiscardConfirmOpen(false);
+    handleClose();
+  };
+
+  const handleDialogOpenChange = (newOpen: boolean) => {
+    if (!newOpen) {
+      requestClose();
+    }
   };
 
   const handleSubmit = async () => {
@@ -184,16 +216,33 @@ const TextTargetDialog: React.FC<TextTargetDialogProps> = ({
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[700px]">
-        <DialogHeader>
-          <DialogTitle>{editMode ? t('editTitle') : t('addTitle')}</DialogTitle>
-          <DialogDescription>
-            {editMode ? t('editDescription') : t('addDescription')}
-          </DialogDescription>
+    <Dialog open={open} onOpenChange={handleDialogOpenChange}>
+      {/* Below md the dialog is a full-screen page: top bar, scrolling body, Save moved into the top bar. */}
+      <DialogContent mobileFullScreen className="max-h-[90vh] overflow-y-auto max-md:flex max-md:flex-col max-md:gap-0 max-md:!p-0 sm:max-w-[700px]">
+        {/* Spacer for the notch/status bar on phones only. */}
+        <div aria-hidden="true" className="pt-safe md:hidden" />
+        {/* Below md the header is the top bar: Cancel left, title centre, Save right. */}
+        <DialogHeader className="max-md:shrink-0 max-md:flex-row max-md:items-center max-md:gap-2 max-md:border-b max-md:px-3 max-md:pt-2 max-md:pb-2">
+          {isBelowMd && (
+            <Button variant="ghost" className="min-h-11 px-3" onClick={requestClose} disabled={isSubmitting}>
+              {t('cancel')}
+            </Button>
+          )}
+          <div className="min-w-0 flex-1 max-md:text-center">
+            <DialogTitle className="max-md:truncate max-md:text-[17px] max-md:leading-tight">{editMode ? t('editTitle') : t('addTitle')}</DialogTitle>
+            <DialogDescription className="max-md:sr-only">
+              {editMode ? t('editDescription') : t('addDescription')}
+            </DialogDescription>
+          </div>
+          {isBelowMd && (
+            <Button className="min-h-11 px-3" onClick={handleSubmit} disabled={isSubmitting}>
+              {isSubmitting && <RefreshCircle size={16} className="mr-2 animate-spin" />}
+              {editMode ? t('update') : t('create')}
+            </Button>
+          )}
         </DialogHeader>
 
-        <div className="space-y-6 py-2">
+        <div className="space-y-6 py-2 max-md:min-h-0 max-md:flex-1 max-md:overflow-y-auto max-md:px-4 max-md:py-4">
           {/* Core Meaning */}
           <section className="pl-4">
             <div className="mb-3 flex items-center justify-between">
@@ -245,17 +294,17 @@ const TextTargetDialog: React.FC<TextTargetDialogProps> = ({
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                   <Label htmlFor="wordType">{t('wordType')}</Label>
-                  <Select value={form.wordTypeId || ''} onValueChange={v => updateField('wordTypeId', v === '__none__' ? '' : v)}>
-                    <SelectTrigger id="wordType" className="mt-1 w-full">
-                      <SelectValue placeholder={t('selectWordType')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="__none__">{t('none')}</SelectItem>
-                      {wordTypes.map(wt => (
-                        <SelectItem key={wt.id} value={wt.id}>{wt.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <ResponsiveSelect
+                    id="wordType"
+                    value={form.wordTypeId || ''}
+                    onValueChange={v => updateField('wordTypeId', v === '__none__' ? '' : v)}
+                    placeholder={t('selectWordType')}
+                    triggerClassName="mt-1 w-full"
+                    options={[
+                      { value: '__none__', label: t('none') },
+                      ...wordTypes.map(wt => ({ value: wt.id, label: wt.name })),
+                    ]}
+                  />
                 </div>
                 <div>
                   <Label htmlFor="grammar">{t('grammarNotes')}</Label>
@@ -333,18 +382,35 @@ const TextTargetDialog: React.FC<TextTargetDialogProps> = ({
               onRemoveExample={(exIndex, _targetIndex) => handleRemoveExample(exIndex)}
             />
           </section>
+          {/* Bottom safe-area space at the end of the scrolling body on phones only. */}
+          <div aria-hidden="true" className="pb-safe md:hidden" />
         </div>
 
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="outline" onClick={handleClose}>{t('cancel')}</Button>
-          </DialogClose>
-          <Button onClick={handleSubmit} disabled={isSubmitting}>
-            {isSubmitting && <RefreshCircle size={16} className="mr-2 animate-spin" />}
-            {editMode ? t('update') : t('create')}
-          </Button>
-        </DialogFooter>
+        {/* Phone: the same actions live in the top bar, so the footer is not rendered. */}
+        {!isBelowMd && (
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="outline" onClick={handleClose}>{t('cancel')}</Button>
+            </DialogClose>
+            <Button onClick={handleSubmit} disabled={isSubmitting}>
+              {isSubmitting && <RefreshCircle size={16} className="mr-2 animate-spin" />}
+              {editMode ? t('update') : t('create')}
+            </Button>
+          </DialogFooter>
+        )}
       </DialogContent>
+      <AlertDialog open={discardConfirmOpen} onOpenChange={setDiscardConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('discardTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>{t('discardDescription')}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('keepEditing')}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmDiscard}>{t('discard')}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Dialog>
   );
 };
