@@ -16,7 +16,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/shared/ui/form';
-import { Checkbox } from '@/shared/ui/checkbox';
+import { SelectToggle } from '@/components/shared/SelectToggle';
 import { DataTable } from '@/shared/ui/table';
 import { useLocalPagination, useVocabSelection } from '@/hooks';
 import { getRandomVocabsForSelection } from '@/actions';
@@ -232,10 +232,10 @@ const VocabSelectionForm: React.FC<VocabSelectionFormProps> = ({
     {
       id: 'select',
       header: () => (
-        <Checkbox
+        <SelectToggle
           checked={areAllOnPageSelected}
-          onCheckedChange={value => handleToggleAllOnPage(!!value)}
-          aria-label={t('selectAll')}
+          onCheckedChange={checked => handleToggleAllOnPage(checked)}
+          label={t('selectAll')}
         />
       ),
       cell: ({ row }) => (
@@ -244,20 +244,18 @@ const VocabSelectionForm: React.FC<VocabSelectionFormProps> = ({
           name="vocabAssignmentIds"
           render={({ field }) => (
             <FormItem className="m-0 flex items-center space-y-0">
-              <FormControl>
-                <Checkbox
-                  checked={(field.value || []).includes(row.original.id)}
-                  onCheckedChange={(checked) => {
-                    const current: string[] = field.value || [];
-                    const newValue = checked
-                      ? Array.from(new Set([...current, row.original.id]))
-                      : current.filter(id => id !== row.original.id);
-                    field.onChange(newValue);
-                    form.clearErrors('vocabAssignmentIds');
-                  }}
-                  aria-label={t('selectRow')}
-                />
-              </FormControl>
+              <SelectToggle
+                checked={(field.value || []).includes(row.original.id)}
+                onCheckedChange={(checked) => {
+                  const current: string[] = field.value || [];
+                  const newValue = checked
+                    ? Array.from(new Set([...current, row.original.id]))
+                    : current.filter(id => id !== row.original.id);
+                  field.onChange(newValue);
+                  form.clearErrors('vocabAssignmentIds');
+                }}
+                label={t('selectRow')}
+              />
             </FormItem>
           )}
         />

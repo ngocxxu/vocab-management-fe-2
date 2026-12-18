@@ -38,6 +38,12 @@ The Vocab list shows the words in one language folder. From this page, you can s
 - The ring around the score shows it as a percentage. Each point is 10%.
 - `Mastered` here is about one word. A spaced repetition card has its own `Mastered` state. See [Spaced repetition](/docs/guide/spaced-repetition).
 
+## On a phone
+
+- On screens narrower than 768 px, each word is a card instead of a table. The view switch is hidden.
+- Tap a card to open its `Text Targets` page.
+- Tap the pen icon to edit a word. The trash icon deletes it.
+
 ## Rules
 
 - Each text target needs at least one subject.

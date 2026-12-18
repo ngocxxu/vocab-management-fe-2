@@ -8,7 +8,7 @@ import { updateSrsSettings } from '@/actions/srs-settings';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ResponsiveSelect } from '@/components/ui/responsive-select';
 import { Slider } from '@/components/ui/slider';
 import { FSRS_QUESTION_TYPE_OPTIONS } from '@/constants/vocab-trainer';
 import { EFsrsDirection } from '@/enum/vocab-trainer';
@@ -184,16 +184,13 @@ export const SrsDefaultsSection: React.FC<SrsDefaultsSectionProps> = ({ settings
           </SettingRow>
 
           <SettingRow label={tSrs('questionType')} htmlFor="srs-question-type">
-            <Select value={defaults.questionType} onValueChange={value => setDefaults({ ...defaults, questionType: value as TSrsQuestionType })}>
-              <SelectTrigger id="srs-question-type" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {FSRS_QUESTION_TYPE_OPTIONS.map(option => (
-                  <SelectItem key={option.value} value={option.value}>{t(option.labelKey)}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <ResponsiveSelect
+              id="srs-question-type"
+              value={defaults.questionType}
+              onValueChange={value => setDefaults({ ...defaults, questionType: value as TSrsQuestionType })}
+              triggerClassName="w-full"
+              options={FSRS_QUESTION_TYPE_OPTIONS.map(option => ({ value: option.value, label: t(option.labelKey) }))}
+            />
           </SettingRow>
 
           <SettingRow
@@ -225,16 +222,14 @@ export const SrsDefaultsSection: React.FC<SrsDefaultsSectionProps> = ({ settings
               </>
             )}
           >
-            <Select value={timezone} onValueChange={handleTimezoneChange}>
-              <SelectTrigger id="srs-timezone" className="w-full">
-                <SelectValue placeholder={tSrs('selectTimezone')} />
-              </SelectTrigger>
-              <SelectContent>
-                {timezones.map(zone => (
-                  <SelectItem key={zone} value={zone}>{zone}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <ResponsiveSelect
+              id="srs-timezone"
+              value={timezone}
+              onValueChange={handleTimezoneChange}
+              placeholder={tSrs('selectTimezone')}
+              triggerClassName="w-full"
+              options={timezones.map(zone => ({ value: zone, label: zone }))}
+            />
           </SettingRow>
         </SettingsGroup>
       </SettingsSection>

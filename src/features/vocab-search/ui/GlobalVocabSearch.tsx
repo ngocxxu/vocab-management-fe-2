@@ -135,17 +135,17 @@ const GlobalVocabSearch: React.FC<GlobalVocabSearchProps> = ({ initialQuery, ini
         </p>
       </div>
 
-      <div className="relative flex items-center rounded-full border border-border bg-muted transition-shadow focus-within:ring-2 focus-within:ring-primary/30">
+      <div className="relative flex items-center rounded-full border border-border bg-muted transition-shadow focus-within:ring-2 focus-within:ring-primary/30 max-md:h-11 max-md:rounded-xl max-md:border max-md:border-border max-md:bg-card">
         {isPending
-          ? <RefreshCircle size={18} weight="BoldDuotone" className="ml-4 shrink-0 animate-spin text-primary" />
-          : <Magnifer size={18} weight="BoldDuotone" className="ml-4 shrink-0 text-muted-foreground" />}
+          ? <RefreshCircle size={18} weight="BoldDuotone" className="ml-4 shrink-0 animate-spin text-primary max-md:ml-3.5 max-md:size-4" />
+          : <Magnifer size={18} weight="BoldDuotone" className="ml-4 shrink-0 text-muted-foreground max-md:ml-3.5 max-md:size-4" />}
         <Input
           value={input}
           onChange={event => setInput(event.target.value)}
           maxLength={MAX_SEMANTIC_QUERY_LENGTH}
           placeholder={t('placeholder')}
           aria-label={t('inputAria')}
-          className="h-12 flex-1 border-0 bg-transparent pr-4 pl-3 focus-visible:ring-0 focus-visible:ring-offset-0"
+          className="h-12 flex-1 border-0 bg-transparent pr-4 pl-3 focus-visible:ring-0 focus-visible:ring-offset-0 max-md:h-full max-md:pl-1.5"
         />
         {input.length > 0 && (
           <button

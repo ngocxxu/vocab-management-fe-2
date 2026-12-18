@@ -47,20 +47,20 @@ function formatTrend(value: number | null, suffix = '', inverse = false): TMetri
 
 function MetricCard({ title, value, icon, cardClassName, iconBgClass, valueClassName, trend }: TMetricCardProps) {
   return (
-    <Card className={`h-full overflow-hidden rounded-2xl border shadow-sm ${cardClassName}`}>
-      <CardContent className="flex items-center gap-5 px-6 py-2">
-        <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl ${iconBgClass}`}>
+    <Card className={`h-full overflow-hidden rounded-2xl border shadow-sm max-md:rounded-xl max-md:border-border max-md:bg-card max-md:py-0 ${cardClassName}`}>
+      <CardContent className="flex items-center gap-5 px-6 py-2 max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-2 max-md:px-4 max-md:py-4">
+        <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl max-md:col-start-2 max-md:row-start-1 max-md:h-8 max-md:w-8 max-md:rounded-lg [&>svg]:max-md:size-[18px] ${iconBgClass}`}>
           {icon}
         </div>
-        <div className="min-w-0">
-          <p className="text-base font-semibold text-muted-foreground sm:text-xl">
+        <div className="min-w-0 max-md:contents">
+          <p className="text-base font-semibold text-muted-foreground max-md:col-start-1 max-md:row-start-1 max-md:self-center max-md:text-[12px] sm:text-xl">
             {title}
           </p>
-          <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <div className={`text-3xl font-bold tracking-tight sm:text-4xl ${valueClassName ?? 'text-foreground'}`}>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 max-md:col-start-1 max-md:row-start-2 max-md:mt-2">
+            <div className={`text-3xl font-bold tracking-tight max-md:text-[26px] max-md:leading-none sm:text-4xl ${valueClassName ?? 'text-foreground'}`}>
               {value}
             </div>
-            {trend && <span className={`text-base font-semibold sm:text-lg ${trend.className}`}>{trend.text}</span>}
+            {trend && <span className={`text-base font-semibold max-md:text-[11px] sm:text-lg ${trend.className}`}>{trend.text}</span>}
           </div>
         </div>
       </CardContent>
@@ -80,7 +80,7 @@ export function KpiGrid({ summary }: TKpiGridProps) {
   const accuracyClass = getMasteryTextClass((accuracyPct / 100) * 10);
 
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-6 max-md:gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <MetricCard
         title={t('totalWords')}
         value={formatCount(summary.totalVocabs, locale)}
@@ -94,7 +94,7 @@ export function KpiGrid({ summary }: TKpiGridProps) {
         value={(
           <span className="inline-flex items-baseline gap-0.5">
             <span>{summary.averageMastery.toFixed(1)}</span>
-            <span className="text-base font-normal text-muted-foreground min-[1600px]:text-xl">/10</span>
+            <span className="text-base font-normal text-muted-foreground max-md:text-[12px] max-md:font-semibold min-[1600px]:text-xl">/10</span>
           </span>
         )}
         valueClassName={masteryValueClass}

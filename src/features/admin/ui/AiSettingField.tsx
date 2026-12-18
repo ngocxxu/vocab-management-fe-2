@@ -8,7 +8,7 @@ import { AI_MODEL_MAX_LENGTH } from '@/libs/validations/ai-settings';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { ResponsiveSelect } from '@/shared/ui/responsive-select';
 import { useAiModelCatalog } from '../hooks/useAiModelCatalog';
 import { getCatalogHint, toCatalogProvider } from '../utils/ai-model-catalog';
 import { fromSelectValue, isSettingChanged, toSelectValue, toSettingValue } from '../utils/ai-setting-draft';
@@ -25,17 +25,16 @@ function ProviderControl({ id, draft, onChange }: TAiSettingControlProps) {
   const t = useTranslations('admin.system.ai');
 
   return (
-    <Select value={toSelectValue(draft)} onValueChange={value => onChange(fromSelectValue(value))}>
-      <SelectTrigger id={id} className="w-full">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value={toSelectValue('')}>{t('envDefault')}</SelectItem>
-        {AI_PROVIDERS.map(provider => (
-          <SelectItem key={provider} value={provider}>{t(`providers.${provider}`)}</SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <ResponsiveSelect
+      id={id}
+      value={toSelectValue(draft)}
+      options={[
+        { value: toSelectValue(''), label: t('envDefault') },
+        ...AI_PROVIDERS.map(provider => ({ value: provider, label: t(`providers.${provider}`) })),
+      ]}
+      triggerClassName="w-full"
+      onValueChange={value => onChange(fromSelectValue(value))}
+    />
   );
 }
 

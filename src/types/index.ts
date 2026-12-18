@@ -137,6 +137,8 @@ export type DeleteActionButtonProps = {
   onSuccess?: () => void | Promise<void>;
   successMessage?: string;
   errorMessage?: string;
+  /** Extra classes for the trigger button, merged after the default size. */
+  className?: string;
 };
 
 export type BulkDeleteDialogProps = {

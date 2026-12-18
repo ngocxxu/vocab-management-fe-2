@@ -53,6 +53,11 @@ The dashboard shows how your learning is going. It has your totals, your next st
 - Each day shows how many practice sessions you had that day.
 - The calendar also shows the total for the year.
 
+## On a phone
+
+- On screens narrower than 768 px, the top problem words are cards instead of a table. Each card shows the word, its meaning, the error rate and the status.
+- The language tabs scroll sideways inside their own row. The page itself does not scroll sideways.
+
 ## Related pages
 
 - [Classic trainer](/docs/guide/classic-trainer)

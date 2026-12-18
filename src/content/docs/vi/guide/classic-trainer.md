@@ -16,9 +16,9 @@ Bộ luyện tập Cổ điển là bài kiểm tra có giới hạn thời gian
 3. Nhập `Tên bộ luyện tập` và chọn `Loại câu hỏi`.
 4. Chọn từ trong danh sách. Chúng hiện ở `Từ đã chọn`.
 5. Trong `Bài kiểm tra có giới hạn`, đặt `Giới hạn thời gian`. Trong `Lịch nhắc`, đặt `Số ngày giữa các lần nhắc` và `Số lần đạt tối đa`.
-6. Bấm `Tạo bộ luyện tập`.
+6. Bấm `Tạo bộ luyện tập`. Trên điện thoại, biểu mẫu hiện toàn màn hình. `Hủy` ở góc trên bên trái và `Tạo bộ luyện tập` ở góc trên bên phải. Nếu đóng khi có thay đổi chưa lưu, ứng dụng sẽ hỏi trước khi bỏ.
 7. Khi có bài kiểm tra, bấm `Bắt đầu kiểm tra`.
-8. Làm xong bài, rồi bấm `Nộp bài`.
+8. Làm xong bài, rồi bấm `Nộp bài`. Trên điện thoại, bài kiểm tra hiện toàn màn hình. `Quay lại` ở góc trên bên trái. Nếu bạn đã trả lời câu nào, ứng dụng sẽ hỏi trước khi bạn rời đi.
 9. Đọc `Kết quả bài kiểm tra`. Kết quả hiện điểm, `ĐẠT` hoặc `CHƯA ĐẠT`, và `Mục tiêu`.
 10. Để làm lại, bấm `Làm lại bài kiểm tra`. Nếu hiện `Làm lại sau` kèm số giây, hãy chờ đếm ngược.
 

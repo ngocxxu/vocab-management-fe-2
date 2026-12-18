@@ -1,5 +1,5 @@
 import type { Viewport } from 'next';
-import { Lexend } from 'next/font/google';
+import { Outfit, Plus_Jakarta_Sans } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
 import { PostHogProvider } from '@/components/analytics/PostHogProvider';
@@ -9,9 +9,16 @@ import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { Toaster } from '@/components/ui/sonner';
 import '@/styles/global.css';
 
-const lexend = Lexend({
+// Fonts from the Stitch mockups, used at all widths. global.css maps them to body and headings.
+const outfit = Outfit({
   subsets: ['latin'],
-  variable: '--font-lexend',
+  variable: '--font-outfit',
+  display: 'swap',
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-plus-jakarta',
   display: 'swap',
 });
 
@@ -42,7 +49,7 @@ export default async function RootLayout(props: {
   const messages = await getMessages();
 
   return (
-    <html lang={locale} suppressHydrationWarning className={lexend.variable}>
+    <html lang={locale} suppressHydrationWarning className={`${outfit.variable} ${plusJakartaSans.variable}`}>
       <body suppressHydrationWarning className="font-sans">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ThemeProvider>

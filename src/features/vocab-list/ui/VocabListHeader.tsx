@@ -1,17 +1,16 @@
 'use client';
 
 import type { VocabListHeaderProps } from '@/types/vocab-list';
-import { AddCircle, Filter, Folder, Upload } from '@solar-icons/react/ssr';
+import { AddCircle, Folder, Upload } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
-import React, { useMemo } from 'react';
+import React from 'react';
 import { PremiumFeatureGate } from '@/components/premium';
 import { getLanguageName } from '@/shared/utils/language';
 import { Button } from '@/shared/ui/button';
-import { MultiSelect } from '@/shared/ui/multi-select';
-import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import { Skeleton } from '@/shared/ui/skeleton';
 import DownloadTemplateButton from './DownloadTemplateButton';
 import ExportExcelButton from './ExportExcelButton';
+import VocabListFilter from './VocabListFilter';
 
 const VocabListHeader: React.FC<VocabListHeaderProps> = ({
   totalCount,
@@ -31,28 +30,19 @@ const VocabListHeader: React.FC<VocabListHeaderProps> = ({
   userRole,
 }) => {
   const t = useTranslations('vocabList.header');
-  const subjectFilterOptions = useMemo(() => {
-    const byId = new Map(subjects.map(s => [s.id, s]));
-    const options = subjects.map(subject => ({ value: subject.id, label: subject.name }));
-
-    for (const id of [...new Set(selectedSubjectIds)]) {
-      if (!byId.has(id)) {
-        options.push({ value: id, label: t('unknownSubject') });
-      }
-    }
-    return options;
-  }, [subjects, selectedSubjectIds, t]);
 
   return (
     <div className="flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
-      <div className="space-y-3">
-        <div className="flex items-center space-x-3">
-          <h1 className="text-3xl font-bold text-foreground">{t('title')}</h1>
-          <span className="inline-flex items-center rounded-full bg-accent px-2.5 py-0.5 text-sm font-medium text-accent-foreground">
-            {t('total', { count: totalCount })}
-          </span>
+      <div className="space-y-3 max-md:space-y-2">
+        <div className="flex items-center space-x-3 max-md:justify-between max-md:gap-2 max-md:space-x-0">
+          <div className="flex min-w-0 items-center space-x-3 max-md:space-x-2.5">
+            <h1 className="text-3xl font-bold text-foreground max-md:text-[26px]">{t('title')}</h1>
+            <span className="inline-flex items-center rounded-full bg-accent px-2.5 py-0.5 text-sm font-medium text-accent-foreground max-md:bg-muted max-md:text-[13px] max-md:font-semibold max-md:text-muted-foreground">
+              {t('total', { count: totalCount })}
+            </span>
+          </div>
 
-          <p className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-sm font-medium text-primary">
+          <p className="inline-flex shrink-0 items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-sm font-medium text-primary max-md:bg-accent max-md:text-[13px] max-md:font-semibold">
             {getLanguageName(sourceLanguageCode)}
             {' '}
             →
@@ -82,61 +72,44 @@ const VocabListHeader: React.FC<VocabListHeaderProps> = ({
               )
             : null}
 
-        <p className="text-muted-foreground">{t('trackProgress')}</p>
+        <p className="text-muted-foreground max-md:text-[13px] max-md:leading-relaxed">{t('trackProgress')}</p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="outline" className="h-10 bg-card/80 backdrop-blur-sm">
-              <Filter size={16} weight="BoldDuotone" className="mr-2" />
-              <span className="hidden sm:inline">{t('filter')}</span>
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-[calc(100vw-2rem)] sm:w-80" align="end">
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <h4 className="font-medium text-foreground">{t('filterBySubjects')}</h4>
-                <div className="space-y-2">
-                  {isSubjectsLoading
-                    ? <div className="h-10 w-full animate-pulse rounded-md bg-muted" />
-                    : (
-                        <MultiSelect
-                          id="subject-filter"
-                          options={subjectFilterOptions}
-                          defaultValue={selectedSubjectIds}
-                          onValueChange={onSubjectFilterChange}
-                          placeholder={t('chooseSubjects')}
-                          maxCount={5}
-                          className="w-full"
-                        />
-                      )}
-                </div>
-              </div>
-              <div className="flex justify-end space-x-2">
-                <Button variant="outline" size="sm" onClick={onClearFilters} disabled={!hasActiveFilters}>
-                  {t('clearFilters')}
-                </Button>
-              </div>
-            </div>
-          </PopoverContent>
-        </Popover>
+      <div className="flex flex-wrap items-center gap-2 max-md:w-full max-md:flex-nowrap sm:gap-3">
+        {/* Phone: the filter sits in the search row (see VocabList), so it is hidden here. */}
+        <div className="hidden md:contents">
+          <VocabListFilter
+            subjects={subjects}
+            isSubjectsLoading={isSubjectsLoading}
+            selectedSubjectIds={selectedSubjectIds}
+            onSubjectFilterChange={onSubjectFilterChange}
+            onClearFilters={onClearFilters}
+            hasActiveFilters={hasActiveFilters}
+          />
+        </div>
 
         <DownloadTemplateButton />
-        <ExportExcelButton queryParams={queryParams} />
+        {/* Phone: upload then download, so export moves after import (Stitch order). */}
+        <div className="max-md:order-last">
+          <ExportExcelButton queryParams={queryParams} />
+        </div>
         <PremiumFeatureGate
           userRole={userRole}
           featureName={t('importFeature')}
           onClick={onImportExcel}
           variant="outline"
-          className="h-10 bg-card/80 backdrop-blur-sm"
+          className="h-10 bg-card/80 backdrop-blur-sm max-md:h-11 max-md:w-11 max-md:px-0"
         >
-          <Upload size={16} weight="BoldDuotone" className="mr-2" />
-          <span className="hidden sm:inline">{t('importExcel')}</span>
+          <Upload size={16} weight="BoldDuotone" className="mr-2 max-md:mr-0" />
+          {/* Phone: icon only, but the text stays as the accessible name. */}
+          <span className="sr-only sm:not-sr-only">{t('importExcel')}</span>
         </PremiumFeatureGate>
-        <Button onClick={onAddVocab} className="h-10 bg-primary text-primary-foreground shadow-lg hover:opacity-90">
+        <Button
+          onClick={onAddVocab}
+          className="h-10 bg-primary text-primary-foreground shadow-lg hover:opacity-90 max-md:order-first max-md:h-11 max-md:min-w-0 max-md:flex-1"
+        >
           <AddCircle size={16} weight="BoldDuotone" className="mr-2" />
-          <span className="hidden sm:inline">{t('addVocab')}</span>
+          {t('addVocab')}
         </Button>
       </div>
     </div>

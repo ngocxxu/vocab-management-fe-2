@@ -7,7 +7,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: var(--font-lexend), 'Lexend', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: calc(var(--radius) - 4px);
 
@@ -230,4 +231,81 @@
 }
 .pr-safe {
   padding-right: env(safe-area-inset-right);
+}
+
+/*
+ * Bottom padding for phone bottom sheets: 1rem plus the home-indicator inset.
+ * Defined as a utility here so the env() call is not in an arbitrary class.
+ * Used as max-md:pb-sheet-safe (Tailwind v4 @utility supports variants).
+ */
+@utility pb-sheet-safe {
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+}
+
+/*
+ * Safe-area utilities that replace arbitrary env() classes. Each keeps the
+ * same CSS value as the class it replaces. Layered @utility so max-*: variants work.
+ */
+@utility pb-home-indicator {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility pt-status-bar {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility pt-sheet-header-safe {
+  padding-top: calc(0.5rem + env(safe-area-inset-top));
+}
+
+@utility pb-sheet-footer-safe {
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+}
+
+@utility pwa-prompt-offset {
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+}
+
+@utility pwa-prompt-offset-nav {
+  bottom: calc(4.1rem + env(safe-area-inset-bottom));
+}
+
+/* Phone sticky bulk bar: sits above the 57px MobileBottomNav. Used as max-md:bulk-bar-offset. */
+@utility bulk-bar-offset {
+  bottom: calc(4.1rem + env(safe-area-inset-bottom));
+}
+
+/*
+ * Phone-only (below md) chat bubble offsets. The bubble sits 12px above the
+ * 57px mobile tab bar (MobileBottomNav); the safe-area inset is added so it
+ * clears the home indicator. Plain CSS so the inset can be used here.
+ */
+@media (max-width: 47.99rem) {
+  .chat-bubble-mobile {
+    bottom: calc(4.3125rem + env(safe-area-inset-bottom));
+  }
+  .chat-bubble-preview-mobile {
+    bottom: calc(7.8125rem + env(safe-area-inset-bottom));
+  }
+  /* Hide the chat bubble (and its preview) while the phone bulk bar is shown. */
+  body:has([data-bulk-bar]) .chat-bubble-mobile,
+  body:has([data-bulk-bar]) .chat-bubble-preview-mobile {
+    display: none;
+  }
+}
+
+/*
+ * Stitch fonts at all widths: Outfit for headings, Plus Jakarta Sans for body.
+ */
+body,
+.font-sans {
+  font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+.font-display,
+.font-headline {
+  font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
 }

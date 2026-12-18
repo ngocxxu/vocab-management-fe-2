@@ -15,12 +15,11 @@ import { getProblematicVocabIdsForPractice } from '@/actions/statistics';
 import { getSrsSettings } from '@/actions/srs-settings';
 import { createVocabTrainer, deleteVocabTrainer, deleteVocabTrainersBulk, updateFsrsSettings, updateVocabTrainer } from '@/actions/vocab-trainers';
 import { BulkDeleteDialog, DeleteActionButton, ErrorState } from '@/shared/ui/shared';
-import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
-import { Checkbox } from '@/shared/ui/checkbox';
+import { SelectToggle } from '@/components/shared/SelectToggle';
 import { Form } from '@/shared/ui/form';
 import { DataTable } from '@/shared/ui/table';
-import { getQuestionTypeLabelKey, QUESTION_TYPE_OPTIONS } from '@/constants/vocab-trainer';
+import { QUESTION_TYPE_OPTIONS } from '@/constants/vocab-trainer';
 import { EFsrsDirection, EQuestionType, ETrainerMode } from '@/enum/vocab-trainer';
 import { CLASSIC_MAX_REPEAT, CLASSIC_SPACING_DAYS, createTrainerFormSchema, dateInputToEndsAt, endsAtToDateInput, FSRS_MAX_INTERVAL_DAYS } from '@/libs/validations/vocab-trainer';
 import { useApiPagination, useBulkDelete, useDialogState } from '@/hooks';
@@ -32,7 +31,10 @@ import ExamLauncher from './ExamLauncher';
 import FsrsTrainerActions from './FsrsTrainerActions';
 import FsrsTrainerStatus from './FsrsTrainerStatus';
 import ReminderPromptDialog from './ReminderPromptDialog';
+import { TrainerStatusBadge, TrainerTypeBadge } from './TrainerBadges';
 import TrainerResultActions from './TrainerResultActions';
+import VocabTrainerCard from './VocabTrainerCard';
+import VocabTrainerFilter from './VocabTrainerFilter';
 import VocabTrainerHeader from './VocabTrainerHeader';
 
 type FormData = TTrainerFormData;
@@ -56,20 +58,6 @@ const buildDefaultValues = (srsDefaults?: TSrsDefaults): FormData => ({
   fsrsNewPerDay: null,
   fsrsEndsAt: '',
 });
-
-const QUESTION_TYPE_BADGE_CLASSES: Record<string, string> = {
-  [EQuestionType.FILL_IN_THE_BLANK]: 'bg-accent text-accent-foreground',
-  [EQuestionType.MULTIPLE_CHOICE]: 'bg-primary/15 text-primary',
-  [EQuestionType.FLIP_CARD]: 'bg-warning/20 text-warning-foreground',
-  [EQuestionType.TRANSLATION_AUDIO]: 'bg-success/15 text-success',
-  default: 'bg-muted text-muted-foreground',
-};
-
-const STATUS_LABEL_KEYS: Record<string, string> = {
-  PENDING: 'trainer.status.pending',
-  PASSED: 'trainer.status.passed',
-  FAILED: 'trainer.status.failed',
-};
 
 const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initialLanguagesData, currentUser, loadError }) => {
   const t = useTranslations();
@@ -371,17 +359,17 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
     {
       id: 'select',
       header: ({ table }) => (
-        <Checkbox
+        <SelectToggle
           checked={table.getIsAllPageRowsSelected()}
-          onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
-          aria-label={t('trainer.columns.selectAll')}
+          onCheckedChange={checked => table.toggleAllPageRowsSelected(checked)}
+          label={t('trainer.columns.selectAll')}
         />
       ),
       cell: ({ row }) => (
-        <Checkbox
+        <SelectToggle
           checked={row.getIsSelected()}
-          onCheckedChange={value => row.toggleSelected(!!value)}
-          aria-label={t('trainer.columns.selectRow')}
+          onCheckedChange={checked => row.toggleSelected(checked)}
+          label={t('trainer.columns.selectRow')}
         />
       ),
       enableSorting: false,
@@ -410,30 +398,7 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
     {
       accessorKey: 'status',
       header: t('trainer.columns.status'),
-      cell: ({ row }) => {
-        // Pass or fail and the Passes belong to Classic; a spaced repetition trainer never "passes".
-        if (row.original.mode === ETrainerMode.FSRS) {
-          return <Badge className="bg-primary/15 text-primary">{t('trainer.spacedRepetition')}</Badge>;
-        }
-        const status = row.original.status;
-        const passCount = row.original.reminderRepeat;
-        // The total comes from the trainer (max passes, T), not from a fixed number.
-        const maxPasses = row.original.reminderMaxRepeat;
-        const statusLabel = STATUS_LABEL_KEYS[status] ? t(STATUS_LABEL_KEYS[status]) : status;
-        const displayStatus = status === 'PASSED'
-          ? `${statusLabel} ${Number.isFinite(passCount) ? passCount : 0}/${maxPasses}`
-          : statusLabel;
-        const statusColors = {
-          PENDING: 'bg-warning/20 text-warning-foreground',
-          PASSED: 'bg-success/15 text-success',
-          FAILED: 'bg-destructive/15 text-destructive',
-        };
-        return (
-          <Badge className={statusColors[status as keyof typeof statusColors] || 'bg-muted text-muted-foreground'}>
-            {displayStatus}
-          </Badge>
-        );
-      },
+      cell: ({ row }) => <TrainerStatusBadge trainer={row.original} />,
       enableSorting: true,
       enableHiding: true,
       size: 150,
@@ -441,16 +406,7 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
     {
       accessorKey: 'questionType',
       header: t('trainer.columns.questionType'),
-      cell: ({ row }) => {
-        const type = row.original.questionType;
-        const badgeClass = QUESTION_TYPE_BADGE_CLASSES[type] ?? QUESTION_TYPE_BADGE_CLASSES.default;
-        const typeLabelKey = getQuestionTypeLabelKey(type);
-        return (
-          <Badge className={badgeClass}>
-            {typeLabelKey ? t(typeLabelKey) : type}
-          </Badge>
-        );
-      },
+      cell: ({ row }) => <TrainerTypeBadge questionType={row.original.questionType} />,
       enableSorting: true,
       enableHiding: true,
       size: 200,
@@ -510,9 +466,24 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
   // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [handleEdit, t]);
 
+  // Phone: the filter sits in the search row, next to the search field.
+  const filterAccessory = (
+    <VocabTrainerFilter
+      iconOnly
+      statusOptions={statusOptions}
+      selectedStatuses={selectedStatuses}
+      onStatusFilterChange={handleStatusFilterChange}
+      questionTypeOptions={questionTypeFilterOptions}
+      selectedQuestionTypes={selectedQuestionTypes}
+      onQuestionTypeFilterChange={handleQuestionTypeFilterChange}
+      onClearFilters={clearFilters}
+      hasActiveFilters={selectedStatuses.length > 0 || selectedQuestionTypes.length > 0 || !!name}
+    />
+  );
+
   return (
     <Form {...form}>
-      <div className="space-y-6">
+      <div className="space-y-6 max-md:space-y-4">
         <VocabTrainerHeader
           totalCount={totalItems}
           onAddTrainer={() => dialogState.setOpen(true)}
@@ -594,6 +565,8 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
               searchPlaceholder={t('trainer.searchPlaceholder')}
               searchValue={name}
               onSearchChangeAction={handleSearchChange}
+              searchAccessory={filterAccessory}
+              flatMobile
               showSearch={true}
               showPagination={true}
               pageSize={pagination.pageSize}
@@ -613,6 +586,21 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
               onSortingChange={handleSort}
               onPageSizeChange={handlers.handlePageSizeChange}
               onBulkDelete={bulkDelete.handleBulkDelete}
+              renderCard={row => (
+                <VocabTrainerCard
+                  trainer={row.original}
+                  isSelected={row.getIsSelected()}
+                  onToggleSelected={checked => row.toggleSelected(checked)}
+                  onEdit={handleEdit}
+                  onStartNewCycle={setCloneTarget}
+                  onOpenReminderPrompt={setPromptTrainer}
+                  onDeleted={() => {
+                    startTransition(() => {
+                      router.refresh();
+                    });
+                  }}
+                />
+              )}
             />
 
             <ExamCooldownAlert />

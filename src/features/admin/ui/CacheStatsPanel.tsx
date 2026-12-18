@@ -5,6 +5,9 @@ import type { TCacheRow } from '@/types/admin';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { Button } from '@/shared/ui/button';
+import { DataTableRowCard } from '@/components/shared/DataTableRowCard';
+import { RowCardSelect } from '@/components/shared/RowCardSelect';
+import { getRowCardCell, getRowCardFields } from '@/components/shared/row-card-cells';
 import { ConfirmDeleteDialog } from '@/shared/ui/ConfirmDeleteDialog';
 import { DataTable } from '@/shared/ui/table';
 import { useAdminSystemActions } from '../hooks/useAdminSystemActions';
@@ -49,7 +52,21 @@ export function CacheStatsPanel({ rows }: TCacheStatsPanelProps) {
     <div className="flex flex-col gap-4">
       {rows.length === 0
         ? <p className="text-sm text-muted-foreground">{t('empty')}</p>
-        : <DataTable columns={columns} data={tableRows} showSearch={false} showPagination={false} />}
+        : (
+            <DataTable
+              columns={columns}
+              data={tableRows}
+              showSearch={false}
+              showPagination={false}
+              renderCard={row => (
+                <DataTableRowCard
+                  leading={<RowCardSelect row={row} />}
+                  title={getRowCardCell(row, 'prefix')}
+                  fields={getRowCardFields(row, ['count'])}
+                />
+              )}
+            />
+          )}
 
       <Button variant="outline" className="w-fit" disabled={isPending} onClick={() => setIsConfirming(true)}>
         {t('clear')}

@@ -30,7 +30,7 @@ export const ProfileDangerZone: React.FC = () => {
   };
 
   return (
-    <section id="danger" aria-labelledby="danger-title" className="scroll-mt-24 rounded-2xl border border-destructive/40 bg-card p-6 shadow-sm">
+    <section id="danger" aria-labelledby="danger-title" className="scroll-mt-24 rounded-2xl border border-destructive/40 bg-card p-6 shadow-sm max-md:p-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 id="danger-title" className="text-lg font-semibold text-foreground">{t('title')}</h2>

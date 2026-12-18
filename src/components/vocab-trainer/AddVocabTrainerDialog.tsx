@@ -2,8 +2,9 @@
 
 import { RefreshCircle } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/shared/ui/button';
+import { useIsBelowMd } from '@/hooks/useIsBelowMd';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
 import type { TVocab } from '@/types/vocab-list';
 import { getVocabsByIds } from '@/actions';
@@ -40,6 +41,21 @@ const AddVocabTrainerDialog: React.FC<AddVocabTrainerDialogProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedVocabById, setSelectedVocabById] = useState<Record<string, TVocab>>({});
   const [removalConfirmOpen, setRemovalConfirmOpen] = useState(false);
+  const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
+  const isBelowMd = useIsBelowMd();
+  // Form state JSON when the dialog opened. Changes are compared with this snapshot.
+  const openSnapshotRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    // Snapshot once per open. Edits made while open must not reset it.
+    openSnapshotRef.current = open ? JSON.stringify(formData) : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const hasUnsavedChanges = () => {
+    const snapshot = openSnapshotRef.current;
+    return snapshot !== null && JSON.stringify(formData) !== snapshot;
+  };
 
   // Only an FSRS trainer keeps a schedule per word, so only there does removing a word cost something.
   const removedCount = editMode && editingItem?.mode === ETrainerMode.FSRS
@@ -68,9 +84,29 @@ const AddVocabTrainerDialog: React.FC<AddVocabTrainerDialogProps> = ({
     await submit();
   };
 
+  const closeNow = () => {
+    onReset();
+    setOpen(false);
+  };
+
+  // Below md the full-screen dialog asks before discarding edits. From md up closing is unchanged.
+  const requestClose = () => {
+    if (isBelowMd && hasUnsavedChanges()) {
+      setDiscardConfirmOpen(true);
+      return;
+    }
+    closeNow();
+  };
+
+  const handleConfirmDiscard = () => {
+    setDiscardConfirmOpen(false);
+    closeNow();
+  };
+
   const handleOpenChange = (newOpen: boolean) => {
     if (!newOpen) {
-      onReset();
+      requestClose();
+      return;
     }
     setOpen(newOpen);
   };
@@ -126,20 +162,44 @@ const AddVocabTrainerDialog: React.FC<AddVocabTrainerDialogProps> = ({
 
   const isFsrs = formData.mode === ETrainerMode.FSRS;
 
+  const submitLabel = isSubmitting
+    ? (
+        <>
+          <RefreshCircle size={16} weight="BoldDuotone" className="mr-2 animate-spin" />
+          {t('creating')}
+        </>
+      )
+    : editMode
+      ? t('update')
+      : t('create');
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       {/* Only the body scrolls. Header and footer are separate rows, so the footer never sits on top of scrolled content. */}
-      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[700px] lg:max-w-[950px] xl:max-w-[1100px] 2xl:max-w-[1300px]">
-        <DialogHeader className="shrink-0 border-b px-6 pt-6 pr-12 pb-4">
-          <DialogTitle>{editMode ? t('editTitle') : t('createTitle')}</DialogTitle>
-          <DialogDescription>
-            {editMode
-              ? t('editDescription')
-              : t('createDescription')}
-          </DialogDescription>
+      <DialogContent mobileFullScreen className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[700px] lg:max-w-[950px] xl:max-w-[1100px] 2xl:max-w-[1300px]">
+        {/* Below md the header is the top bar: Cancel left, title centre, Save right. */}
+        <DialogHeader className="shrink-0 border-b px-6 pt-6 pr-12 pb-4 max-md:flex-row max-md:items-center max-md:gap-2 max-md:px-3 max-md:pt-sheet-header-safe max-md:pr-3 max-md:pb-2">
+          {isBelowMd && (
+            <Button variant="ghost" className="min-h-11 px-3" onClick={requestClose} disabled={isSubmitting}>
+              {t('cancel')}
+            </Button>
+          )}
+          <div className="min-w-0 flex-1 max-md:text-center">
+            <DialogTitle className="max-md:truncate max-md:text-[17px] max-md:leading-tight">{editMode ? t('editTitle') : t('createTitle')}</DialogTitle>
+            <DialogDescription className="max-md:sr-only">
+              {editMode
+                ? t('editDescription')
+                : t('createDescription')}
+            </DialogDescription>
+          </div>
+          {isBelowMd && (
+            <Button className="min-h-11 px-3" onClick={handleSubmit} disabled={isSubmitting}>
+              {submitLabel}
+            </Button>
+          )}
         </DialogHeader>
 
-        <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 overflow-y-auto p-6 lg:grid-cols-[minmax(0,380px)_1fr]">
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 overflow-y-auto p-6 max-md:p-4 lg:grid-cols-[minmax(0,380px)_1fr]">
           <div className="space-y-6">
             <TrainerBasicInfoForm userRole={userRole} selectedWords={selectedWordBadges} editMode={editMode} srsDefaults={srsDefaults} />
           </div>
@@ -172,38 +232,27 @@ const AddVocabTrainerDialog: React.FC<AddVocabTrainerDialogProps> = ({
           </div>
         </div>
 
-        <DialogFooter className="shrink-0 flex-row flex-wrap items-center justify-between gap-3 border-t bg-card px-6 py-4 shadow-[0_-8px_16px_-12px_rgb(0_0_0/0.25)] sm:justify-between">
+        <DialogFooter className="shrink-0 flex-row flex-wrap items-center justify-between gap-3 border-t bg-card px-6 py-4 shadow-[0_-8px_16px_-12px_rgb(0_0_0/0.25)] max-md:px-3 max-md:pt-3 max-md:pb-sheet-footer-safe sm:justify-between">
           <div className="min-w-0 flex-1">
             {isFsrs
               ? <FsrsCardSummary wordCount={selectedWordBadges.length} wordsWithoutTranslation={wordsWithoutTranslation} />
               : <ClassicCardSummary wordCount={selectedWordBadges.length} />}
           </div>
-          <div className="flex gap-2">
-            <DialogClose asChild>
-              <Button variant="outline" disabled={isSubmitting}>
-                {t('cancel')}
+          {!isBelowMd && (
+            <div className="flex gap-2">
+              <DialogClose asChild>
+                <Button variant="outline" disabled={isSubmitting}>
+                  {t('cancel')}
+                </Button>
+              </DialogClose>
+              <Button
+                onClick={handleSubmit}
+                disabled={isSubmitting}
+              >
+                {submitLabel}
               </Button>
-            </DialogClose>
-            <Button
-              onClick={handleSubmit}
-              disabled={isSubmitting}
-            >
-              {isSubmitting
-                ? (
-                    <>
-                      <RefreshCircle size={16} weight="BoldDuotone" className="mr-2 animate-spin" />
-                      {t('creating')}
-                    </>
-                  )
-                : editMode
-                  ? (
-                      t('update')
-                    )
-                  : (
-                      t('create')
-                    )}
-            </Button>
-          </div>
+            </div>
+          )}
         </DialogFooter>
       </DialogContent>
       <AlertDialog open={removalConfirmOpen} onOpenChange={setRemovalConfirmOpen}>
@@ -219,6 +268,20 @@ const AddVocabTrainerDialog: React.FC<AddVocabTrainerDialogProps> = ({
           <AlertDialogFooter>
             <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={() => void handleConfirmRemoval()}>{t('removeConfirm')}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog open={discardConfirmOpen} onOpenChange={setDiscardConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('discardTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>{t('discardDescription')}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('keepEditing')}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmDiscard}>
+              {t('discard')}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

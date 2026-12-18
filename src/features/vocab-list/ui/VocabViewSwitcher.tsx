@@ -21,7 +21,8 @@ const VocabViewSwitcher: React.FC<VocabViewSwitcherProps> = ({ value, onChange }
   const t = useTranslations('vocabList.view');
 
   return (
-    <Tabs value={value} onValueChange={v => onChange(v as TVocabViewMode)}>
+    // Phones always show cards, so the view switch is only for md and up.
+    <Tabs value={value} onValueChange={v => onChange(v as TVocabViewMode)} className="hidden md:block">
       <TabsList variant="pill">
         {VIEW_OPTIONS.map(option => (
           <TabsTrigger key={option.value} value={option.value} variant="pill">

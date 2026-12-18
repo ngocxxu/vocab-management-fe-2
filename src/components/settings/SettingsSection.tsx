@@ -14,7 +14,7 @@ type SettingsSectionProps = Readonly<{
 
 /** A titled group of settings. Rows inside it are separated by dividers. */
 export const SettingsSection: React.FC<SettingsSectionProps> = ({ id, title, description, footer, children }) => (
-  <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 rounded-2xl border border-border bg-card p-6 shadow-sm">
+  <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 rounded-2xl border border-border bg-card p-6 shadow-sm max-md:rounded-xl max-md:p-4">
     <header>
       <h2 id={`${id}-title`} className="text-lg font-semibold text-foreground">{title}</h2>
       {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}

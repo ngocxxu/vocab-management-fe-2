@@ -27,7 +27,7 @@ export const DistributionChart: React.FC<DistributionChartProps> = ({ data }) =>
         <CardHeader className="pb-4">
           <CardTitle className="text-xl font-bold text-foreground">{t('distribution.title')}</CardTitle>
         </CardHeader>
-        <CardContent className="p-6">
+        <CardContent className="p-6 max-md:p-4">
           <div className="flex h-64 items-center justify-center text-muted-foreground">
             {t('noData')}
           </div>
@@ -73,7 +73,7 @@ export const DistributionChart: React.FC<DistributionChartProps> = ({ data }) =>
       <CardHeader className="pb-4">
         <CardTitle className="text-xl font-bold text-foreground">{t('distribution.title')}</CardTitle>
       </CardHeader>
-      <CardContent className="p-6">
+      <CardContent className="p-6 max-md:p-4">
         <Chart
           definition={distributionChart}
           height={280}

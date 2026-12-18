@@ -1,6 +1,6 @@
 'use client';
 
-import { Download } from '@solar-icons/react/ssr';
+import { DocumentText, Download } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 import * as XLSXStyle from 'xlsx-js-style';
@@ -62,9 +62,12 @@ const DownloadTemplateButton: React.FC = () => {
   };
 
   return (
-    <Button variant="outline" onClick={handleDownload} className="bg-card/80 backdrop-blur-sm">
-      <Download size={16} weight="BoldDuotone" className="mr-2" />
-      {t('sampleTemplate')}
+    <Button variant="outline" onClick={handleDownload} className="bg-card/80 backdrop-blur-sm max-md:h-11 max-md:w-11 max-md:min-w-0 max-md:px-0">
+      <Download size={16} weight="BoldDuotone" className="mr-2 max-md:hidden" />
+      {/* Phone: a document icon, so it is not the same glyph as Export (download). */}
+      <DocumentText size={18} weight="BoldDuotone" className="hidden max-md:block" />
+      <span className="max-md:hidden">{t('sampleTemplate')}</span>
+      <span className="max-md:sr-only md:hidden">{t('templateShort')}</span>
     </Button>
   );
 };

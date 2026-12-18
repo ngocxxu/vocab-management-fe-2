@@ -61,6 +61,8 @@ const WordRelationsDisplay: React.FC<WordRelationsDisplayProps> = ({
     return null;
   }
 
+  const hasFreeTextWord = items.some(item => !item.linkedVocabId);
+
   return (
     <TooltipProvider>
       <div className="mt-4">
@@ -103,6 +105,9 @@ const WordRelationsDisplay: React.FC<WordRelationsDisplayProps> = ({
                 ),
           )}
         </div>
+        {hasFreeTextWord && (
+          <p className="mt-2 text-xs text-muted-foreground md:hidden">{t('notInListTip')}</p>
+        )}
       </div>
     </TooltipProvider>
   );

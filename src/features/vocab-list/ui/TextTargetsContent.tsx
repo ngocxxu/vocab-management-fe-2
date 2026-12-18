@@ -22,7 +22,7 @@ import {
 } from '@/shared/ui/breadcrumb';
 import { Button } from '@/shared/ui/button';
 import { MultiSelect } from '@/shared/ui/multi-select';
-import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
+import { ResponsivePopover } from '@/shared/ui/responsive-popover';
 import { ColumnsDropdown } from './ColumnsDropdown';
 import TextTargetDialog from './TextTargetDialog';
 import TextTargetsTable from './TextTargetsTable';
@@ -140,7 +140,7 @@ const TextTargetsContent: React.FC<TextTargetsContentProps> = ({
   return (
     <div className="min-h-screen bg-background">
       <div className={PAGE_CONTAINER_CLASS}>
-        <Breadcrumb className="mb-6">
+        <Breadcrumb className="mb-6 max-md:mb-4">
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
@@ -160,7 +160,7 @@ const TextTargetsContent: React.FC<TextTargetsContentProps> = ({
           </BreadcrumbList>
         </Breadcrumb>
 
-        <div className="mb-6 flex flex-col space-y-4 sm:flex-row sm:items-start sm:justify-between sm:space-y-0">
+        <div className="mb-6 flex flex-col space-y-4 max-md:mb-4 sm:flex-row sm:items-start sm:justify-between sm:space-y-0">
           <div>
             <h1 className="text-3xl font-bold text-foreground">{vocab.textSource}</h1>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -173,8 +173,11 @@ const TextTargetsContent: React.FC<TextTargetsContentProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <Popover>
-              <PopoverTrigger asChild>
+            <ResponsivePopover
+              title={t('filter')}
+              align="end"
+              contentClassName="w-[calc(100vw-2rem)] sm:w-80"
+              trigger={(
                 <Button variant="outline" className="h-10 bg-card/80 backdrop-blur-sm">
                   <Filter size={16} weight="BoldDuotone" className="mr-2" />
                   <span className="hidden sm:inline">{t('filter')}</span>
@@ -184,29 +187,28 @@ const TextTargetsContent: React.FC<TextTargetsContentProps> = ({
                     </span>
                   )}
                 </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-[calc(100vw-2rem)] sm:w-80" align="end">
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <h4 className="font-medium text-foreground">{t('filterBySubjects')}</h4>
-                    <MultiSelect
-                      id="subject-filter"
-                      options={subjectFilterOptions}
-                      defaultValue={selectedSubjectIds}
-                      onValueChange={handleSubjectFilterChange}
-                      placeholder={t('chooseSubjectsFilter')}
-                      maxCount={5}
-                      className="w-full"
-                    />
-                  </div>
-                  <div className="flex justify-end space-x-2">
-                    <Button variant="outline" size="sm" onClick={clearFilters} disabled={!hasActiveFilters}>
-                      {t('clearFilters')}
-                    </Button>
-                  </div>
+              )}
+            >
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <h4 className="font-medium text-foreground">{t('filterBySubjects')}</h4>
+                  <MultiSelect
+                    id="subject-filter"
+                    options={subjectFilterOptions}
+                    defaultValue={selectedSubjectIds}
+                    onValueChange={handleSubjectFilterChange}
+                    placeholder={t('chooseSubjectsFilter')}
+                    maxCount={5}
+                    className="w-full"
+                  />
                 </div>
-              </PopoverContent>
-            </Popover>
+                <div className="flex justify-end space-x-2">
+                  <Button variant="outline" size="sm" onClick={clearFilters} disabled={!hasActiveFilters}>
+                    {t('clearFilters')}
+                  </Button>
+                </div>
+              </div>
+            </ResponsivePopover>
 
             <ColumnsDropdown
               columnVisibility={columnVisibility}

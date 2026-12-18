@@ -49,6 +49,11 @@ export const Header: React.FC<HeaderProps> = ({
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState('');
 
+  const logoSrc
+    = !mounted || theme !== 'dark'
+      ? '/assets/logo/logo-light-mode.png'
+      : '/assets/logo/logo-dark-mode.png';
+
   const openCommand = useCallback(() => setCommandOpen(true), []);
 
   /** Closing before navigating stops the palette reopening over the new page. */
@@ -90,10 +95,36 @@ export const Header: React.FC<HeaderProps> = ({
         : getPlanDisplayName(user?.role ?? '')
     : '';
 
+  const avatarNode = user?.avatar
+    ? (
+        <Image
+          src={user.avatar}
+          alt={`${user?.firstName ?? ''} ${user?.lastName ?? ''}`.trim() || t('sidebar.avatar')}
+          width={40}
+          height={40}
+          className="h-10 w-10 rounded-full object-cover shadow-sm"
+        />
+      )
+    : (
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary shadow-sm">
+          <User size={20} weight="BoldDuotone" className="text-primary-foreground" />
+        </div>
+      );
+
   return (
-    <header className="border-b border-border bg-card px-4 py-3 shadow-sm md:px-6 md:py-4">
+    <header className="border-b border-border bg-card px-4 py-2 shadow-sm md:px-6 md:py-4">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex flex-1 items-center gap-2 md:gap-6">
+        <div className="flex min-w-0 flex-1 items-center gap-2 md:gap-6">
+          {/* Phone-only logo: same web logo file as Sidebar. The wordmark is not shown on phone. */}
+          <div className="flex shrink-0 items-center md:hidden">
+            <Image
+              src={logoSrc}
+              alt="Vocab"
+              width={32}
+              height={32}
+              className="h-8 w-8 object-contain"
+            />
+          </div>
           <Button
             variant="ghost"
             size="icon"
@@ -106,11 +137,11 @@ export const Header: React.FC<HeaderProps> = ({
               : <Siderbar size={20} weight="BoldDuotone" className="text-muted-foreground" />}
           </Button>
 
-          <div className="relative flex flex-1 items-center rounded-full border border-border bg-muted md:max-w-xl">
+          <div className="relative hidden min-w-0 flex-1 items-center rounded-full border border-border bg-muted md:flex md:max-w-xl">
             <Magnifer size={16} weight="BoldDuotone" className="ml-4 shrink-0 text-muted-foreground" />
             <Input
               placeholder={t('header.searchPlaceholder')}
-              className="h-10 flex-1 border-0 bg-transparent pr-2 pl-3 text-sm focus-visible:ring-0 focus-visible:ring-offset-0"
+              className="h-10 flex-1 border-0 bg-transparent pr-2 pl-3 text-base focus-visible:ring-0 focus-visible:ring-offset-0 md:text-sm"
               onFocus={openCommand}
               readOnly
               aria-label={t('header.search')}
@@ -118,7 +149,7 @@ export const Header: React.FC<HeaderProps> = ({
             <Button
               variant="ghost"
               size="sm"
-              className="mr-2 h-7 shrink-0 rounded-md bg-muted-foreground/10 px-2 text-xs text-muted-foreground hover:bg-muted-foreground/20"
+              className="mr-2 hidden h-7 shrink-0 rounded-md bg-muted-foreground/10 px-2 text-xs text-muted-foreground hover:bg-muted-foreground/20 md:inline-flex"
               onClick={openCommand}
             >
               CMD K
@@ -126,11 +157,21 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        <div className="flex h-10 items-center gap-2">
+        <div className="flex h-11 items-center gap-2 md:h-10">
           <Button
             variant="ghost"
             size="icon"
-            className="h-10 w-10 flex-shrink-0 rounded-xl hover:bg-accent"
+            className="h-11 w-11 flex-shrink-0 rounded-xl hover:bg-accent md:hidden"
+            onClick={openCommand}
+            aria-label={t('header.search')}
+            title={t('header.search')}
+          >
+            <Magnifer size={20} weight="BoldDuotone" className="text-muted-foreground" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-11 w-11 flex-shrink-0 rounded-xl hover:bg-accent md:h-10 md:w-10"
             onClick={toggleTheme}
             title={
               mounted ? (theme === 'dark' ? t('header.switchToLight') : t('header.switchToDark')) : t('header.toggleTheme')
@@ -158,24 +199,13 @@ export const Header: React.FC<HeaderProps> = ({
 
           <SupportButton userEmail={user?.email} inline />
 
-          <Separator orientation="vertical" />
+          {/* Phone: avatar only, as in the Stitch top bar. */}
+          <div className="sm:hidden">{avatarNode}</div>
+
+          <Separator orientation="vertical" className="hidden sm:block" />
 
           <div className="hidden items-center space-x-2 sm:flex">
-            {user?.avatar
-              ? (
-                  <Image
-                    src={user.avatar}
-                    alt={`${user?.firstName ?? ''} ${user?.lastName ?? ''}`.trim() || t('sidebar.avatar')}
-                    width={40}
-                    height={40}
-                    className="h-10 w-10 rounded-full object-cover shadow-sm"
-                  />
-                )
-              : (
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary shadow-sm">
-                    <User size={20} weight="BoldDuotone" className="text-primary-foreground" />
-                  </div>
-                )}
+            {avatarNode}
             <div className="hidden text-sm lg:block">
               <div className="font-medium text-foreground">
                 {user?.firstName}

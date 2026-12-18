@@ -1,6 +1,10 @@
 'use client';
 
 import type { ColumnDef, RowSelectionState } from '@tanstack/react-table';
+import { DataTableRowCard } from '@/components/shared/DataTableRowCard';
+import { RowCardSelect } from '@/components/shared/RowCardSelect';
+import { SelectToggle } from '@/components/shared/SelectToggle';
+import { getRowCardCell } from '@/components/shared/row-card-cells';
 import { PAGE_CONTAINER_CLASS } from '@/components/shared/page-layout';
 import type { TSubjectResponse } from '@/types/subject';
 import type { TVocab } from '@/types/vocab-list';
@@ -24,9 +28,9 @@ import {
   BreadcrumbSeparator,
 } from '@/shared/ui/breadcrumb';
 import { Button } from '@/shared/ui/button';
-import { Checkbox } from '@/shared/ui/checkbox';
 import { Label } from '@/shared/ui/label';
-import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
+import { ResponsivePopover } from '@/shared/ui/responsive-popover';
+import { ResponsiveSelect } from '@/shared/ui/responsive-select';
 import { BulkDeleteDialog, DeleteActionButton, ErrorState } from '@/shared/ui/shared';
 import { DataTable } from '@/shared/ui/table';
 import { useApiPagination, useBulkDelete } from '@/hooks';
@@ -39,17 +43,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+
 import { MultiSelect } from '@/shared/ui/multi-select';
 import { RowReassignSubjectsPopover } from './RowReassignSubjectsPopover';
 
 const PREVIEW_PAGE_SIZE = 10;
+const PHONE_META_CHIP_LIMIT = 2;
+
+// The reassign popover/sheet is portaled, but its clicks still bubble through
+// React to this cell. Stop only clicks from the cell's own DOM. A backdrop tap
+// must reach document, or Radix never sees it as outside and the sheet stays open.
+function stopClickWithinCell(e: { currentTarget: HTMLElement; target: EventTarget | null; stopPropagation: () => void }) {
+  if (e.target instanceof Node && e.currentTarget.contains(e.target)) {
+    e.stopPropagation();
+  }
+}
 
 function formatConflictDate(iso: string | undefined, locale: string): string {
   if (!iso) {
@@ -64,6 +72,33 @@ function formatConflictDate(iso: string | undefined, locale: string): string {
   } catch {
     return '—';
   }
+}
+
+/**
+ * Phone meta row for one conflict card: at most two target chips, then a "+N" chip, then the date as small muted text.
+ * Desktop uses the table cells instead.
+ */
+function renderConflictCardMeta(vocab: TVocab) {
+  const targets = vocab.textTargets ?? [];
+  const extraCount = targets.length - PHONE_META_CHIP_LIMIT;
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {targets.slice(0, PHONE_META_CHIP_LIMIT).map(textTarget => (
+        <span
+          key={textTarget.textTarget}
+          className="inline-flex max-w-32 min-w-0 items-center rounded-lg bg-muted px-2.5 py-0.5 text-[13px] font-medium text-muted-foreground"
+          title={textTarget.textTarget}
+        >
+          <span className="block min-w-0 truncate">{textTarget.textTarget}</span>
+        </span>
+      ))}
+      {extraCount > 0 && (
+        <span className="inline-flex items-center rounded-lg bg-muted px-2.5 py-0.5 text-[13px] font-medium text-muted-foreground">
+          {`+${extraCount}`}
+        </span>
+      )}
+    </div>
+  );
 }
 
 export type ConflictVocabulariesContentProps = Readonly<{
@@ -293,17 +328,17 @@ export default function ConflictVocabulariesContent({
       {
         id: 'select',
         header: ({ table }) => (
-          <Checkbox
+          <SelectToggle
             checked={table.getIsAllPageRowsSelected()}
-            onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
-            aria-label={t('vocabs.columns.select')}
+            onCheckedChange={checked => table.toggleAllPageRowsSelected(checked)}
+            label={t('vocabs.columns.select')}
           />
         ),
         cell: ({ row }) => (
-          <Checkbox
+          <SelectToggle
             checked={row.getIsSelected()}
-            onCheckedChange={value => row.toggleSelected(!!value)}
-            aria-label={t('vocabs.columns.selectRow')}
+            onCheckedChange={checked => row.toggleSelected(checked)}
+            label={t('vocabs.columns.selectRow')}
           />
         ),
         enableSorting: false,
@@ -358,7 +393,7 @@ export default function ConflictVocabulariesContent({
           <div
             data-no-expand
             role="presentation"
-            onClick={e => e.stopPropagation()}
+            onClick={stopClickWithinCell}
             onKeyDown={e => e.stopPropagation()}
           >
             <RowReassignSubjectsPopover
@@ -367,6 +402,7 @@ export default function ConflictVocabulariesContent({
               options={reassignOptions}
               disabled={reassignOptions.length === 0}
               applying={rowBusyId === row.original.id}
+              triggerClassName="max-md:h-10 max-md:w-auto max-md:rounded-xl max-md:border-border max-md:bg-card max-md:px-4 max-md:text-[13px] max-md:font-semibold"
               onApply={(v, ids) => handleRowReassign(v, ids)}
             />
           </div>
@@ -392,6 +428,7 @@ export default function ConflictVocabulariesContent({
             itemName={row.original.textSource}
             onDelete={handleDeleteVocab}
             onSuccess={() => startTransition(() => router.refresh())}
+            className="max-md:relative max-md:h-10! max-md:min-h-0! max-md:w-10! max-md:rounded-xl max-md:before:absolute max-md:before:-inset-0.5 max-md:before:content-['']"
           />
         ),
         enableSorting: false,
@@ -401,58 +438,56 @@ export default function ConflictVocabulariesContent({
   );
 
   const filterTrigger = (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="h-9 bg-card/80">
-          <Filter size={16} weight="BoldDuotone" className="mr-2" />
+    <ResponsivePopover
+      title={t('vocabs.filter.button')}
+      align="start"
+      contentClassName="w-72"
+      trigger={(
+        <Button variant="outline" size="sm" className="h-9 bg-card/80 max-md:h-11 max-md:rounded-xl max-md:border-border max-md:bg-card max-md:px-3.5 max-md:text-[13px] max-md:font-semibold">
+          <Filter size={16} weight="BoldDuotone" className="mr-2 max-md:mr-1.5 max-md:size-[18px]" />
           {t('vocabs.filter.button')}
         </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-72" align="start">
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <Label>{t('vocabs.filter.sortBy')}</Label>
-            <Select
-              value={pagination.sortBy}
-              onValueChange={v => updateQuery({ sortBy: v })}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="createdAt">{t('vocabs.filter.sortCreated')}</SelectItem>
-                <SelectItem value="updatedAt">{t('vocabs.filter.sortUpdated')}</SelectItem>
-                <SelectItem value="textSource">{t('vocabs.filter.sortTextSource')}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label>{t('vocabs.filter.order')}</Label>
-            <Select
-              value={pagination.sortOrder}
-              onValueChange={v => updateQuery({ sortOrder: v })}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="desc">{t('vocabs.filter.newestFirst')}</SelectItem>
-                <SelectItem value="asc">{t('vocabs.filter.oldestFirst')}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+      )}
+    >
+      <div className="space-y-4">
+        <div className="space-y-2">
+          <Label>{t('vocabs.filter.sortBy')}</Label>
+          <ResponsiveSelect
+            value={pagination.sortBy}
+            onValueChange={v => updateQuery({ sortBy: v })}
+            title={t('vocabs.filter.sortBy')}
+            triggerClassName="w-full"
+            options={[
+              { value: 'createdAt', label: t('vocabs.filter.sortCreated') },
+              { value: 'updatedAt', label: t('vocabs.filter.sortUpdated') },
+              { value: 'textSource', label: t('vocabs.filter.sortTextSource') },
+            ]}
+          />
         </div>
-      </PopoverContent>
-    </Popover>
+        <div className="space-y-2">
+          <Label>{t('vocabs.filter.order')}</Label>
+          <ResponsiveSelect
+            value={pagination.sortOrder}
+            onValueChange={v => updateQuery({ sortOrder: v })}
+            title={t('vocabs.filter.order')}
+            triggerClassName="w-full"
+            options={[
+              { value: 'desc', label: t('vocabs.filter.newestFirst') },
+              { value: 'asc', label: t('vocabs.filter.oldestFirst') },
+            ]}
+          />
+        </div>
+      </div>
+    </ResponsivePopover>
   );
 
   return (
     <div className="min-h-screen bg-background">
-      <div className={PAGE_CONTAINER_CLASS}>
-        <Breadcrumb className="mb-6">
+      <div className={`${PAGE_CONTAINER_CLASS} max-md:pb-24`}>
+        <Breadcrumb className="mb-6 max-md:mb-3">
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink asChild>
+              <BreadcrumbLink asChild className="max-md:-my-3 max-md:inline-flex max-md:items-center max-md:py-3">
                 <Link href="/subjects">{t('title')}</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
@@ -464,13 +499,16 @@ export default function ConflictVocabulariesContent({
         </Breadcrumb>
 
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="space-y-2">
-            <h1 className="text-3xl font-bold text-foreground">
+          <div className="space-y-2 max-md:flex max-md:items-center max-md:justify-between max-md:gap-3 max-md:space-y-0">
+            <h1 className="text-3xl font-bold text-foreground max-md:text-[24px] max-md:tracking-tight">
               {t('vocabs.title')}
               {titleSuffix}
             </h1>
+            <span className="hidden shrink-0 rounded-full bg-muted px-2.5 py-1 text-[11px] font-bold text-muted-foreground max-md:inline-flex">
+              {t('vocabs.totalBadge', { count: totalItems })}
+            </span>
           </div>
-          <Button variant="outline" className="shrink-0" asChild>
+          <Button variant="outline" className="shrink-0 max-md:hidden" asChild>
             <Link href="/subjects">
               <AltArrowLeft size={18} weight="BoldDuotone" className="mr-2" />
               {t('vocabs.backToSubjects')}
@@ -484,13 +522,29 @@ export default function ConflictVocabulariesContent({
 
         {!loadFailed && (
           <>
-            <Alert variant="destructive" className="mb-6 border-destructive/50 bg-destructive/10">
+            <Alert variant="destructive" className="mb-6 border-destructive/50 bg-destructive/10 max-md:hidden">
               <DangerTriangle className="size-4" />
               <AlertTitle>{t('vocabs.actionRequired')}</AlertTitle>
               <AlertDescription>
                 {t('vocabs.alertBody', { count: totalItems })}
               </AlertDescription>
             </Alert>
+
+            {/* Phone: always-open banner with the full text (Stitch). Desktop uses the Alert above. */}
+            <section className="mb-4 flex items-start gap-3 rounded-2xl border border-destructive/25 bg-destructive/10 p-3.5 md:hidden">
+              <DangerTriangle className="mt-0.5 size-5 shrink-0 text-destructive" />
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12px] font-bold text-foreground">{t('vocabs.actionRequired')}</span>
+                  <span className="shrink-0 rounded-full bg-destructive px-2 py-0.5 text-[10px] leading-4 font-bold tracking-wider text-destructive-foreground uppercase">
+                    {t('vocabs.blockingBadge', { count: totalItems })}
+                  </span>
+                </div>
+                <p className="text-[13px] leading-snug text-foreground">
+                  {t('vocabs.alertBody', { count: totalItems })}
+                </p>
+              </div>
+            </section>
 
             <DataTable
               columns={columns}
@@ -502,6 +556,7 @@ export default function ConflictVocabulariesContent({
               showPagination
               splitToolbar
               filterTrigger={filterTrigger}
+              flatMobile
               onBulkDelete={bulkDelete.handleBulkDelete}
               onBulkReassign={handleBulkReassignTable}
               pageSize={pagination.pageSize}
@@ -516,6 +571,34 @@ export default function ConflictVocabulariesContent({
               onPageChange={handlers.handlePageChange}
               onSortingChange={handlers.handleSort}
               onPageSizeChange={handlers.handlePageSizeChange}
+              renderCard={row => (
+                <DataTableRowCard
+                  className={cn(
+                    'max-md:rounded-2xl',
+                    row.getIsSelected() ? 'max-md:border-2 max-md:border-primary/50' : 'max-md:border max-md:border-border',
+                  )}
+                  leading={<RowCardSelect row={row} />}
+                  title={(
+                    <div className="min-w-0 space-y-1">
+                      <span className="line-clamp-2 block leading-snug">{row.original.textSource}</span>
+                      {renderConflictCardMeta(row.original)}
+                    </div>
+                  )}
+                  trailing={(
+                    <span className="text-[12px] font-medium text-muted-foreground tabular-nums">
+                      {formatConflictDate(row.original.createdAt, locale)}
+                    </span>
+                  )}
+                  fields={[]}
+                  actionsClassName="justify-between"
+                  actions={(
+                    <>
+                      {getRowCardCell(row, 'actions')}
+                      {getRowCardCell(row, 'reassign')}
+                    </>
+                  )}
+                />
+              )}
             />
 
             <BulkDeleteDialog
@@ -539,16 +622,16 @@ export default function ConflictVocabulariesContent({
                 }
               }}
             >
-              <DialogContent className="max-h-[min(90vh,720px)] overflow-y-auto sm:max-w-lg">
-                <DialogHeader>
+              <DialogContent mobileSheet className="max-h-[min(90vh,720px)] overflow-y-auto max-md:flex max-md:flex-col max-md:overflow-hidden sm:max-w-lg">
+                <DialogHeader className="max-md:shrink-0">
                   <DialogTitle>{t('vocabs.bulk.title')}</DialogTitle>
                   <DialogDescription>
                     {t('vocabs.bulk.description', { count: reassignIds.length })}
                   </DialogDescription>
                 </DialogHeader>
 
-                <div className="space-y-4 py-1">
-                  <div className="space-y-2">
+                <div className="space-y-4 py-1 max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col">
+                  <div className="space-y-2 max-md:shrink-0">
                     <Label className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                       {t('vocabs.bulk.targetSubjects')}
                     </Label>
@@ -568,8 +651,8 @@ export default function ConflictVocabulariesContent({
                     />
                   </div>
 
-                  <div className="rounded-lg border border-border bg-muted/30 p-4">
-                    <div className="mb-3 flex items-center justify-between gap-2">
+                  <div className="rounded-lg border border-border bg-muted/30 p-4 max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col">
+                    <div className="mb-3 flex items-center justify-between gap-2 max-md:shrink-0">
                       <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                         {t('vocabs.bulk.previewTitle')}
                       </span>
@@ -584,7 +667,7 @@ export default function ConflictVocabulariesContent({
                           <p className="text-sm text-muted-foreground">{t('vocabs.bulk.noneSelected')}</p>
                         )
                       : (
-                          <div className="flex flex-wrap gap-2">
+                          <div className="flex flex-wrap gap-2 max-md:min-h-0 max-md:flex-1 max-md:overflow-y-auto">
                             {reassignIds.slice(0, previewVisibleCount).map(id => (
                               <span
                                 key={id}
@@ -621,7 +704,7 @@ export default function ConflictVocabulariesContent({
                         )}
                   </div>
 
-                  <Alert className="text-warning-950 dark:text-warning-100 [&>svg]:text-warning-700 dark:[&>svg]:text-warning-300 border-warning/40 bg-warning/10 dark:border-warning/30 dark:bg-warning/10">
+                  <Alert className="text-warning-950 dark:text-warning-100 [&>svg]:text-warning-700 dark:[&>svg]:text-warning-300 border-warning/40 bg-warning/10 max-md:shrink-0 dark:border-warning/30 dark:bg-warning/10">
                     <InfoCircle className="size-4" />
                     <AlertTitle>{t('vocabs.bulk.note')}</AlertTitle>
                     <AlertDescription>
@@ -630,12 +713,13 @@ export default function ConflictVocabulariesContent({
                   </Alert>
                 </div>
 
-                <DialogFooter className="gap-2 sm:gap-0">
-                  <Button type="button" variant="outline" onClick={() => setReassignOpen(false)}>
+                <DialogFooter className="gap-2 max-md:-mx-4 max-md:shrink-0 max-md:flex-row max-md:border-t max-md:bg-card max-md:px-4 max-md:pt-3 sm:gap-0">
+                  <Button type="button" variant="outline" className="max-md:h-11 max-md:flex-1" onClick={() => setReassignOpen(false)}>
                     {t('cancel')}
                   </Button>
                   <Button
                     type="button"
+                    className="max-md:h-11 max-md:flex-1"
                     disabled={reassignIds.length === 0 || bulkTargetSubjectIds.length === 0}
                     onClick={() => void confirmBulkReassign()}
                   >

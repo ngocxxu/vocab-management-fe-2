@@ -12,7 +12,8 @@ import {
   FormMessage,
 } from '@/shared/ui/form';
 import { Input } from '@/shared/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { ResponsiveSelect } from '@/shared/ui/responsive-select';
+import type { TResponsiveSelectOption } from '@/shared/ui/responsive-select';
 import type { TLanguage } from '@/types';
 import WordRelationsSection from './WordRelationsSection';
 
@@ -43,6 +44,18 @@ const VocabLanguageForm: React.FC<VocabLanguageFormProps> = ({
   const sourceLanguageCode = form.watch('sourceLanguageCode');
   const targetLanguageCode = form.watch('targetLanguageCode');
 
+  const buildLanguageOptions = (excludedCode: string | undefined): TResponsiveSelectOption[] => {
+    if (isLoading) {
+      return [{ value: 'loading', label: t('loadingLanguages'), disabled: true }];
+    }
+    if (isError) {
+      return [{ value: 'error', label: t('errorLoadingLanguages'), disabled: true }];
+    }
+    return languages
+      .filter(language => language.code !== excludedCode)
+      .map((language: TLanguage) => ({ value: language.code, label: language.name }));
+  };
+
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -52,44 +65,22 @@ const VocabLanguageForm: React.FC<VocabLanguageFormProps> = ({
           render={({ field }) => (
             <FormItem>
               <FormLabel>{t('source')}</FormLabel>
-              <Select
-                onValueChange={(value) => {
-                  field.onChange(value);
-                  form.clearErrors('sourceLanguageCode');
-                  if (value === targetLanguageCode) {
-                    form.setValue('targetLanguageCode', '');
-                  }
-                }}
-                disabled
-                value={field.value}
-              >
-                <FormControl>
-                  <SelectTrigger className="mt-1 w-full">
-                    <SelectValue placeholder={t('selectLanguage')} />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {isLoading
-                    ? (
-                        <SelectItem value="loading" disabled>
-                          {t('loadingLanguages')}
-                        </SelectItem>
-                      )
-                    : isError
-                      ? (
-                          <SelectItem value="error" disabled>
-                            {t('errorLoadingLanguages')}
-                          </SelectItem>
-                        )
-                      : (
-                          languages?.filter(language => language.code !== targetLanguageCode).map((language: TLanguage) => (
-                            <SelectItem key={language.code} value={language.code}>
-                              {language.name}
-                            </SelectItem>
-                          ))
-                        )}
-                </SelectContent>
-              </Select>
+              <FormControl>
+                <ResponsiveSelect
+                  onValueChange={(value) => {
+                    field.onChange(value);
+                    form.clearErrors('sourceLanguageCode');
+                    if (value === targetLanguageCode) {
+                      form.setValue('targetLanguageCode', '');
+                    }
+                  }}
+                  disabled
+                  value={field.value}
+                  options={buildLanguageOptions(targetLanguageCode)}
+                  placeholder={t('selectLanguage')}
+                  triggerClassName="mt-1 w-full"
+                />
+              </FormControl>
               <FormMessage />
             </FormItem>
           )}
@@ -101,44 +92,22 @@ const VocabLanguageForm: React.FC<VocabLanguageFormProps> = ({
           render={({ field }) => (
             <FormItem>
               <FormLabel>{t('target')}</FormLabel>
-              <Select
-                onValueChange={(value) => {
-                  field.onChange(value);
-                  form.clearErrors('targetLanguageCode');
-                  if (value === sourceLanguageCode) {
-                    form.setValue('sourceLanguageCode', '');
-                  }
-                }}
-                disabled={true}
-                value={field.value}
-              >
-                <FormControl>
-                  <SelectTrigger className="mt-1 w-full">
-                    <SelectValue placeholder={t('selectLanguage')} />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {isLoading
-                    ? (
-                        <SelectItem value="loading" disabled>
-                          {t('loadingLanguages')}
-                        </SelectItem>
-                      )
-                    : isError
-                      ? (
-                          <SelectItem value="error" disabled>
-                            {t('errorLoadingLanguages')}
-                          </SelectItem>
-                        )
-                      : (
-                          languages?.filter(language => language.code !== sourceLanguageCode).map((language: TLanguage) => (
-                            <SelectItem key={language.code} value={language.code}>
-                              {language.name}
-                            </SelectItem>
-                          ))
-                        )}
-                </SelectContent>
-              </Select>
+              <FormControl>
+                <ResponsiveSelect
+                  onValueChange={(value) => {
+                    field.onChange(value);
+                    form.clearErrors('targetLanguageCode');
+                    if (value === sourceLanguageCode) {
+                      form.setValue('sourceLanguageCode', '');
+                    }
+                  }}
+                  disabled={true}
+                  value={field.value}
+                  options={buildLanguageOptions(sourceLanguageCode)}
+                  placeholder={t('selectLanguage')}
+                  triggerClassName="mt-1 w-full"
+                />
+              </FormControl>
               <FormMessage />
             </FormItem>
           )}

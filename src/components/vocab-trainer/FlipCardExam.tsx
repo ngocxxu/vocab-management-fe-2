@@ -19,6 +19,7 @@ import { Alert, AlertDescription } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
 import { selectVoiceByCode } from '@/utils/textToSpeech';
 import FlipCard from './FlipCard';
+import ExamMobileExitBar from './ExamMobileExitBar';
 import FlipCardResults from './FlipCardResults';
 import VocabExamHeader from './VocabExamHeader';
 
@@ -237,6 +238,7 @@ const FlipCardExam: React.FC<FlipCardExamProps> = ({ trainerId, examData }) => {
 
   return (
     <div className="min-h-screen bg-background">
+      <ExamMobileExitBar hasProgress={assessments.size > 0} />
       <div className={`${PAGE_CONTAINER_CLASS} space-y-5 sm:space-y-8`}>
         <VocabExamHeader
           trainerName={trainerName || t('flipUntitled')}

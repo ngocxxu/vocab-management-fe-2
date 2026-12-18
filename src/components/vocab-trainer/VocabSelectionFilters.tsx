@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import React, { useId, useState } from 'react';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { ResponsiveSelect } from '@/shared/ui/responsive-select';
 import { cn } from '@/libs/utils';
 
 const QUICK_FILTER_IDS: QuickFilter[] = ['all', 'recent', 'difficult', 'unstarted'];
@@ -77,22 +77,29 @@ const VocabSelectionFilters: React.FC<VocabSelectionFiltersProps> = ({
             className="pl-9"
           />
         </div>
-        <Select value={languageFolderId} onValueChange={onLanguageFolderChange}>
-          <SelectTrigger className="w-full sm:w-[180px]">
-            <Folder size={16} weight="BoldDuotone" className="mr-2 shrink-0" />
-            <span className="flex-1 text-left">
-              {t('folder')}
-              {' '}
-              <SelectValue placeholder={t('all')} />
+        <ResponsiveSelect
+          value={languageFolderId}
+          onValueChange={onLanguageFolderChange}
+          placeholder={t('all')}
+          title={t('folder')}
+          triggerClassName="w-full sm:w-[180px]"
+          valueContent={(
+            <span className="flex min-w-0 items-center gap-2">
+              <Folder size={16} weight="BoldDuotone" className="shrink-0" />
+              <span className="truncate">
+                {t('folder')}
+                {' '}
+                {languageFolderId === 'ALL'
+                  ? t('all')
+                  : languageFolders.find(f => f.id === languageFolderId)?.name}
+              </span>
             </span>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ALL">{t('all')}</SelectItem>
-            {languageFolders.map(f => (
-              <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          )}
+          options={[
+            { value: 'ALL', label: t('all') },
+            ...languageFolders.map(f => ({ value: f.id, label: f.name })),
+          ]}
+        />
       </div>
 
       <div className="space-y-2">

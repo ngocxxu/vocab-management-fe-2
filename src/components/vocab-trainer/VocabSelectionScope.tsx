@@ -5,7 +5,7 @@ import { DangerTriangle } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 import { Button } from '@/shared/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { ResponsiveSelect } from '@/shared/ui/responsive-select';
 import { isAllScope } from '@/utils/trainer-scope';
 
 const VocabSelectionScope: React.FC<VocabSelectionScopeProps> = ({
@@ -47,31 +47,31 @@ const VocabSelectionScope: React.FC<VocabSelectionScopeProps> = ({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <span className="text-xs font-medium text-muted-foreground">{t('sourceLanguage')}</span>
-          <Select value={sourceLanguageCode} onValueChange={handleSourceChange}>
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder={t('all')} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">{t('all')}</SelectItem>
-              {languages.map(lang => (
-                <SelectItem key={lang.code} value={lang.code}>{lang.name}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            value={sourceLanguageCode}
+            onValueChange={handleSourceChange}
+            placeholder={t('all')}
+            title={t('sourceLanguage')}
+            triggerClassName="w-full"
+            options={[
+              { value: 'ALL', label: t('all') },
+              ...languages.map(lang => ({ value: lang.code, label: lang.name })),
+            ]}
+          />
         </div>
         <div className="space-y-2">
           <span className="text-xs font-medium text-muted-foreground">{t('targetLanguage')}</span>
-          <Select value={targetLanguageCode} onValueChange={handleTargetChange}>
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder={t('all')} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">{t('all')}</SelectItem>
-              {availableTargetLanguages.map(lang => (
-                <SelectItem key={lang.code} value={lang.code}>{lang.name}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            value={targetLanguageCode}
+            onValueChange={handleTargetChange}
+            placeholder={t('all')}
+            title={t('targetLanguage')}
+            triggerClassName="w-full"
+            options={[
+              { value: 'ALL', label: t('all') },
+              ...availableTargetLanguages.map(lang => ({ value: lang.code, label: lang.name })),
+            ]}
+          />
         </div>
       </div>
 

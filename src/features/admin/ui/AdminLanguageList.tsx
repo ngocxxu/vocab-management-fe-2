@@ -3,6 +3,9 @@
 import type { TAdminLanguage, TAdminLanguageInput } from '@/types/admin';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/shared/ui/button';
+import { DataTableRowCard } from '@/components/shared/DataTableRowCard';
+import { RowCardSelect } from '@/components/shared/RowCardSelect';
+import { getRowCardCell, getRowCardFields } from '@/components/shared/row-card-cells';
 import { ConfirmDeleteDialog } from '@/shared/ui/ConfirmDeleteDialog';
 import { DataTable } from '@/shared/ui/table';
 import { useLanguageColumns } from '../hooks/useCatalogColumns';
@@ -33,7 +36,22 @@ export function AdminLanguageList({ languages }: TAdminLanguageListProps) {
 
       {languages.length === 0
         ? <p className="text-sm text-muted-foreground">{t('empty')}</p>
-        : <DataTable columns={columns} data={languages} showSearch={false} showPagination={false} />}
+        : (
+            <DataTable
+              columns={columns}
+              data={languages}
+              showSearch={false}
+              showPagination={false}
+              renderCard={row => (
+                <DataTableRowCard
+                  leading={<RowCardSelect row={row} />}
+                  title={getRowCardCell(row, 'name')}
+                  fields={getRowCardFields(row, ['code', 'vocabCount', 'folderCount'])}
+                  actions={getRowCardCell(row, 'actions')}
+                />
+              )}
+            />
+          )}
 
       {form && (
         <LanguageFormDialog

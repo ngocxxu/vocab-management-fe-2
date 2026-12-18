@@ -16,9 +16,9 @@ A Classic trainer is a timed test of the words you pick. It repeats on a reminde
 3. Type a `Trainer Name` and choose a `Question Type`.
 4. Pick words from the list. They appear under `Selected Words`.
 5. Under `Timed test`, set the `Time Limit`. Under `Reminder schedule`, set `Days between reminders` and `Max passes`.
-6. Click `Create Trainer`.
+6. Click `Create Trainer`. On a phone the form is full screen. `Cancel` is at the top left and `Create Trainer` at the top right. If you close it with unsaved changes, the app asks before it discards them.
 7. When an exam is ready, click `Start exam` on the trainer.
-8. Finish the exam and click `Submit Exam`.
+8. Finish the exam and click `Submit Exam`. On a phone the exam is full screen. `Back` is at the top left. If you have answered a question, the app asks before you leave.
 9. Read `Exam Results`. It shows your score, `PASSED` or `FAILED`, and your `Target`.
 10. To take the exam again, click `Retry Exam`. If it shows `Retry in` and seconds, wait for the countdown.
 

@@ -2,6 +2,7 @@
 
 import type { TAdminPlan, TAdminPlanFormValues, TAdminUserRole } from '@/types/admin';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useId } from 'react';
 import { useTranslations } from 'next-intl';
 import { FormProvider, useForm } from 'react-hook-form';
 import { adminPlanFormSchema } from '@/libs/validations/admin';
@@ -30,11 +31,22 @@ export function PlanFormDialog({ role, plan, isPending, onOpenChange, onSubmit }
   const roleName = tUsers(`roles.${role}`);
   const hasErrors = Object.keys(form.formState.errors).length > 0;
 
+  const formId = useId();
+
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      {/* Phone: full-screen page with its own top bar (Cancel / Save). Desktop: centred dialog with footer. */}
+      <DialogContent mobileFullScreen className="max-md:flex max-md:flex-col max-md:gap-0 max-md:overflow-y-auto max-md:!p-0 sm:max-w-lg">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b bg-background px-4 py-3 md:hidden">
+          <Button type="button" variant="outline" className="h-11" disabled={isPending} onClick={() => onOpenChange(false)}>
+            {t('dialog.cancel')}
+          </Button>
+          <Button type="submit" form={formId} className="h-11" disabled={isPending}>
+            {t('dialog.save')}
+          </Button>
+        </div>
         <FormProvider {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-5">
+          <form id={formId} onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-5 max-md:p-4">
             <DialogHeader>
               <DialogTitle>{plan ? t('dialog.editTitle', { role: roleName }) : t('dialog.createTitle', { role: roleName })}</DialogTitle>
               <DialogDescription>{t('dialog.description')}</DialogDescription>
@@ -46,7 +58,7 @@ export function PlanFormDialog({ role, plan, isPending, onOpenChange, onSubmit }
             <PlanLimitFields />
             <PlanExtraFields />
 
-            <DialogFooter>
+            <DialogFooter className="max-md:hidden">
               <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>
                 {t('dialog.cancel')}
               </Button>

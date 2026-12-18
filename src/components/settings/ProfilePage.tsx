@@ -5,6 +5,7 @@ import type { TPlan } from '@/types/plan';
 import type { TSrsSettings } from '@/types/srs-settings';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useState } from 'react';
+import { PhoneBreadcrumb } from '@/components/shared/PhoneBreadcrumb';
 import { cn } from '@/libs/utils';
 import { ProfileDangerZone } from './ProfileDangerZone';
 import { ProfileIdentity } from './ProfileIdentity';
@@ -36,6 +37,7 @@ const TAB_PREFIX = 'tab-';
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({ currentUser, currentPlan, srsSettings, signInMethods }) => {
   const t = useTranslations('settings');
+  const tNav = useTranslations('shell.nav');
   // The spaced repetition tab only exists when its settings loaded.
   const tabs = useMemo(() => NAV_ITEMS.filter(item => item.id !== 'spaced-repetition' || Boolean(srsSettings)), [srsSettings]);
   const [selected, setSelected] = useState<TabId>('account');
@@ -77,51 +79,60 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ currentUser, currentPl
   );
 
   return (
-    <SettingsPageShell
-      title={t('profile.title')}
-      description={t('profile.description')}
-    >
-      <div className="grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)]">
-        <div role="tablist" aria-label={t('tabsLabel')} aria-orientation="vertical" className="lg:sticky lg:top-8 lg:self-start">
-          <div className="-mx-1 flex gap-1 overflow-x-auto px-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
-            {tabs.map((tab, index) => {
-              const isSelected = current === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  id={`${TAB_PREFIX}${tab.id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  aria-controls={`${tab.id}-panel`}
-                  tabIndex={isSelected ? 0 : -1}
-                  onClick={() => selectTab(tab.id)}
-                  onKeyDown={event => handleTabKeyDown(event, index)}
-                  className={cn(
-                    'flex shrink-0 items-center justify-between gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                    isSelected
-                      ? 'bg-accent text-accent-foreground'
-                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                  )}
-                >
-                  {t(`nav.${tab.labelKey}`)}
-                  {tab.id === 'spaced-repetition' && isSrsDirty && (
-                    <span aria-label={t('profile.unsavedChanges')} className="h-2 w-2 rounded-full bg-primary" />
-                  )}
-                </button>
-              );
-            })}
+    <>
+      <div className="bg-background px-4 pt-2 md:hidden">
+        <PhoneBreadcrumb
+          className="mb-1"
+          items={[{ label: tNav('dashboard'), href: '/dashboard' }]}
+          current={tNav('profile')}
+        />
+      </div>
+      <SettingsPageShell
+        title={t('profile.title')}
+        description={t('profile.description')}
+      >
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[13rem_minmax(0,1fr)]">
+          <div role="tablist" aria-label={t('tabsLabel')} aria-orientation="vertical" className="max-lg:min-w-0 lg:sticky lg:top-8 lg:self-start">
+            <div className="-mx-1 flex gap-1 overflow-x-auto px-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
+              {tabs.map((tab, index) => {
+                const isSelected = current === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    id={`${TAB_PREFIX}${tab.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    aria-controls={`${tab.id}-panel`}
+                    tabIndex={isSelected ? 0 : -1}
+                    onClick={() => selectTab(tab.id)}
+                    onKeyDown={event => handleTabKeyDown(event, index)}
+                    className={cn(
+                      'flex shrink-0 items-center justify-between gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:min-h-11 max-md:px-4',
+                      isSelected
+                        ? 'bg-accent text-accent-foreground'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                    )}
+                  >
+                    {t(`nav.${tab.labelKey}`)}
+                    {tab.id === 'spaced-repetition' && isSrsDirty && (
+                      <span aria-label={t('profile.unsavedChanges')} className="h-2 w-2 rounded-full bg-primary" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="min-w-0">
+            {panel('account', <ProfileIdentity currentUser={currentUser} currentPlan={currentPlan} />)}
+            {srsSettings && panel('spaced-repetition', <SrsDefaultsSection settings={srsSettings} onDirtyChange={setIsSrsDirty} />)}
+            {panel('security', <ProfileSecurity signInMethods={signInMethods} />)}
+            {panel('plan', <ProfilePlan role={currentUser?.role ?? ''} currentPlan={currentPlan} />)}
+            {panel('danger', <ProfileDangerZone />)}
           </div>
         </div>
-
-        <div className="min-w-0">
-          {panel('account', <ProfileIdentity currentUser={currentUser} currentPlan={currentPlan} />)}
-          {srsSettings && panel('spaced-repetition', <SrsDefaultsSection settings={srsSettings} onDirtyChange={setIsSrsDirty} />)}
-          {panel('security', <ProfileSecurity signInMethods={signInMethods} />)}
-          {panel('plan', <ProfilePlan role={currentUser?.role ?? ''} currentPlan={currentPlan} />)}
-          {panel('danger', <ProfileDangerZone />)}
-        </div>
-      </div>
-    </SettingsPageShell>
+      </SettingsPageShell>
+    </>
   );
 };

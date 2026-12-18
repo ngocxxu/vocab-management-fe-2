@@ -42,3 +42,5 @@ export type ApiKeyTableRowProps = {
   apiKey: TApiKey;
   onDelete: (id: string) => void;
 };
+
+export type ApiKeyCardProps = ApiKeyTableRowProps;

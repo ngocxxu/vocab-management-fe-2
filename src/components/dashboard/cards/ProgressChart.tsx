@@ -10,7 +10,7 @@ import { curveMonotoneX } from 'd3-shape';
 import { useLocale, useTranslations } from 'next-intl';
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ResponsiveSelect } from '@/shared/ui/responsive-select';
 import { renderChartTooltipBody } from '@/components/shared/ChartTooltipBody';
 
 const formatDate = (dateString: string, locale: string): string => {
@@ -33,17 +33,16 @@ export const ProgressChart: React.FC<ProgressChartProps> = ({ data }) => {
               <CardTitle className="text-xl font-bold text-foreground">{t('progress.title')}</CardTitle>
               <p className="text-sm text-muted-foreground">{t('progress.subtitle')}</p>
             </div>
-            <Select value="weekly">
-              <SelectTrigger className="h-9 w-[130px] rounded-lg border-border bg-muted/50">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="weekly">{t('progress.weekly')}</SelectItem>
-              </SelectContent>
-            </Select>
+            <ResponsiveSelect
+              value="weekly"
+              onValueChange={() => {}}
+              title={t('progress.weekly')}
+              triggerClassName="h-9 w-[130px] rounded-lg border-border bg-muted/50"
+              options={[{ value: 'weekly', label: t('progress.weekly') }]}
+            />
           </div>
         </CardHeader>
-        <CardContent className="p-6">
+        <CardContent className="p-6 max-md:p-4">
           <div className="flex h-64 items-center justify-center text-muted-foreground">
             {t('noData')}
           </div>
@@ -100,17 +99,16 @@ export const ProgressChart: React.FC<ProgressChartProps> = ({ data }) => {
             <CardTitle className="text-xl font-bold text-foreground">{t('progress.title')}</CardTitle>
             <p className="text-sm text-muted-foreground">{t('progress.subtitle')}</p>
           </div>
-          <Select value="weekly">
-            <SelectTrigger className="h-9 w-[130px] rounded-lg border-border bg-muted/50">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="weekly">{t('progress.weekly')}</SelectItem>
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            value="weekly"
+            onValueChange={() => {}}
+            title={t('progress.weekly')}
+            triggerClassName="h-9 w-[130px] rounded-lg border-border bg-muted/50"
+            options={[{ value: 'weekly', label: t('progress.weekly') }]}
+          />
         </div>
       </CardHeader>
-      <CardContent className="p-6">
+      <CardContent className="p-6 max-md:p-4">
         <Chart
           definition={progressChart}
           height={300}

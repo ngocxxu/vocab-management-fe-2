@@ -7,12 +7,8 @@ import React from 'react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { getFolderLabel, SCOPE_LABEL_KEYS } from '@/components/settings/api-key-labels';
 import { formatCreatedDate } from '@/utils/subject';
-
-// Scope values are sent to the backend as they are; only the label shown in the table is translated.
-const SCOPE_LABEL_KEYS: Record<string, string> = {
-  QUICK_ADD_VOCAB: 'quickAdd',
-};
 
 export const ApiKeyTableRow: React.FC<ApiKeyTableRowProps> = ({ apiKey, onDelete }) => {
   const t = useTranslations('settings.apiKeys');
@@ -34,9 +30,7 @@ export const ApiKeyTableRow: React.FC<ApiKeyTableRowProps> = ({ apiKey, onDelete
         </div>
       </td>
       <td className="px-3 py-3 text-sm text-muted-foreground sm:px-6 sm:py-4">
-        {apiKey.languageFolder
-          ? `${apiKey.languageFolder.name} (${apiKey.languageFolder.sourceLanguageCode} → ${apiKey.languageFolder.targetLanguageCode})`
-          : '—'}
+        {getFolderLabel(apiKey)}
       </td>
       <td className="px-3 py-3 text-sm text-muted-foreground sm:px-6 sm:py-4">
         {formatCreatedDate(apiKey.createdAt, locale)}

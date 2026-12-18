@@ -4,21 +4,10 @@ import { useTranslations } from 'next-intl';
 import { ADMIN_USER_ROLES } from '@/constants/admin';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { ResponsiveSelect } from '@/shared/ui/responsive-select';
+import { useRoleSelectOptions } from '../hooks/useRoleSelectOptions';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { formatAdminUserName } from '../utils/admin-users-query';
-
-/** One option per admin role. Shared by the row role select and the role filter. */
-export function RoleOptions() {
-  const t = useTranslations('admin.users');
-  return (
-    <>
-      {ADMIN_USER_ROLES.map(role => (
-        <SelectItem key={role} value={role}>{t(`roles.${role}`)}</SelectItem>
-      ))}
-    </>
-  );
-}
 
 /**
  * Explains why a row's controls are locked. The admin's own row wins over `hint`. The children ignore the pointer,
@@ -34,9 +23,9 @@ function LockedRow({ isSelf, hint, children }: Readonly<{ isSelf: boolean; hint?
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span className="inline-flex">
+        <span className="inline-flex flex-wrap">
           <span className="pointer-events-none inline-flex">{children}</span>
-          <span className="sr-only">{reason}</span>
+          <span className="not-sr-only w-full pt-1 text-xs text-muted-foreground md:sr-only">{reason}</span>
         </span>
       </TooltipTrigger>
       <TooltipContent>{reason}</TooltipContent>
@@ -65,25 +54,22 @@ export function RoleCell({ user, isSelf, isPending, onChangeRole }: Readonly<{
   onChangeRole: (role: TAdminUserRole) => void;
 }>) {
   const t = useTranslations('admin.users');
+  const roleOptions = useRoleSelectOptions();
   return (
     <LockedRow isSelf={isSelf}>
-      <Select
+      <ResponsiveSelect
         value={user.role}
         disabled={isSelf || isPending}
+        options={roleOptions}
+        aria-label={t('actions.changeRole')}
+        triggerClassName="h-8 w-32 bg-card"
         onValueChange={(value) => {
           const role = ADMIN_USER_ROLES.find(option => option === value);
           if (role && role !== user.role) {
             onChangeRole(role);
           }
         }}
-      >
-        <SelectTrigger className="h-8 w-32 bg-card" aria-label={t('actions.changeRole')}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <RoleOptions />
-        </SelectContent>
-      </Select>
+      />
     </LockedRow>
   );
 }

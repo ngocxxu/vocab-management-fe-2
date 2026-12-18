@@ -38,6 +38,12 @@ Danh sách từ vựng hiển thị các từ trong một thư mục ngôn ngữ
 - Vòng tròn quanh điểm hiện điểm theo phần trăm. Mỗi điểm bằng 10%.
 - `Thành thạo` ở đây nói về một từ. Thẻ của Lặp lại ngắt quãng có trạng thái `Đã thành thạo` riêng. Xem [Lặp lại ngắt quãng](/docs/guide/spaced-repetition).
 
+## Trên điện thoại
+
+- Trên màn hình hẹp hơn 768 px, mỗi từ là một thẻ thay cho bảng. Nút chuyển chế độ xem bị ẩn.
+- Chạm vào thẻ để mở trang `Mục tiêu văn bản` của từ đó.
+- Chạm biểu tượng bút để sửa từ. Biểu tượng thùng rác để xóa.
+
 ## Quy tắc
 
 - Mỗi mục tiêu văn bản cần ít nhất một chủ đề.

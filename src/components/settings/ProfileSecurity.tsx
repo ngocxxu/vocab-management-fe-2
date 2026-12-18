@@ -16,7 +16,7 @@ export const ProfileSecurity: React.FC<TProfileSecurityProps> = ({ signInMethods
   const t = useTranslations('settings.security');
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-md:space-y-4">
       <SignInMethods signInMethods={signInMethods ?? null} />
       <SettingsSection id="security" title={t('title')} description={t('description')}>
         {/* Not wired to the backend yet: shown disabled so it does not look like a working setting. */}

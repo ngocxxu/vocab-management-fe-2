@@ -1,5 +1,6 @@
 import type { VocabListContentProps } from '@/types/vocab-list';
 import { PAGE_CONTAINER_CLASS } from '@/components/shared/page-layout';
+import { cn } from '@/libs/utils';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import {
@@ -26,11 +27,11 @@ const VocabListContent = async ({
 
   return (
     <div className="min-h-screen bg-background">
-      <div className={PAGE_CONTAINER_CLASS}>
-        <Breadcrumb className="mb-6">
+      <div className={cn(PAGE_CONTAINER_CLASS, 'max-md:pt-2')}>
+        <Breadcrumb className="mb-6 max-md:mb-3">
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink asChild>
+              <BreadcrumbLink asChild className="max-md:-my-3 max-md:inline-flex max-md:items-center max-md:py-3">
                 <Link href="/library">{t('library')}</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>

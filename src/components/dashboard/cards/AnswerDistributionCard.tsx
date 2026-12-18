@@ -71,7 +71,7 @@ export const AnswerDistributionCard: React.FC<AnswerDistributionCardProps> = ({ 
       <CardHeader className="pb-4">
         <CardTitle className="text-xl font-bold text-foreground">{t('title')}</CardTitle>
       </CardHeader>
-      <CardContent className="p-6">
+      <CardContent className="p-6 max-md:p-4">
         <div className="flex flex-col items-center">
           <div className="relative h-[320px] w-full">
             <Chart

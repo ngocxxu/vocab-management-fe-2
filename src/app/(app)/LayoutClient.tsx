@@ -8,8 +8,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getLayoutHeaderData } from '@/actions/layout-header';
 import { Header, MobileBottomNav, Sidebar } from '@/components/dashboard';
 import { useTranslations } from 'next-intl';
+import { usePathname } from 'next/navigation';
 import { logger } from '@/libs/Logger';
 import { SocketProvider, useSocket } from '@/providers/SocketProvider';
+
+// Matches /vocab-trainer/<id>/exam and every exam sub-page (multiple-choice, flip-card, ...).
+const EXAM_ROUTE_PATTERN = /\/vocab-trainer\/[^/]+\/exam(?:\/|$)/;
 
 type LayoutClientProps = {
   children: React.ReactNode;
@@ -31,6 +35,7 @@ export function LayoutClient({
   chat,
 }: LayoutClientProps) {
   const t = useTranslations('shell');
+  const pathname = usePathname();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(true);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -134,6 +139,8 @@ export function LayoutClient({
   };
 
   const mainMargin = isDesktop ? (isSidebarExpanded ? 'md:ml-72' : 'md:ml-16') : '';
+  // Exam routes are full screen on phones: no header, no tab bar. The exam screen has its own exit bar.
+  const isExamRoute = EXAM_ROUTE_PATTERN.test(pathname ?? '');
 
   return (
     <SocketProvider user={currentUser}>
@@ -152,24 +159,26 @@ export function LayoutClient({
           isExpanded={isDesktop ? isSidebarExpanded : true}
           user={currentUser}
         />
-        <div className={`ml-0 flex flex-1 flex-col transition-all duration-300 ease-in-out ${mainMargin}`}>
-          <Header
-            onSidebarToggle={toggleSidebar}
-            isSidebarExpanded={isSidebarExpanded}
-            user={currentUser}
-            currentPlan={headerData.currentPlan}
-            allNotifications={headerData.allNotifications}
-            unreadNotifications={headerData.unreadNotifications}
-            unreadCount={headerData.unreadCount}
-            isLoading={isHeaderDataLoading}
-            error={headerDataError ? t('errors.loadNotifications') : null}
-            onNotificationsChanged={() => refreshHeaderData(true)}
-          />
-          <div className="flex-1 overflow-auto bg-background pb-16 md:pb-0">
+        <div className={`ml-0 flex min-w-0 flex-1 flex-col transition-all duration-300 ease-in-out ${mainMargin}`}>
+          <div className={isExamRoute ? 'hidden md:block' : undefined}>
+            <Header
+              onSidebarToggle={toggleSidebar}
+              isSidebarExpanded={isSidebarExpanded}
+              user={currentUser}
+              currentPlan={headerData.currentPlan}
+              allNotifications={headerData.allNotifications}
+              unreadNotifications={headerData.unreadNotifications}
+              unreadCount={headerData.unreadCount}
+              isLoading={isHeaderDataLoading}
+              error={headerDataError ? t('errors.loadNotifications') : null}
+              onNotificationsChanged={() => refreshHeaderData(true)}
+            />
+          </div>
+          <div className={`flex-1 overflow-auto bg-background ${isExamRoute ? '' : 'pb-16 md:pb-0'}`}>
             {children}
           </div>
         </div>
-        <MobileBottomNav user={currentUser} />
+        {!isExamRoute && <MobileBottomNav user={currentUser} />}
       </div>
       {chat}
     </SocketProvider>

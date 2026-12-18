@@ -12,7 +12,7 @@ import {
   FormMessage,
 } from '@/shared/ui/form';
 import { Input } from '@/shared/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { ResponsiveSelect } from '@/shared/ui/responsive-select';
 import { UserRole } from '@/constants/auth';
 import { FSRS_QUESTION_TYPE_OPTIONS, QUESTION_TYPE_OPTIONS } from '@/constants/vocab-trainer';
 import { EQuestionType, ETrainerMode } from '@/enum/vocab-trainer';
@@ -144,40 +144,36 @@ const TrainerBasicInfoForm: React.FC<TrainerBasicInfoFormProps> = ({ userRole, s
           render={({ field }) => (
             <FormItem>
               <FormLabel>{t('trainer.form.questionType')}</FormLabel>
-              <Select
-                onValueChange={(value) => {
-                  if (value === EQuestionType.TRANSLATION_AUDIO && isGuest) {
-                    setUpsellOpen(true);
-                    return;
-                  }
-                  field.onChange(value);
-                  form.clearErrors('questionType');
-                }}
-                value={field.value}
-              >
-                <FormControl>
-                  <SelectTrigger className="mt-1 w-full">
-                    <SelectValue placeholder={t('trainer.form.questionTypePlaceholder')} />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {questionTypeOptions.map(option => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.value === EQuestionType.TRANSLATION_AUDIO && isGuest
-                        ? (
-                            <span className="flex w-full items-center justify-between gap-3">
-                              <span>{t(option.labelKey)}</span>
-                              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 font-sans text-xs font-medium text-muted-foreground">
-                                <Lock size={12} weight="BoldDuotone" />
-                                {t('trainer.form.upgrade')}
-                              </span>
+              <FormControl>
+                <ResponsiveSelect
+                  onValueChange={(value) => {
+                    if (value === EQuestionType.TRANSLATION_AUDIO && isGuest) {
+                      setUpsellOpen(true);
+                      return;
+                    }
+                    field.onChange(value);
+                    form.clearErrors('questionType');
+                  }}
+                  value={field.value}
+                  placeholder={t('trainer.form.questionTypePlaceholder')}
+                  title={t('trainer.form.questionType')}
+                  triggerClassName="mt-1 w-full"
+                  options={questionTypeOptions.map(option => ({
+                    value: option.value,
+                    label: option.value === EQuestionType.TRANSLATION_AUDIO && isGuest
+                      ? (
+                          <span className="flex w-full items-center justify-between gap-3">
+                            <span>{t(option.labelKey)}</span>
+                            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 font-sans text-xs font-medium text-muted-foreground">
+                              <Lock size={12} weight="BoldDuotone" />
+                              {t('trainer.form.upgrade')}
                             </span>
-                          )
-                        : t(option.labelKey)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                          </span>
+                        )
+                      : t(option.labelKey),
+                  }))}
+                />
+              </FormControl>
               <UpsellModal
                 open={upsellOpen}
                 onOpenChange={setUpsellOpen}

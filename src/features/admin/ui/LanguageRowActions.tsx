@@ -28,13 +28,13 @@ export function LanguageRowActions({ language, isPending, onRename, onDelete }: 
         ? (
             <Tooltip>
               <TooltipTrigger asChild>
-                <span className="inline-flex">
+                <span className="inline-flex flex-wrap">
                   <span className="pointer-events-none inline-flex">
                     <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" disabled>
                       {t('delete')}
                     </Button>
                   </span>
-                  <span className="sr-only">{hint}</span>
+                  <span className="not-sr-only w-full pt-1 text-xs text-muted-foreground md:sr-only">{hint}</span>
                 </span>
               </TooltipTrigger>
               <TooltipContent>{hint}</TooltipContent>

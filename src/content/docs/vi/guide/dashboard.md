@@ -53,6 +53,11 @@ Bảng điều khiển cho thấy việc học của bạn đang tiến triển 
 - Mỗi ngày cho biết bạn có bao nhiêu buổi luyện tập trong ngày đó.
 - Lịch cũng hiện tổng số buổi của cả năm.
 
+## Trên điện thoại
+
+- Trên màn hình hẹp hơn 768 px, phần `10 từ khó nhất` hiển thị dạng thẻ thay cho bảng. Mỗi thẻ có từ, nghĩa, tỉ lệ sai và trạng thái.
+- Các tab ngôn ngữ có thể cuộn ngang trong chính hàng tab. Bản thân trang không cuộn ngang.
+
 ## Trang liên quan
 
 - [Bộ luyện tập Cổ điển](/docs/guide/classic-trainer)

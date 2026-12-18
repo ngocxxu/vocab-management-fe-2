@@ -53,14 +53,14 @@ export function ActivityHeatmap({ progress }: TActivityHeatmapProps) {
   );
 
   return (
-    <Card className="flex h-full flex-col overflow-hidden border-0 bg-card shadow-sm">
-      <CardHeader className="pb-4">
-        <CardTitle className="text-xl font-bold text-foreground">{t('title')}</CardTitle>
-        <p className="text-sm text-muted-foreground">
+    <Card className="flex h-full flex-col overflow-hidden border-0 bg-card shadow-sm max-md:h-auto max-md:rounded-xl max-md:border max-md:border-border max-md:py-0">
+      <CardHeader className="pb-4 max-md:gap-1 max-md:pt-4 max-md:pb-3">
+        <CardTitle className="text-xl font-bold text-foreground max-md:text-[15px]">{t('title')}</CardTitle>
+        <p className="text-sm text-muted-foreground max-md:text-[12px]">
           {t('subtitle', { year })}
         </p>
       </CardHeader>
-      <CardContent className="p-6 pt-0">
+      <CardContent className="p-6 pt-0 max-md:px-4 max-md:pb-4">
         <div className="overflow-x-auto text-foreground">
           <ActivityCalendar
             data={activities}

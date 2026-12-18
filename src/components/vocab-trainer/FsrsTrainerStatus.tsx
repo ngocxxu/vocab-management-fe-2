@@ -34,6 +34,22 @@ function Counts({ summary }: Readonly<{ summary: TFsrsReviewSummary }>) {
   );
 }
 
+// The table row and the phone card of one trainer mount together (CSS shows only one), so they share a single in-flight request.
+const inFlightReviewSummaries = new Map<string, Promise<TFsrsReviewSummary>>();
+
+function loadReviewSummary(trainerId: string): Promise<TFsrsReviewSummary> {
+  const existing = inFlightReviewSummaries.get(trainerId);
+  if (existing) {
+    return existing;
+  }
+
+  const request = getReviewSummary(trainerId).finally(() => {
+    inFlightReviewSummaries.delete(trainerId);
+  });
+  inFlightReviewSummaries.set(trainerId, request);
+  return request;
+}
+
 /** What is waiting in a spaced repetition trainer, and how long the cycle still runs. */
 const FsrsTrainerStatus: React.FC<FsrsTrainerStatusProps> = ({ trainer }) => {
   const t = useTranslations('trainer.fsrs');
@@ -44,7 +60,7 @@ const FsrsTrainerStatus: React.FC<FsrsTrainerStatusProps> = ({ trainer }) => {
 
   useEffect(() => {
     let cancelled = false;
-    getReviewSummary(trainer.id)
+    loadReviewSummary(trainer.id)
       .then((result) => {
         if (!cancelled) {
           setSummary(result);

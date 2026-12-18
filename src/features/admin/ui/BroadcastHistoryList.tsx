@@ -4,6 +4,9 @@ import type { TBroadcastHistoryItem } from '@/types/admin';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/shared/ui/button';
+import { DataTableRowCard } from '@/components/shared/DataTableRowCard';
+import { RowCardSelect } from '@/components/shared/RowCardSelect';
+import { getRowCardCell, getRowCardFields } from '@/components/shared/row-card-cells';
 import { ConfirmDeleteDialog } from '@/shared/ui/ConfirmDeleteDialog';
 import { DataTable } from '@/shared/ui/table';
 import { useAdminBroadcastActions } from '../hooks/useAdminBroadcastActions';
@@ -34,7 +37,22 @@ export function BroadcastHistoryList({ broadcasts }: TBroadcastHistoryListProps)
 
       {broadcasts.length === 0
         ? <p className="text-sm text-muted-foreground">{t('history.empty')}</p>
-        : <DataTable columns={columns} data={broadcasts} showSearch={false} showPagination={false} />}
+        : (
+            <DataTable
+              columns={columns}
+              data={broadcasts}
+              showSearch={false}
+              showPagination={false}
+              renderCard={row => (
+                <DataTableRowCard
+                  leading={<RowCardSelect row={row} />}
+                  title={getRowCardCell(row, 'message')}
+                  fields={getRowCardFields(row, ['priority', 'recipientCount', 'expiresAt', 'status'])}
+                  actions={getRowCardCell(row, 'actions')}
+                />
+              )}
+            />
+          )}
 
       {deleteTarget && (
         <ConfirmDeleteDialog
