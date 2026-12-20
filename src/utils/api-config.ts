@@ -405,7 +405,7 @@ export const API_METHODS = {
     markRead: () => ({ endpoint: API_ENDPOINTS.chatRead }),
   },
   config: {
-    getSystem: (key: string) => ({ endpoint: `${API_ENDPOINTS.config}/system/${key}` }),
+    getSystems: (keys: readonly string[]) => ({ endpoint: `${API_ENDPOINTS.config}/system?${buildQueryString({ keys: keys.join(',') })}` }),
     setSystem: (key: string, value: string) => ({ endpoint: `${API_ENDPOINTS.config}/system/${key}`, data: { value } }),
     deleteSystem: (key: string) => ({ endpoint: `${API_ENDPOINTS.config}/system/${key}` }),
     listModels: (provider: string, kind: string) => ({ endpoint: `${API_ENDPOINTS.config}/ai-models?${buildQueryString({ provider, kind })}` }),

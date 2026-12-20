@@ -2,6 +2,7 @@ import { AdminSystemPanel, getAdminSystemPageData } from '@/features/admin';
 import { verifyUser } from '@/actions';
 import { logger } from '@/libs/Logger';
 import { getExpiredSessionRedirect, isUnauthorizedError } from '@/utils/auth-error';
+import { BackendRequestError } from '@/utils/backend-request-error';
 import { getTranslations } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 
@@ -23,8 +24,15 @@ export default async function AdminSystemPage() {
     }
 
     logger.error('Failed to load admin system settings:', { error });
+
+    // The page reads several settings at once, so a burst can hit the rate limit. Say so instead of a generic error.
+    if (error instanceof BackendRequestError && error.statusCode === 429) {
+      const tErrors = await getTranslations('errors');
+      return <p role="alert" className="text-destructive">{tErrors('status.tooManyRequests')}</p>;
+    }
+
     const t = await getTranslations('admin.system');
 
-    return <p className="text-destructive">{t('loadError')}</p>;
+    return <p role="alert" className="text-destructive">{t('loadError')}</p>;
   }
 }

@@ -816,7 +816,17 @@
       "updating": "Đang cập nhật...",
       "validating": "Đang kiểm tra...",
       "updateVocab": "Cập nhật từ vựng",
-      "addVocab": "Thêm từ vựng"
+      "addVocab": "Thêm từ vựng",
+      "aiPreviewTitle": "Gợi ý AI cho mục {n}",
+      "aiPreviewApply": "Áp dụng tất cả",
+      "aiPreviewDismiss": "Bỏ qua",
+      "aiPreviewTargetText": "Từ đích",
+      "aiPreviewWordType": "Loại từ",
+      "aiPreviewSourceExplanation": "Giải thích (nguồn)",
+      "aiPreviewTargetExplanation": "Giải thích (đích)",
+      "aiPreviewExample": "Ví dụ",
+      "aiPreviewElsewhere": "Có gợi ý AI đang chờ ở mục {n}.",
+      "aiPreviewGoTo": "Tới mục {n}"
     },
     "languageForm": {
       "source": "Nguồn",
@@ -831,7 +841,8 @@
       "title": "Mục tiêu văn bản",
       "addTarget": "Thêm mục tiêu",
       "vocabN": "Từ {n}",
-      "removeTarget": "Xóa mục tiêu"
+      "removeTarget": "Xóa mục tiêu",
+      "aiSuggestion": "AI gợi ý"
     },
     "textTargetForm": {
       "targetText": "Văn bản đích",
@@ -980,7 +991,8 @@
       "signIn": "Đăng nhập",
       "getStarted": "Bắt đầu",
       "languageLabel": "Ngôn ngữ",
-      "docs": "Tài liệu"
+      "docs": "Tài liệu",
+      "menu": "Menu"
     },
     "hero": {
       "badge": "Quản lý từ vựng chuyên nghiệp",
@@ -1131,11 +1143,16 @@
       "send": "Gửi tin nhắn"
     },
     "confirm": {
-      "title": "Cần xác nhận hành động",
-      "about": "Trợ lý AI sắp thực hiện: ",
-      "countdown": "Sẽ xác nhận hành động sau {seconds}s…",
-      "confirm": "Xác nhận ngay",
-      "cancel": "Hủy"
+      "title": "Xác nhận hành động này?",
+      "intro": "Trợ lý AI muốn thực hiện:",
+      "countdown": "Nếu không làm gì, sẽ hủy sau {seconds}s.",
+      "confirm": "Xác nhận",
+      "cancel": "Hủy",
+      "details": "Chi tiết",
+      "unknownAction": "Thay đổi dữ liệu của bạn.",
+      "actions": {
+        "create_trainer_session": "Tạo bộ luyện mới: {name} ({questionType, select, FLIP_CARD {câu hỏi lật thẻ} FILL_IN_THE_BLANK {câu điền từ} MULTIPLE_CHOICE {câu trắc nghiệm} other {câu hỏi}}, {useWeakVocabs, select, true {dùng tối đa {weakVocabLimit} từ yếu} other {không dùng từ yếu}})."
+      }
     },
     "message": {
       "sending": "Đang gửi",

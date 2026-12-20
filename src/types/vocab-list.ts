@@ -206,6 +206,8 @@ export type TextTargetTabsProps = {
   initialLanguagesData?: import('@/types').ResponseAPI<import('@/types').TLanguage[]>;
   initialWordTypesData?: import('@/types/word-type').TWordTypeResponse;
   userRole?: string;
+  // Index of the target that has an unapplied AI suggestion. Shows a badge in the sidebar.
+  aiPreviewTargetIndex?: number | null;
 };
 
 export type WordTypeItem = {

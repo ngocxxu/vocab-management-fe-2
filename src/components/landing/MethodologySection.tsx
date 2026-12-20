@@ -8,8 +8,8 @@ export default function MethodologySection() {
   const t = useTranslations('landing.methodology');
 
   return (
-    <section id="methodology" className="py-20">
-      <div className="container mx-auto max-w-7xl">
+    <section id="methodology" className="scroll-mt-20 py-20">
+      <div className="container mx-auto max-w-7xl px-4">
         <div className="mt-12 grid gap-12 lg:grid-cols-2">
           <div className="space-y-8">
             <h2 className="text-3xl font-bold text-foreground sm:text-4xl">

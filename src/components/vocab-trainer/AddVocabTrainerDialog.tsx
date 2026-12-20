@@ -200,7 +200,7 @@ const AddVocabTrainerDialog: React.FC<AddVocabTrainerDialogProps> = ({
         </DialogHeader>
 
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 overflow-y-auto p-6 max-md:p-4 lg:grid-cols-[minmax(0,380px)_1fr]">
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-6">
             <TrainerBasicInfoForm userRole={userRole} selectedWords={selectedWordBadges} editMode={editMode} srsDefaults={srsDefaults} />
           </div>
           <div className="min-w-0 space-y-6">
