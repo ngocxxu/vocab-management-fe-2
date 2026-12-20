@@ -17,6 +17,8 @@ import {
   FormMessage,
 } from '@/shared/ui/form';
 import { SelectToggle } from '@/components/shared/SelectToggle';
+import { DataTableRowCard } from '@/components/shared/DataTableRowCard';
+import { getRowCardCell, getRowCardFields } from '@/components/shared/row-card-cells';
 import { DataTable } from '@/shared/ui/table';
 import { useLocalPagination, useVocabSelection } from '@/hooks';
 import { getRandomVocabsForSelection } from '@/actions';
@@ -358,6 +360,13 @@ const VocabSelectionForm: React.FC<VocabSelectionFormProps> = ({
                 searchPlaceholder={t('searchPlaceholder')}
                 showSearch={false}
                 showPagination={true}
+                renderCard={row => (
+                  <DataTableRowCard
+                    leading={getRowCardCell(row, 'select')}
+                    title={getRowCardCell(row, 'textSource')}
+                    fields={getRowCardFields(row, ['textTargets', 'status'])}
+                  />
+                )}
                 pageSize={pagination.pageSize}
                 manualPagination={true}
                 manualSorting={true}

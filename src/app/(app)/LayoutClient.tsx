@@ -116,6 +116,20 @@ export function LayoutClient({
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // On phones the on-screen keyboard can cover the focused field.
+  // Scroll it to the centre after focus, once the keyboard has opened.
+  useEffect(() => {
+    const handleFocusIn = (event: FocusEvent) => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) {
+        return;
+      }
+      globalThis.setTimeout(() => target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350);
+    };
+    document.addEventListener('focusin', handleFocusIn);
+    return () => document.removeEventListener('focusin', handleFocusIn);
+  }, []);
+
   useEffect(() => {
     void refreshHeaderData();
   }, [refreshHeaderData]);
