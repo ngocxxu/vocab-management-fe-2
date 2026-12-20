@@ -185,7 +185,7 @@ const AddVocabTrainerDialog: React.FC<AddVocabTrainerDialogProps> = ({
             </Button>
           )}
           <div className="min-w-0 flex-1 max-md:text-center">
-            <DialogTitle className="max-md:truncate max-md:text-[17px] max-md:leading-tight">{editMode ? t('editTitle') : t('createTitle')}</DialogTitle>
+            <DialogTitle className="max-md:text-[17px] max-md:leading-tight max-md:text-balance">{editMode ? t('editTitle') : t('createTitle')}</DialogTitle>
             <DialogDescription className="max-md:sr-only">
               {editMode
                 ? t('editDescription')

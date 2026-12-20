@@ -145,7 +145,7 @@ export function LayoutClient({
   return (
     <SocketProvider user={currentUser}>
       <NotificationSocketListener onNotification={handleSocketNotification} />
-      <div className="flex h-screen bg-background">
+      <div className="flex h-dvh bg-background">
         {isSidebarOpen && (
           <div
             className="fixed inset-0 z-30 bg-foreground/50 md:hidden"
@@ -160,7 +160,8 @@ export function LayoutClient({
           user={currentUser}
         />
         <div className={`ml-0 flex min-w-0 flex-1 flex-col transition-all duration-300 ease-in-out ${mainMargin}`}>
-          <div className={isExamRoute ? 'hidden md:block' : undefined}>
+          {/* Phone: keep the header below the iOS status bar (viewport-fit=cover). */}
+          <div className={isExamRoute ? 'hidden md:block' : 'pt-status-bar md:pt-0'}>
             <Header
               onSidebarToggle={toggleSidebar}
               isSidebarExpanded={isSidebarExpanded}
@@ -174,7 +175,7 @@ export function LayoutClient({
               onNotificationsChanged={() => refreshHeaderData(true)}
             />
           </div>
-          <div className={`flex-1 overflow-auto overscroll-contain bg-background ${isExamRoute ? '' : 'pb-16 md:pb-0'}`}>
+          <div className={`flex-1 overflow-auto overscroll-contain bg-background ${isExamRoute ? '' : 'pb-mobile-nav md:pb-0'}`}>
             {children}
           </div>
         </div>
