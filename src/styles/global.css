@@ -254,6 +254,11 @@
   padding-top: env(safe-area-inset-top);
 }
 
+/* Phone scroll area bottom padding: clears the fixed tab bar (about 56px plus its home-indicator inset). */
+@utility pb-mobile-nav {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+
 @utility pt-sheet-header-safe {
   padding-top: calc(0.5rem + env(safe-area-inset-top));
 }

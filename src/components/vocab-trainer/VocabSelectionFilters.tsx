@@ -150,7 +150,7 @@ const VocabSelectionFilters: React.FC<VocabSelectionFiltersProps> = ({
               onClick={onRandomize}
               disabled={isRandomizeDisabled}
               className={cn(
-                'mr-0.5 h-8 shrink-0 rounded-md bg-primary/15 text-sm font-medium text-primary hover:bg-primary/25 hover:text-primary',
+                'mr-0.5 h-8 shrink-0 rounded-md bg-primary/15 text-sm font-medium text-primary hover:bg-primary/25 hover:text-primary max-sm:flex-1',
                 'disabled:opacity-50 sm:min-w-[132px]',
               )}
             >

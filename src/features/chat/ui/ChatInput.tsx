@@ -95,7 +95,7 @@ export function ChatInput() {
           rows={1}
           maxLength={MAX_CHARS}
           className={cn(
-            'flex-1 resize-none bg-transparent py-2 text-sm text-foreground placeholder:text-muted-foreground',
+            'min-w-0 flex-1 resize-none bg-transparent py-2 text-sm text-foreground placeholder:text-muted-foreground',
             'max-h-28 overflow-y-auto outline-none mb-1.5',
             state.isQueued && 'opacity-50',
           )}
