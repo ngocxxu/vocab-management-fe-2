@@ -17,7 +17,7 @@ export default function LandingFeatures() {
   const t = useTranslations('landing.features');
 
   return (
-    <section id="features" className="border-t border-border/80 bg-muted/50 py-20 dark:bg-muted/20">
+    <section id="features" className="scroll-mt-20 border-t border-border/80 bg-muted/50 py-20 dark:bg-muted/20">
       <div className="container mx-auto px-4">
         <div className="mx-auto max-w-2xl text-center 2xl:max-w-4xl">
           <h2 className="font-sans text-2xl font-bold tracking-tight text-foreground sm:text-3xl 2xl:text-[4rem] 2xl:leading-tight">
@@ -28,9 +28,9 @@ export default function LandingFeatures() {
           </p>
         </div>
 
-        <div className="mx-auto mt-12 grid max-w-5xl grid-cols-3 gap-8 2xl:max-w-7xl">
-          <Card className="col-span-2 rounded-xl border border-border bg-card shadow-sm 2xl:p-6">
-            <CardHeader className="flex flex-row flex-wrap gap-x-10 gap-y-4 md:flex-nowrap md:gap-x-12">
+        <div className="mx-auto mt-12 grid max-w-5xl grid-cols-1 gap-8 lg:grid-cols-3 2xl:max-w-7xl">
+          <Card className="rounded-xl border border-border bg-card shadow-sm lg:col-span-2 2xl:p-6">
+            <CardHeader className="flex flex-col gap-y-4 md:flex-row md:flex-nowrap md:gap-x-12">
               <div className="min-w-0 flex-1 md:min-w-[45%]">
                 <div className="relative mb-4 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-primary/15">
                   <Folder
@@ -65,7 +65,7 @@ export default function LandingFeatures() {
                     <span className="text-foreground">→</span>
                     <span className="text-lg leading-none 2xl:text-xl">{to}</span>
                     <span
-                      className={`ml-auto font-sans text-sm 2xl:text-lg ${active ? 'font-semibold text-foreground' : 'font-normal text-foreground'}`}
+                      className={`ml-auto min-w-0 font-sans text-sm 2xl:text-lg ${active ? 'font-semibold text-foreground' : 'font-normal text-foreground'}`}
                     >
                       {label}
                     </span>
@@ -134,7 +134,7 @@ export default function LandingFeatures() {
             </CardHeader>
           </Card>
 
-          <Card className="col-span-2 rounded-xl border border-border bg-card p-6 shadow-sm 2xl:p-6 2xl:px-10">
+          <Card className="rounded-xl border border-border bg-card p-6 shadow-sm md:col-span-2 2xl:p-6 2xl:px-10">
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
               <div className="space-y-4">
                 <div className="relative flex h-12 w-12 items-center justify-center rounded-full bg-primary shadow-md">

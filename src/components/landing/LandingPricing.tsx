@@ -14,7 +14,7 @@ export default function LandingPricing({
   return (
     <section
       id="pricing"
-      className="border-t border-border/80 bg-muted/50 py-20 dark:bg-background"
+      className="scroll-mt-20 border-t border-border/80 bg-muted/50 py-20 dark:bg-background"
     >
       <div className="container mx-auto max-w-[1600px] px-4">
         <div className="mx-auto max-w-2xl text-center">

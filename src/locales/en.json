@@ -816,7 +816,17 @@
       "updating": "Updating...",
       "validating": "Validating...",
       "updateVocab": "Update Vocabulary",
-      "addVocab": "Add Vocabulary"
+      "addVocab": "Add Vocabulary",
+      "aiPreviewTitle": "AI suggestion for target {n}",
+      "aiPreviewApply": "Apply all",
+      "aiPreviewDismiss": "Dismiss",
+      "aiPreviewTargetText": "Target text",
+      "aiPreviewWordType": "Word type",
+      "aiPreviewSourceExplanation": "Explanation (source)",
+      "aiPreviewTargetExplanation": "Explanation (target)",
+      "aiPreviewExample": "Example",
+      "aiPreviewElsewhere": "An AI suggestion is waiting on target {n}.",
+      "aiPreviewGoTo": "Go to target {n}"
     },
     "languageForm": {
       "source": "Source",
@@ -831,7 +841,8 @@
       "title": "Text Targets",
       "addTarget": "Add Target",
       "vocabN": "Vocab {n}",
-      "removeTarget": "Remove target"
+      "removeTarget": "Remove target",
+      "aiSuggestion": "AI suggestion"
     },
     "textTargetForm": {
       "targetText": "Target Text",
@@ -980,7 +991,8 @@
       "signIn": "Sign In",
       "getStarted": "Get Started",
       "languageLabel": "Language",
-      "docs": "Docs"
+      "docs": "Docs",
+      "menu": "Menu"
     },
     "hero": {
       "badge": "Professional vocabulary management",
@@ -1131,11 +1143,16 @@
       "send": "Send message"
     },
     "confirm": {
-      "title": "Action Confirmation Required",
-      "about": "The AI is about to perform: ",
-      "countdown": "Confirming action in {seconds}s…",
-      "confirm": "Confirm Now",
-      "cancel": "Cancel"
+      "title": "Confirm this action?",
+      "intro": "The AI wants to do this:",
+      "countdown": "If you do nothing, this is cancelled in {seconds}s.",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "details": "Details",
+      "unknownAction": "Make a change in your account.",
+      "actions": {
+        "create_trainer_session": "Create a new practice session: {name} ({questionType, select, FLIP_CARD {flip-card questions} FILL_IN_THE_BLANK {fill-in-the-blank questions} MULTIPLE_CHOICE {multiple-choice questions} other {questions}}, {useWeakVocabs, select, true {using up to {weakVocabLimit} weak words} other {no weak words}})."
+      }
     },
     "message": {
       "sending": "Sending",

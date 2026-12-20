@@ -174,7 +174,7 @@ export function LayoutClient({
               onNotificationsChanged={() => refreshHeaderData(true)}
             />
           </div>
-          <div className={`flex-1 overflow-auto bg-background ${isExamRoute ? '' : 'pb-16 md:pb-0'}`}>
+          <div className={`flex-1 overflow-auto overscroll-contain bg-background ${isExamRoute ? '' : 'pb-16 md:pb-0'}`}>
             {children}
           </div>
         </div>

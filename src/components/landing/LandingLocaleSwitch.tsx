@@ -32,7 +32,7 @@ export default function LandingLocaleSwitch() {
           aria-pressed={locale === currentLocale}
           onClick={() => handleSelect(locale)}
           className={cn(
-            'rounded-md px-2.5 py-1 text-xs font-semibold tracking-wide uppercase transition-colors disabled:opacity-60',
+            'rounded-md px-2 py-1 text-xs font-semibold tracking-wide whitespace-nowrap uppercase transition-colors disabled:opacity-60 sm:px-2.5',
             locale === currentLocale
               ? 'bg-primary text-primary-foreground'
               : 'text-muted-foreground hover:text-foreground',

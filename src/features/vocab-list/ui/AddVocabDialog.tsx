@@ -3,7 +3,7 @@
 import type { AddVocabDialogProps } from '@/types/vocab-list';
 import { MagicStick, RefreshCircle } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PremiumFeatureGate } from '@/components/premium';
 import { UserRole } from '@/constants/auth';
 import { useIsBelowMd } from '@/hooks/useIsBelowMd';
@@ -18,7 +18,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/shared/ui/dialog';
-import { useAIGenerate } from '../hooks/useAIGenerate';
+import type { TGeneratedResult } from '../hooks/useAIGenerate';
+import { applyGeneratedResult, useAIGenerate } from '../hooks/useAIGenerate';
+import AiPreviewCard from './AiPreviewCard';
 import VocabLanguageForm from './VocabLanguageForm';
 import TextTargetTabs from './TextTargetTabs';
 
@@ -60,6 +62,8 @@ const AddVocabDialog: React.FC<AddVocabDialogProps> = ({
   const t = useTranslations('vocabList.addDialog');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
+  // AI result waiting for the user to apply it. Nothing is written to the form before that.
+  const [aiPreview, setAiPreview] = useState<{ targetIndex: number; result: TGeneratedResult } | null>(null);
   const isBelowMd = useIsBelowMd();
   // Form and relation drafts as JSON when the dialog opened. Changes are compared with this snapshot.
   const openSnapshotRef = useRef<string | null>(null);
@@ -73,7 +77,7 @@ const AddVocabDialog: React.FC<AddVocabDialogProps> = ({
 
   const hasUnsavedChanges = () => {
     const snapshot = openSnapshotRef.current;
-    return snapshot !== null && currentSnapshot !== snapshot;
+    return aiPreview !== null || (snapshot !== null && currentSnapshot !== snapshot);
   };
 
   const activeTargetIndex = Math.min(
@@ -81,7 +85,10 @@ const AddVocabDialog: React.FC<AddVocabDialogProps> = ({
     formData.textTargets.length - 1,
   );
   const activeTarget = formData.textTargets[activeTargetIndex];
-  const { isGenerating, isCooldownActive, cooldownRemaining, handleGenerateAI } = useAIGenerate({
+  const handleAiResult = useCallback((result: TGeneratedResult, targetIndex: number) => {
+    setAiPreview({ targetIndex, result });
+  }, []);
+  const { isGenerating, isCooldownActive, cooldownRemaining, handleGenerateAI, cancel: cancelAiGenerate } = useAIGenerate({
     textSource: formData.textSource,
     sourceLanguageCode: formData.sourceLanguageCode,
     targetLanguageCode: formData.targetLanguageCode,
@@ -90,7 +97,32 @@ const AddVocabDialog: React.FC<AddVocabDialogProps> = ({
     onInputChange,
     onExampleChange,
     onAddExample,
+    onResult: handleAiResult,
   });
+
+  const handleApplyAiPreview = () => {
+    if (!aiPreview) {
+      return;
+    }
+    const previewTarget = formData.textTargets[aiPreview.targetIndex];
+    applyGeneratedResult(aiPreview.result, aiPreview.targetIndex, {
+      hasExamples: (previewTarget?.vocabExamples.length ?? 0) > 0,
+      onInputChange,
+      onExampleChange,
+      onAddExample,
+    });
+    setAiPreview(null);
+  };
+
+  const previewWordTypeName = aiPreview
+    ? (initialWordTypesData?.items.find(wt => wt.id === aiPreview.result.wordTypeId)?.name ?? '')
+    : '';
+
+  // Removing a target shifts the indexes after it, so a pending suggestion could land on the wrong target. Drop it.
+  const handleRemoveTextTarget = (index: number) => {
+    setAiPreview(null);
+    onRemoveTextTarget(index);
+  };
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
@@ -102,6 +134,9 @@ const AddVocabDialog: React.FC<AddVocabDialogProps> = ({
   };
 
   const closeNow = () => {
+    // Stop any AI request still running, so its result cannot show up in the next form.
+    cancelAiGenerate();
+    setAiPreview(null);
     onReset();
     onActiveTabChange('0');
     setOpen(false);
@@ -211,10 +246,11 @@ const AddVocabDialog: React.FC<AddVocabDialogProps> = ({
                   <TextTargetTabs
                     variant="sidebar"
                     initialWordTypesData={initialWordTypesData}
+                    aiPreviewTargetIndex={aiPreview?.targetIndex ?? null}
                     textTargets={formData.textTargets}
                     activeTab={activeTab}
                     onActiveTabChange={onActiveTabChange}
-                    onRemoveTextTarget={onRemoveTextTarget}
+                    onRemoveTextTarget={handleRemoveTextTarget}
                     userRole={userRole}
                   />
                 </div>
@@ -272,6 +308,29 @@ const AddVocabDialog: React.FC<AddVocabDialogProps> = ({
                       )}
                 </div>
                 <div className="p-4">
+                  {aiPreview && aiPreview.targetIndex !== activeTargetIndex && (
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed px-4 py-2 text-sm">
+                      <span>{t('aiPreviewElsewhere', { n: aiPreview.targetIndex + 1 })}</span>
+                      <Button
+                        type="button"
+                        variant="link"
+                        size="sm"
+                        className="h-auto p-0"
+                        onClick={() => onActiveTabChange(String(aiPreview.targetIndex))}
+                      >
+                        {t('aiPreviewGoTo', { n: aiPreview.targetIndex + 1 })}
+                      </Button>
+                    </div>
+                  )}
+                  {aiPreview && aiPreview.targetIndex === activeTargetIndex && (
+                    <AiPreviewCard
+                      result={aiPreview.result}
+                      targetNumber={aiPreview.targetIndex + 1}
+                      wordTypeName={previewWordTypeName}
+                      onApply={handleApplyAiPreview}
+                      onDismiss={() => setAiPreview(null)}
+                    />
+                  )}
                   <TextTargetTabs
                     variant="content"
                     initialLanguagesData={initialLanguagesData}

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BackendRequestError } from '@/utils/backend-request-error';
 import { readAiSettings } from './getAdminSystemPageData';
 
-const configApi = vi.hoisted(() => ({ getSystem: vi.fn() }));
+const configApi = vi.hoisted(() => ({ getSystems: vi.fn() }));
 
 vi.mock('@/utils/server-api', () => ({ configApi, cacheApi: {} }));
 
@@ -21,11 +21,12 @@ describe('readAiSettings', () => {
     vi.clearAllMocks();
   });
 
-  it('returns the stored value of each of the six keys', async () => {
-    configApi.getSystem.mockImplementation(async (key: keyof typeof STORED) => ({ key, value: STORED[key] }));
+  it('reads all six keys in one call and returns each stored value', async () => {
+    configApi.getSystems.mockResolvedValue({ ...STORED });
 
     const settings = await readAiSettings();
 
+    expect(configApi.getSystems).toHaveBeenCalledTimes(1);
     expect(settings).toEqual({
       'ai.provider': 'cloudflare',
       'ai.model': '@cf/qwen/qwen3-30b-a3b-fp8',
@@ -37,7 +38,7 @@ describe('readAiSettings', () => {
   });
 
   it('reads a key the BE does not have as unset, so the env default applies', async () => {
-    configApi.getSystem.mockRejectedValue(new BackendRequestError('Not Found', 404, {}));
+    configApi.getSystems.mockResolvedValue({ 'ai.provider': null, 'ai.model': null, 'ai.chat.provider': null, 'ai.chat.model': null, 'ai.audio.provider': null, 'ai.audio.model': null });
 
     const settings = await readAiSettings();
 
@@ -51,14 +52,14 @@ describe('readAiSettings', () => {
     });
   });
 
-  it('rethrows any failure other than a missing key', async () => {
-    configApi.getSystem.mockRejectedValue(new BackendRequestError('Internal Server Error', 500, {}));
+  it('rethrows a failed request', async () => {
+    configApi.getSystems.mockRejectedValue(new BackendRequestError('Internal Server Error', 500, {}));
 
     await expect(readAiSettings()).rejects.toThrow('Internal Server Error');
   });
 
   it('reads a stored value that is not a string as unset', async () => {
-    configApi.getSystem.mockResolvedValue({ key: 'ai.chat.model', value: 42 });
+    configApi.getSystems.mockResolvedValue({ 'ai.chat.model': 42 });
 
     const settings = await readAiSettings();
 

@@ -51,11 +51,36 @@ function DialogOverlay({
 // Sheet look and safe-area handling copied from drawer.tsx (side: bottom).
 // `max-md:!max-w-none` uses ! because callers pass sm:max-w-* classes.
 // eslint-disable-next-line react-refresh/only-export-components -- shared with alert-dialog.tsx
-export const MOBILE_SHEET_CLASSES = 'max-md:top-auto max-md:right-0 max-md:bottom-0 max-md:left-0 max-md:translate-x-0 max-md:translate-y-0 max-md:w-full max-md:!max-w-none max-md:max-h-[90dvh] max-md:overflow-y-auto max-md:rounded-t-2xl max-md:rounded-b-none max-md:border-t max-md:pb-sheet-safe max-md:data-[state=closed]:slide-out-to-bottom max-md:data-[state=open]:slide-in-from-bottom';
+// --sheet-keyboard-offset is set by useKeyboardSheetOffset while the on-screen keyboard covers the bottom.
+export const MOBILE_SHEET_CLASSES = 'max-md:top-auto max-md:right-0 max-md:bottom-[var(--sheet-keyboard-offset,0px)] max-md:left-0 max-md:translate-x-0 max-md:translate-y-0 max-md:w-full max-md:!max-w-none max-md:max-h-[90dvh] max-md:overflow-y-auto max-md:rounded-t-2xl max-md:rounded-b-none max-md:border-t max-md:pb-sheet-safe max-md:data-[state=closed]:slide-out-to-bottom max-md:data-[state=open]:slide-in-from-bottom';
 
 // Below md the opt-in `mobileFullScreen` variant covers the whole viewport like a page.
 // No radius, border or gap to the edges. The caller owns the padding and the top bar.
 const MOBILE_FULL_SCREEN_CLASSES = 'max-md:top-0 max-md:right-0 max-md:bottom-0 max-md:left-0 max-md:h-dvh max-md:!max-h-none max-md:w-full max-md:!max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:border-0';
+
+// iOS does not resize the layout viewport for the keyboard, so a fixed bottom sheet stays under it.
+// The visual viewport shrinks instead; lift the sheet by the overlap.
+function useKeyboardSheetOffset(enabled: boolean) {
+  React.useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!enabled || !viewport) {
+      return;
+    }
+    const root = document.documentElement;
+    const update = () => {
+      const overlap = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+      root.style.setProperty('--sheet-keyboard-offset', `${overlap}px`);
+    };
+    update();
+    viewport.addEventListener('resize', update);
+    viewport.addEventListener('scroll', update);
+    return () => {
+      viewport.removeEventListener('resize', update);
+      viewport.removeEventListener('scroll', update);
+      root.style.removeProperty('--sheet-keyboard-offset');
+    };
+  }, [enabled]);
+}
 
 function DialogContent({
   className,
@@ -69,6 +94,7 @@ function DialogContent({
   mobileSheet?: boolean;
   mobileFullScreen?: boolean;
 }) {
+  useKeyboardSheetOffset(mobileSheet);
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />

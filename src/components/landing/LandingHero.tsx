@@ -68,7 +68,7 @@ export default function LandingHero() {
             </div>
           </div>
           <div className="flex min-h-[400px] 2xl:min-h-[480px]">
-            <aside className="w-52 shrink-0 bg-muted/40 p-4 2xl:w-60 2xl:p-5">
+            <aside className="hidden w-52 shrink-0 bg-muted/40 p-4 md:block 2xl:w-60 2xl:p-5">
               <Skeleton className="mb-4 h-5 w-24 rounded-md" />
               <nav className="space-y-2">
                 <Skeleton className="h-10 w-full rounded-lg" />
@@ -85,7 +85,7 @@ export default function LandingHero() {
                 </div>
               </div>
             </aside>
-            <div className="flex-1 space-y-6 p-6 2xl:p-8">
+            <div className="min-w-0 flex-1 space-y-6 p-6 2xl:p-8">
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="rounded-xl border border-border bg-card p-4">
                   <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-success">

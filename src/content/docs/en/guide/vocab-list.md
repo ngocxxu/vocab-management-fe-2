@@ -15,7 +15,7 @@ The Vocab list shows the words in one language folder. From this page, you can s
 ## How to use it
 
 1. To add a word, click `Add Vocab`. Fill in `Basic Information`, add a target with `Add Target`, then click `Add Vocabulary`.
-2. Click `AI Generate` to fill in the target text and examples with AI. First, enter the source text and language codes.
+2. Click `AI Generate` to get a suggestion for the target text and examples. First, enter the source text and language codes. The suggestion shows in a box above the fields of its target. Its target in the list shows an `AI suggestion` badge. Click `Apply all` to fill that target, or `Dismiss` to throw it away. Until you click `Apply all`, your fields do not change.
 3. To link related words, open `Word Relations`. Choose `Synonym`, `Antonym` or `Related`. Type a word and press Enter to add it.
 4. To import, click `Import Excel` and choose an Excel file (.xls or .xlsx) or a CSV file. Click `Import`. `Import Results` shows what happened. To import another file, click `Import again`.
 5. To get a starter file, click `Sample Template`.

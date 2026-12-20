@@ -24,6 +24,7 @@ const TextTargetTabs: React.FC<TextTargetTabsProps> = ({
   initialSubjectsData,
   initialLanguagesData: _initialLanguagesData,
   initialWordTypesData,
+  aiPreviewTargetIndex = null,
 }) => {
   const t = useTranslations('vocabList.textTargetTabs');
   const wordTypes = initialWordTypesData?.items || [];
@@ -60,6 +61,11 @@ const TextTargetTabs: React.FC<TextTargetTabsProps> = ({
                   {index + 1}
                 </span>
                 <span className="truncate">{target.textTarget?.trim() ? target.textTarget : t('vocabN', { n: index + 1 })}</span>
+                {aiPreviewTargetIndex === index && (
+                  <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[11px] font-medium text-primary-foreground">
+                    {t('aiSuggestion')}
+                  </span>
+                )}
               </span>
               <span className="relative flex h-6 w-6 shrink-0 items-center justify-center">
                 <span

@@ -722,9 +722,10 @@ export const notificationsApi = {
 
 // System config holds the six AI settings. The BE keeps them under ADMIN-only routes.
 export const configApi = {
-  getSystem: (key: TAiSettingKey) => {
-    const config = API_METHODS.config.getSystem(key);
-    return serverApi.get<TSystemConfig>(config.endpoint);
+  // One call for many keys. The value is a map of key to stored value, or null when unset.
+  getSystems: (keys: readonly TAiSettingKey[]) => {
+    const config = API_METHODS.config.getSystems(keys);
+    return serverApi.get<Record<TAiSettingKey, unknown>>(config.endpoint);
   },
   setSystem: (key: TAiSettingKey, value: string) => {
     const config = API_METHODS.config.setSystem(key, value);

@@ -1,25 +1,13 @@
-import type { TAiSettingKey, TAiSettings, TCacheRow } from '@/types/admin';
+import type { TAiSettings, TCacheRow } from '@/types/admin';
 import { AI_SETTING_KEYS } from '@/constants/admin';
-import { isBackendNotFound } from '@/utils/backend-request-error';
 import { cacheApi, configApi } from '@/utils/server-api';
 import { toCacheRows } from '../../utils/cache-rows';
 
-// A key the BE does not have is unset, so the env default applies. Any other failure is real and reaches the page.
-async function readSetting(key: TAiSettingKey): Promise<string | null> {
-  try {
-    const config = await configApi.getSystem(key);
-    return typeof config.value === 'string' ? config.value : null;
-  } catch (error) {
-    if (isBackendNotFound(error)) {
-      return null;
-    }
-    throw error;
-  }
-}
-
-/** The six AI settings, each a stored value or null for the env default. */
+/** The six AI settings in one request. A key the BE does not have is null, so the env default applies. */
 export async function readAiSettings(): Promise<TAiSettings> {
-  const entries = await Promise.all(AI_SETTING_KEYS.map(async key => [key, await readSetting(key)] as const));
+  const stored = await configApi.getSystems(AI_SETTING_KEYS);
+
+  const entries = AI_SETTING_KEYS.map(key => [key, typeof stored[key] === 'string' ? stored[key] : null] as const);
 
   return Object.fromEntries(entries) as TAiSettings;
 }

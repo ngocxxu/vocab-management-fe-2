@@ -15,7 +15,7 @@ Danh sách từ vựng hiển thị các từ trong một thư mục ngôn ngữ
 ## Cách dùng
 
 1. Để thêm từ, bấm `Thêm từ`. Điền `Thông tin cơ bản`, thêm mục tiêu bằng `Thêm mục tiêu`, rồi bấm `Thêm từ vựng`.
-2. Bấm `AI tạo` để điền văn bản đích và ví dụ bằng AI. Trước tiên, nhập văn bản nguồn và mã ngôn ngữ.
+2. Bấm `AI tạo` để nhận gợi ý văn bản đích và ví dụ bằng AI. Trước tiên, nhập văn bản nguồn và mã ngôn ngữ. Gợi ý hiện trong một khung phía trên các ô của mục đó. Mục có gợi ý sẽ có nhãn `AI gợi ý` trong danh sách. Bấm `Áp dụng tất cả` để điền vào mục đó, hoặc `Bỏ qua` để bỏ gợi ý. Khi chưa bấm `Áp dụng tất cả`, nội dung các ô không thay đổi.
 3. Để liên kết từ liên quan, mở `Quan hệ từ`. Chọn `Đồng nghĩa`, `Trái nghĩa` hoặc `Liên quan`. Nhập từ rồi nhấn Enter để thêm.
 4. Để nhập, bấm `Nhập Excel`. Chọn tệp Excel (.xls hoặc .xlsx) hoặc CSV, rồi bấm `Nhập`. `Kết quả nhập` cho biết kết quả. Để nhập tệp khác, bấm `Nhập lại`.
 5. Để lấy tệp mẫu, bấm `Tệp mẫu`.
