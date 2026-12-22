@@ -89,13 +89,6 @@ export function ConfirmOverlay({ confirmRequest }: ConfirmOverlayProps) {
         {t('countdown', { seconds: remaining })}
       </p>
 
-      <details className="w-full text-left text-xs text-muted-foreground">
-        <summary className="cursor-pointer text-center">{t('details')}</summary>
-        <pre className="mt-2 overflow-x-auto rounded-xl bg-muted p-3">
-          {`${action}\n${JSON.stringify(params, null, 2)}`}
-        </pre>
-      </details>
-
       <div className="flex w-full flex-col gap-2">
         <button
           type="button"
