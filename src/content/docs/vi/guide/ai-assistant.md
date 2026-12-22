@@ -30,6 +30,11 @@ Trợ lý AI là một khung chat ở góc dưới bên phải của ứng dụn
 - Trợ lý có thể trả lời sai. Hãy kiểm tra lại các thay đổi quan trọng trong ứng dụng.
 - Người dùng gói `Free` cũng dùng được khung chat.
 
+## Trên điện thoại
+
+- Trên màn hình hẹp hơn 640 px, cửa sổ chat chiếm toàn bộ màn hình. Bấm biểu tượng đóng ở góc trên bên phải khung chat để đóng.
+- Trên màn hình hẹp hơn 768 px, nút chat tròn bị ẩn khi cửa sổ chat đang mở. Đóng chat để thấy lại nút.
+
 ## Trang liên quan
 
 - [Danh sách từ vựng](/docs/guide/vocab-list)

@@ -28,11 +28,19 @@ describe('confirmOverlay focus trap', () => {
 
   it('wraps Shift+Tab from the first control to the last one', () => {
     render(<ConfirmOverlay confirmRequest={request} />);
-    const first = screen.getByText('details');
+    const first = screen.getByRole('button', { name: 'confirm' });
     first.focus();
 
     expect(document.activeElement).toBe(first);
     expect(fireEvent.keyDown(first, { key: 'Tab', shiftKey: true })).toBe(false);
+  });
+
+  it('does not show raw ids or the tool name in the overlay', () => {
+    const rawRequest = { requestId: 'req-2', action: 'delete_vocab', params: { vocabId: 'cmu59y103000413rio3j275ri' } } as never;
+    const { container } = render(<ConfirmOverlay confirmRequest={rawRequest} />);
+
+    expect(container.textContent).not.toContain('cmu59y');
+    expect(container.querySelector('details')).toBeNull();
   });
 
   it('leaves Tab alone between two middle controls', () => {
