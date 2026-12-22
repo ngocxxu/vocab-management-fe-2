@@ -30,6 +30,11 @@ The AI Assistant is a chat helper in the bottom-right corner of the app. Ask it 
 - The assistant can make mistakes. Check important changes in the app.
 - Users on the `Free` plan can use the chat too.
 
+## On a phone
+
+- On screens narrower than 640 px, the chat window fills the whole screen. Close it with the close icon at the top right of the chat.
+- On screens narrower than 768 px, the round chat button is hidden while the chat window is open. Close the chat to see the button again.
+
 ## Related pages
 
 - [Vocab list](/docs/guide/vocab-list)
