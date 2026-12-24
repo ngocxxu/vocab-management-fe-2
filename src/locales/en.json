@@ -100,6 +100,7 @@
     "adminCleanupBroadcasts": "Could not clean up expired messages. Try again.",
     "adminSearchUsers": "Could not search users. Try again.",
     "adminSaveAiSetting": "Could not save the AI setting. Please try again.",
+    "adminSaveEmbedding": "Could not change the embedding model. Please try again.",
     "adminClearCache": "Could not clear the app caches. Please try again.",
     "adminListAiModels": "Could not load the AI model list. Please try again."
   },
@@ -2042,7 +2043,8 @@
       "languages": "Languages",
       "wordTypes": "Word types",
       "broadcasts": "Broadcasts",
-      "system": "System"
+      "system": "System",
+      "aiUsage": "AI usage"
     },
     "overview": {
       "description": "Sign-ups, content and job health at a glance.",
@@ -2330,6 +2332,9 @@
         "failed": "Something went wrong. Try again."
       }
     },
+    "aiUsage": {
+      "description": "Counts and times for AI calls from all users. No prompts or user data are shown."
+    },
     "system": {
       "description": "Set the default AI provider and model. Chat and audio can use their own. Unset values use the server env default.",
       "loadError": "Could not load system settings. Please try again shortly.",
@@ -2362,6 +2367,117 @@
         },
         "save": "Save",
         "reset": "Reset to env default"
+      },
+      "embedding": {
+        "title": "Embedding model",
+        "description": "The model turns each vocab into a vector for semantic search. A switch re-embeds every row, so search keeps the current model until the new one is ready.",
+        "serving": "Search uses",
+        "modelDims": "{model} · {dimensions} dimensions",
+        "provider": "Provider",
+        "model": "Model to build",
+        "switch": "Start rebuild",
+        "cancel": "Cancel rebuild",
+        "building": "Rebuilding: {done} of {total} rows ready.",
+        "failing": "{count} rows keep failing. They retry with a delay.",
+        "upToDate": "Up to date. No rebuild is running.",
+        "loadError": "Could not load the embedding model. Try again later.",
+        "confirm": {
+          "title": "Start the rebuild?",
+          "description": "Every vocab row will be embedded again with {model}. This calls the embedding API once per row. Search keeps the current model until the rebuild finishes.",
+          "confirm": "Start rebuild",
+          "cancel": "Keep current model"
+        },
+        "toast": {
+          "switched": "Rebuild started",
+          "cancelled": "Rebuild cancelled"
+        }
+      },
+      "usage": {
+        "title": "AI usage",
+        "description": "Counts and times for AI calls from all users. No prompts or user data are shown.",
+        "windowLabel": "{days, plural, one {Last # day} other {Last # days}}",
+        "windowControl": "Time window",
+        "presetDays": "{days, plural, other {# days}}",
+        "customLabel": "Days (1 to 30)",
+        "apply": "Apply",
+        "invalidDays": "Enter a whole number from 1 to 30. Showing {window}.",
+        "timesNote": "Times in UTC. Times use successful calls only.",
+        "loading": "Loading AI usage",
+        "empty": "No AI calls in this time window.",
+        "retry": "Try again",
+        "tableCaption": "AI calls by task, provider and model",
+        "noCalls": "No calls in this window.",
+        "notReady": "No provider can be resolved for this task. Check the AI settings.",
+        "overrideLabel": "Task override",
+        "inUseLabel": "In use now",
+        "none": "None",
+        "embeddingNote": "Model set in the embedding settings.",
+        "source": {
+          "task": "Task setting",
+          "legacy": "Chat or audio setting",
+          "default": "Default setting"
+        },
+        "kind": {
+          "text": "Text",
+          "chat": "Chat",
+          "audio": "Audio"
+        },
+        "embeddingsTitle": "Embeddings",
+        "columns": {
+          "provider": "Provider and model",
+          "calls": "Calls",
+          "success": "Success",
+          "timeout": "Timeout",
+          "cancelled": "Cancelled",
+          "rejected": "Rejected",
+          "error": "Error",
+          "median": "Median time",
+          "p95": "95th percentile",
+          "lastUsed": "Last used (UTC)",
+          "task": "Task and type",
+          "failures": "Failures",
+          "latency": "Median / p95"
+        },
+        "successDetail": "{count} ok",
+        "failuresDetail": "{count} failures",
+        "idleDetail": "{count} idle in selected window",
+        "latencyDetail": "p95: {value} ms · Successful calls",
+        "failureShort": "TO / Can / Rej / Err",
+        "failureFull": "Timeout, cancelled, rejected, error",
+        "p95Short": "p95",
+        "utcBadge": "UTC",
+        "kpi": {
+          "totalCalls": "Total AI calls",
+          "successRate": "Success rate",
+          "medianLatency": "Median latency",
+          "activeTasks": "Active tasks"
+        },
+        "filter": {
+          "all": "All tasks ({count})",
+          "withCalls": "With calls ({count})",
+          "idle": "Idle ({count})"
+        },
+        "searchLabel": "Search tasks",
+        "searchPlaceholder": "Filter by task, provider, or model...",
+        "footerCount": "Showing {count} configured AI tasks",
+        "noMatch": "No tasks match this filter.",
+        "noValue": "No value",
+        "noLatency": "No successful calls",
+        "percentValue": "{value}%",
+        "latencyValue": "{value} ms",
+        "tasks": {
+          "chat": "Chat",
+          "audio-transcription": "Audio transcription",
+          "translation-evaluation": "Translation check",
+          "vocab-translation": "Vocab translation",
+          "multiple-choice-generation": "Multiple-choice questions",
+          "fill-in-blank-choice-generation": "Fill-in-the-blank choices",
+          "fill-in-blank-grading": "Fill-in-the-blank grading",
+          "dialogue-generation": "Dialogue generation",
+          "subject-suggestion": "Subject suggestion",
+          "vocab-embedding": "Vocab embedding (background)",
+          "vocab-search-embedding": "Search embedding"
+        }
       },
       "cache": {
         "prefix": "Key prefix",

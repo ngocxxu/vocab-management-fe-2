@@ -1,4 +1,5 @@
-import { AI_CATALOG_KINDS, AI_CATALOG_PROVIDERS, AI_PROVIDERS } from '@/constants/admin';
+import type { TAdminEmbeddingStatus, TAdminEmbeddingStatusResult, TAiTaskUsageSummary } from '@/types/admin';
+import { AI_CATALOG_KINDS, AI_CATALOG_PROVIDERS, AI_PROVIDERS, AI_TASK_KINDS, AI_TASK_SOURCES, AI_USAGE_EMBEDDING_TASKS, AI_USAGE_MAX_DAYS, AI_USAGE_MIN_DAYS, AI_USAGE_TASKS } from '@/constants/admin';
 import { z } from 'zod';
 
 export const AI_MODEL_MAX_LENGTH = 120;
@@ -24,3 +25,88 @@ export const aiModelCatalogInputSchema = z.object({
   provider: z.enum(AI_CATALOG_PROVIDERS),
   kind: z.enum(AI_CATALOG_KINDS),
 });
+
+// The window the usage block sends: a whole number of days from 1 to 30.
+export const aiTaskUsageInputSchema = z.object({
+  days: z.number().int().min(AI_USAGE_MIN_DAYS).max(AI_USAGE_MAX_DAYS),
+});
+
+const aiTaskUsageRowSchema = z.object({
+  provider: z.string(),
+  model: z.string(),
+  calls: z.number().int().nonnegative(),
+  ok: z.number().int().nonnegative(),
+  timeout: z.number().int().nonnegative(),
+  cancelled: z.number().int().nonnegative(),
+  rejected: z.number().int().nonnegative(),
+  error: z.number().int().nonnegative(),
+  successRate: z.number().min(0).max(1).nullable(),
+  latencyP50Ms: z.number().nonnegative().nullable(),
+  latencyP95Ms: z.number().nonnegative().nullable(),
+  lastUsedAt: z.iso.datetime(),
+});
+
+const aiTaskOverrideSchema = z.object({
+  provider: z.enum(AI_PROVIDERS),
+  model: z.string(),
+});
+
+const aiTaskEffectiveSchema = aiTaskOverrideSchema.extend({
+  source: z.enum(AI_TASK_SOURCES),
+});
+
+const aiTaskGroupSchema = z.object({
+  task: z.enum(AI_USAGE_TASKS),
+  kind: z.enum(AI_TASK_KINDS),
+  configured: aiTaskOverrideSchema.nullable(),
+  effective: aiTaskEffectiveSchema.nullable(),
+  usage: z.array(aiTaskUsageRowSchema),
+});
+
+const aiEmbeddingUsageGroupSchema = z.object({
+  task: z.enum(AI_USAGE_EMBEDDING_TASKS),
+  usage: z.array(aiTaskUsageRowSchema),
+});
+
+// The usage reply crosses the network, so it is checked here before the admin block renders it.
+export const aiTaskSummarySchema: z.ZodType<TAiTaskUsageSummary> = z.object({
+  days: z.number().int().min(AI_USAGE_MIN_DAYS).max(AI_USAGE_MAX_DAYS),
+  since: z.iso.datetime(),
+  tasks: z.array(aiTaskGroupSchema),
+  embeddings: z.array(aiEmbeddingUsageGroupSchema),
+});
+
+const EMBEDDING_KEY_MAX_LENGTH = 64;
+
+const embeddingModelSchema = z.object({
+  key: z.string(),
+  provider: z.string(),
+  model: z.string(),
+  dimensions: z.number().int().positive(),
+});
+
+const embeddingProgressSchema = z.object({
+  total: z.number().int().nonnegative(),
+  pending: z.number().int().nonnegative(),
+  failing: z.number().int().nonnegative(),
+});
+
+// Checks the embedding reply before the admin card renders it. The BE decides which keys exist.
+export const adminEmbeddingStatusSchema: z.ZodType<TAdminEmbeddingStatus> = z.object({
+  serving: embeddingModelSchema,
+  target: embeddingModelSchema,
+  isBuilding: z.boolean(),
+  progress: embeddingProgressSchema.nullable(),
+  models: z.array(embeddingModelSchema),
+});
+
+// The model key the admin picks. The BE refuses a key that is not in its registry.
+export const aiEmbeddingTargetInputSchema = z.object({
+  target: z.string().trim().min(1).max(EMBEDDING_KEY_MAX_LENGTH),
+});
+
+/** Turns a raw reply into a status result. A reply that does not match is an error result, not a thrown exception. */
+export function parseAdminEmbeddingStatus(reply: unknown): TAdminEmbeddingStatusResult {
+  const parsed = adminEmbeddingStatusSchema.safeParse(reply);
+  return parsed.success ? { status: 'ok', embedding: parsed.data } : { status: 'error' };
+}

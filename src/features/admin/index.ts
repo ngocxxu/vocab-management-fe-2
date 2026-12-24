@@ -13,3 +13,5 @@ export { AdminPlanList } from './ui/AdminPlanList';
 export { AdminSystemPanel } from './ui/AdminSystemPanel';
 export { AdminUsersTable } from './ui/AdminUsersTable';
 export { AdminWordTypeList } from './ui/AdminWordTypeList';
+export { AiTaskUsageSection } from './ui/AiTaskUsageSection';
+export { parseAiUsageDays, parseAiUsageFilter, parseAiUsageQuery } from './utils/ai-task-usage';

@@ -1,5 +1,41 @@
 import { describe, expect, it } from 'vitest';
-import { AI_MODEL_MAX_LENGTH, aiModelCatalogInputSchema, aiSettingInputSchema } from './ai-settings';
+import { AI_MODEL_MAX_LENGTH, aiModelCatalogInputSchema, aiSettingInputSchema, aiTaskSummarySchema, aiTaskUsageInputSchema } from './ai-settings';
+
+const usageRow = {
+  provider: 'groq',
+  model: 'openai/gpt-oss-120b',
+  calls: 12,
+  ok: 11,
+  timeout: 1,
+  cancelled: 0,
+  rejected: 0,
+  error: 0,
+  successRate: 0.91667,
+  latencyP50Ms: 850.4,
+  latencyP95Ms: 1200.2,
+  lastUsedAt: '2026-12-23T10:05:33.000Z',
+};
+
+const usageSummary = {
+  days: 7,
+  since: '2026-12-16T10:00:00.000Z',
+  tasks: [
+    {
+      task: 'chat',
+      kind: 'chat',
+      configured: { provider: 'groq', model: 'openai/gpt-oss-120b' },
+      effective: { provider: 'groq', model: 'openai/gpt-oss-120b', source: 'task' },
+      usage: [usageRow],
+    },
+    { task: 'subject-suggestion', kind: 'text', configured: null, effective: null, usage: [] },
+  ],
+  embeddings: [
+    {
+      task: 'vocab-search-embedding',
+      usage: [{ ...usageRow, provider: 'gemini', model: 'text-embedding-004', successRate: null, latencyP50Ms: null, latencyP95Ms: null }],
+    },
+  ],
+};
 
 describe('aiSettingInputSchema', () => {
   it('accepts an allowed provider for a provider key', () => {
@@ -69,5 +105,60 @@ describe('aiModelCatalogInputSchema', () => {
 
   it('rejects an unknown kind', () => {
     expect(aiModelCatalogInputSchema.safeParse({ provider: 'groq', kind: 'image' }).success).toBe(false);
+  });
+});
+
+describe('aiTaskUsageInputSchema', () => {
+  it.each([1, 7, 30])('accepts a window of %i days', (days) => {
+    expect(aiTaskUsageInputSchema.safeParse({ days }).success).toBe(true);
+  });
+
+  it.each([0, 31, 7.5, Number.NaN])('rejects a window of %s days', (days) => {
+    expect(aiTaskUsageInputSchema.safeParse({ days }).success).toBe(false);
+  });
+});
+
+describe('aiTaskSummarySchema', () => {
+  it('accepts the summary the BE sends, with null rates, latencies and configuration', () => {
+    const result = aiTaskSummarySchema.safeParse(usageSummary);
+
+    expect(result.success).toBe(true);
+    expect(result.success && result.data.tasks[1]).toEqual(usageSummary.tasks[1]);
+  });
+
+  it('rejects a task name outside the AI task list', () => {
+    const reply = { ...usageSummary, tasks: [{ ...usageSummary.tasks[0], task: 'unknown-task' }] };
+
+    expect(aiTaskSummarySchema.safeParse(reply).success).toBe(false);
+  });
+
+  it('rejects an override that names a provider the BE does not route to', () => {
+    const reply = { ...usageSummary, tasks: [{ ...usageSummary.tasks[0], configured: { provider: 'openai', model: 'gpt-4o' } }] };
+
+    expect(aiTaskSummarySchema.safeParse(reply).success).toBe(false);
+  });
+
+  it('rejects a success rate above 1', () => {
+    const reply = { ...usageSummary, tasks: [{ ...usageSummary.tasks[0], usage: [{ ...usageRow, successRate: 1.2 }] }] };
+
+    expect(aiTaskSummarySchema.safeParse(reply).success).toBe(false);
+  });
+
+  it('rejects a last-used time that is not an ISO instant', () => {
+    const reply = { ...usageSummary, tasks: [{ ...usageSummary.tasks[0], usage: [{ ...usageRow, lastUsedAt: '2026-12-23' }] }] };
+
+    expect(aiTaskSummarySchema.safeParse(reply).success).toBe(false);
+  });
+
+  it('rejects a count sent as text', () => {
+    const reply = { ...usageSummary, tasks: [{ ...usageSummary.tasks[0], usage: [{ ...usageRow, calls: '12' }] }] };
+
+    expect(aiTaskSummarySchema.safeParse(reply).success).toBe(false);
+  });
+
+  it('rejects a reply without the embedding list', () => {
+    const { embeddings: _embeddings, ...reply } = usageSummary;
+
+    expect(aiTaskSummarySchema.safeParse(reply).success).toBe(false);
   });
 });

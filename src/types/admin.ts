@@ -1,4 +1,16 @@
-import type { ADMIN_USER_ROLES, ADMIN_USER_SORT_FIELDS, AI_CATALOG_KINDS, AI_CATALOG_PROVIDERS, AI_SETTING_KEYS } from '@/constants/admin';
+import type {
+  ADMIN_USER_ROLES,
+  ADMIN_USER_SORT_FIELDS,
+  AI_CATALOG_KINDS,
+  AI_CATALOG_PROVIDERS,
+  AI_PROVIDERS,
+  AI_SETTING_KEYS,
+  AI_TASK_KINDS,
+  AI_TASK_SOURCES,
+  AI_USAGE_EMBEDDING_TASKS,
+  AI_USAGE_FILTERS,
+  AI_USAGE_TASKS,
+} from '@/constants/admin';
 
 // Mirrors the backend admin responses (GET /admin/stats, /admin/users). Keep in step with the BE DTOs.
 export type TAdminUserRole = (typeof ADMIN_USER_ROLES)[number];
@@ -196,6 +208,33 @@ export type TAiModelCatalog = {
 /** Stored value of each AI setting. Null means unset, so the env default applies. */
 export type TAiSettings = Record<TAiSettingKey, string | null>;
 
+/** One embedding model from the BE registry. The key is what the admin picks. */
+export type TAdminEmbeddingModel = {
+  key: string;
+  provider: string;
+  model: string;
+  dimensions: number;
+};
+
+/** Build progress of the target model, from GET /config/embedding. `pending` counts rows not built yet, `failing` the ones that keep failing. */
+export type TAdminEmbeddingProgress = {
+  total: number;
+  pending: number;
+  failing: number;
+};
+
+/** Reply to GET and PUT /config/embedding. Progress is null when no build runs (serving equals target). */
+export type TAdminEmbeddingStatus = {
+  serving: TAdminEmbeddingModel;
+  target: TAdminEmbeddingModel;
+  isBuilding: boolean;
+  progress: TAdminEmbeddingProgress | null;
+  models: TAdminEmbeddingModel[];
+};
+
+/** Result of a status read. A failed read comes back as a status, so the poll can keep the last good one. */
+export type TAdminEmbeddingStatusResult = { status: 'ok'; embedding: TAdminEmbeddingStatus } | { status: 'error' };
+
 /** Reply to GET /config/system/:key. Only the value is read here. */
 export type TSystemConfig = {
   key: string;
@@ -210,3 +249,77 @@ export type TCacheRow = {
   prefix: string;
   count: number;
 };
+
+/** A provider the AI settings and the usage summary name. */
+export type TAiProvider = (typeof AI_PROVIDERS)[number];
+
+/** An AI task the usage summary lists. Mirrors the BE AI_TASK values. */
+export type TAiUsageTask = (typeof AI_USAGE_TASKS)[number];
+
+/** An embedding task the usage summary lists. Its model is fixed in code, so it has no task setting. */
+export type TAiUsageEmbeddingTask = (typeof AI_USAGE_EMBEDDING_TASKS)[number];
+
+/** A task filter on the AI usage page. */
+export type TAiUsageFilter = (typeof AI_USAGE_FILTERS)[number];
+
+/** Where a task's provider and model come from: its own setting, the chat or audio setting, or the default. */
+export type TAiTaskSource = (typeof AI_TASK_SOURCES)[number];
+
+/** The kind of a task. It decides which default settings the task falls back to. */
+export type TAiTaskKind = (typeof AI_TASK_KINDS)[number];
+
+/** One row of the usage table: the calls one task made with one provider and model in the window. */
+export type TAiTaskUsageItem = {
+  /** The raw provider string from the BE. Known providers get a name, others show as text. */
+  provider: string;
+  /** The raw model id from the call log. A failed model lookup is logged as 'unknown'. */
+  model: string;
+  calls: number;
+  ok: number;
+  timeout: number;
+  cancelled: number;
+  rejected: number;
+  error: number;
+  /** ok / calls, from 0 to 1. Null when there are no calls. */
+  successRate: number | null;
+  /** Median and 95th percentile of successful calls, in milliseconds. Null when no call succeeded. */
+  latencyP50Ms: number | null;
+  latencyP95Ms: number | null;
+  /** ISO instant, UTC. */
+  lastUsedAt: string;
+};
+
+/** One AI task with its configured and effective provider and model, and its usage rows. */
+export type TAiTaskUsageGroup = {
+  task: TAiUsageTask;
+  kind: TAiTaskKind;
+  /** The task's own override, or null when it uses the defaults. */
+  configured: { provider: TAiProvider; model: string } | null;
+  /** What the task uses now. Null when the BE cannot resolve a provider for the task. The BE logs a warning then. */
+  effective: { provider: TAiProvider; model: string; source: TAiTaskSource } | null;
+  usage: TAiTaskUsageItem[];
+};
+
+/** One embedding task with its usage rows. */
+type TAiEmbeddingUsageGroup = {
+  task: TAiUsageEmbeddingTask;
+  usage: TAiTaskUsageItem[];
+};
+
+/** Reply to GET /config/ai-tasks. Counts all users, so only the admin system page shows it. */
+export type TAiTaskUsageSummary = {
+  days: number;
+  /** ISO instant, UTC: where the window starts. */
+  since: string;
+  tasks: TAiTaskUsageGroup[];
+  embeddings: TAiEmbeddingUsageGroup[];
+};
+
+/** A usage request that loaded. */
+type TAiTaskUsageLoaded = { status: 'ok'; summary: TAiTaskUsageSummary };
+
+/** A usage request that did not load: a rate limit, or any other failed call. */
+type TAiTaskUsageFailed = { status: 'rate-limited' } | { status: 'error' };
+
+/** What the usage block gets back. A rate limit and a failed call are statuses, not thrown errors. */
+export type TAiTaskUsageResult = TAiTaskUsageLoaded | TAiTaskUsageFailed;
