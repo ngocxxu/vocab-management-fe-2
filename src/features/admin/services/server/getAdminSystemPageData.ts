@@ -1,5 +1,7 @@
-import type { TAiSettings, TCacheRow } from '@/types/admin';
+import type { TAdminEmbeddingStatusResult, TAiSettings, TCacheRow } from '@/types/admin';
 import { AI_SETTING_KEYS } from '@/constants/admin';
+import { logger } from '@/libs/Logger';
+import { parseAdminEmbeddingStatus } from '@/libs/validations/ai-settings';
 import { cacheApi, configApi } from '@/utils/server-api';
 import { toCacheRows } from '../../utils/cache-rows';
 
@@ -12,9 +14,19 @@ export async function readAiSettings(): Promise<TAiSettings> {
   return Object.fromEntries(entries) as TAiSettings;
 }
 
-/** Everything the system page shows: the AI settings and the cache rows, read in parallel. */
-export async function getAdminSystemPageData(): Promise<{ aiSettings: TAiSettings; cacheRows: TCacheRow[] }> {
-  const [aiSettings, cacheStats] = await Promise.all([readAiSettings(), cacheApi.stats()]);
+/** The embedding model state. A failed read is an error result, so the rest of the page still loads. */
+export async function readEmbeddingStatus(): Promise<TAdminEmbeddingStatusResult> {
+  try {
+    return parseAdminEmbeddingStatus(await configApi.getEmbedding());
+  } catch (error) {
+    logger.error('Failed to load embedding status:', { error });
+    return { status: 'error' };
+  }
+}
 
-  return { aiSettings, cacheRows: toCacheRows(cacheStats) };
+/** Everything the system page shows: the AI settings, the embedding model and the cache rows, read in parallel. */
+export async function getAdminSystemPageData(): Promise<{ aiSettings: TAiSettings; embedding: TAdminEmbeddingStatusResult; cacheRows: TCacheRow[] }> {
+  const [aiSettings, embedding, cacheStats] = await Promise.all([readAiSettings(), readEmbeddingStatus(), cacheApi.stats()]);
+
+  return { aiSettings, embedding, cacheRows: toCacheRows(cacheStats) };
 }

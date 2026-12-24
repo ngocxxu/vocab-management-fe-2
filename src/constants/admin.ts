@@ -28,3 +28,39 @@ export const AI_CATALOG_PROVIDERS = ['gemini', 'openrouter', 'groq', 'cloudflare
 
 // Text models for chat and generation, audio models for transcription.
 export const AI_CATALOG_KINDS = ['text', 'audio'] as const;
+
+// The AI tasks the usage summary lists, in display order. They mirror the BE AI_TASK values.
+export const AI_USAGE_TASKS = [
+  'chat',
+  'audio-transcription',
+  'translation-evaluation',
+  'vocab-translation',
+  'multiple-choice-generation',
+  'fill-in-blank-choice-generation',
+  'fill-in-blank-grading',
+  'dialogue-generation',
+  'subject-suggestion',
+] as const;
+
+// The embedding tasks the usage summary lists. They mirror the BE embedding call tasks. Their model is fixed in code.
+export const AI_USAGE_EMBEDDING_TASKS = ['vocab-embedding', 'vocab-search-embedding'] as const;
+
+// Where a task's provider and model come from, as the BE resolver reports them.
+export const AI_TASK_SOURCES = ['task', 'legacy', 'default'] as const;
+
+// The kind of a task. It decides which default settings the task falls back to.
+export const AI_TASK_KINDS = ['text', 'chat', 'audio'] as const;
+
+// The usage window in days. The BE accepts 1 to 30, and it uses 7 when no window is sent.
+export const AI_USAGE_MIN_DAYS = 1;
+export const AI_USAGE_MAX_DAYS = 30;
+export const AI_USAGE_DEFAULT_DAYS = 7;
+
+// The window links shown above the custom days field.
+export const AI_USAGE_PRESET_DAYS = [7, 30] as const;
+
+// The task filters on the AI usage page. 'all' shows every task, 'with-calls' only tasks that made a call, 'idle' the rest.
+export const AI_USAGE_FILTERS = ['all', 'with-calls', 'idle'] as const;
+
+// The longest search text read from the URL. Longer text is cut, so a long ?q= does not reach the table.
+export const AI_USAGE_QUERY_MAX_LENGTH = 100;

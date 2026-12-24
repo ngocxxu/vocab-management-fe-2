@@ -739,6 +739,20 @@ export const configApi = {
     const config = API_METHODS.config.listModels(provider, kind);
     return serverApi.get<TAiModelCatalog>(config.endpoint);
   },
+  // Typed as unknown on purpose: the action that calls it checks the reply with zod before the UI uses it.
+  aiTaskSummary: (days: number) => {
+    const config = API_METHODS.config.aiTaskSummary(days);
+    return serverApi.get<unknown>(config.endpoint);
+  },
+  // Typed as unknown on purpose: the action that calls these checks the reply with zod before the UI uses it.
+  getEmbedding: () => {
+    const config = API_METHODS.config.getEmbedding();
+    return serverApi.get<unknown>(config.endpoint);
+  },
+  setEmbedding: (target: string) => {
+    const config = API_METHODS.config.setEmbedding(target);
+    return serverApi.put<unknown>(config.endpoint, config.data);
+  },
 };
 
 export const cacheApi = {

@@ -409,6 +409,9 @@ export const API_METHODS = {
     setSystem: (key: string, value: string) => ({ endpoint: `${API_ENDPOINTS.config}/system/${key}`, data: { value } }),
     deleteSystem: (key: string) => ({ endpoint: `${API_ENDPOINTS.config}/system/${key}` }),
     listModels: (provider: string, kind: string) => ({ endpoint: `${API_ENDPOINTS.config}/ai-models?${buildQueryString({ provider, kind })}` }),
+    aiTaskSummary: (days: number) => ({ endpoint: `${API_ENDPOINTS.config}/ai-tasks?${buildQueryString({ days })}` }),
+    getEmbedding: () => ({ endpoint: `${API_ENDPOINTS.config}/embedding` }),
+    setEmbedding: (target: string) => ({ endpoint: `${API_ENDPOINTS.config}/embedding`, data: { target } }),
   },
   // clear drops only the app's own cache prefixes. The BE whole-database flush (DELETE /cache/flush) is deliberately not wired.
   cache: {
