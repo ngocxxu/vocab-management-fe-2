@@ -7,26 +7,21 @@ import type {
   TFormTestVocabTrainerFillInBlank,
   TWordTestInput,
 } from '@/types/vocab-trainer';
-import {
-  AltArrowLeft,
-  AltArrowRight,
-  CheckCircle,
-  RefreshCircle,
-} from '@solar-icons/react/ssr';
+import { RefreshCircle } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { submitExam } from '@/actions/vocab-trainers';
 import { ExamErrorState } from '@/shared/ui/shared';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
-import { Button } from '@/shared/ui/button';
 import { Kbd, KbdGroup } from '@/shared/ui/kbd';
 import { logger } from '@/libs/Logger';
-import { markExamCooldownNow } from '@/utils/exam-cooldown';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
+import ExamHeader from './ExamHeader';
 import ExamMobileExitBar from './ExamMobileExitBar';
+import ExamNavControls from './ExamNavControls';
+import ExamQuestionNavigator, { ExamNavigatorDialog, ExamNavigatorSummary } from './ExamQuestionNavigator';
+import ExamQuestionPanel from './ExamQuestionPanel';
 import FillInBlankCard from './FillInBlankCard';
-import VocabExamHeader from './VocabExamHeader';
 
 const MAX_QUESTION_CONTENT_LENGTH = 500;
 
@@ -35,6 +30,8 @@ const FillInBlankExam: React.FC<FillInBlankExamProps> = ({ trainerId, examData }
   const router = useRouter();
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Map<number, string>>(() => new Map());
+  const [unsureIndexes, setUnsureIndexes] = useState<Set<number>>(() => new Set());
+  const [isNavigatorOpen, setIsNavigatorOpen] = useState(false);
   const [timeRemaining, setTimeRemaining] = useState(() => examData.setCountTime || 900);
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [examState, setExamState] = useState<ExamState>('taking');
@@ -52,6 +49,15 @@ const FillInBlankExam: React.FC<FillInBlankExamProps> = ({ trainerId, examData }
   const isLastQuestion = currentQuestionIndex === totalQuestions - 1;
   const isFirstQuestion = currentQuestionIndex === 0;
   const canSubmit = Array.from({ length: totalQuestions }, (_, i) => selectedAnswers.get(i)?.trim() || '').every(answer => answer.length > 0);
+  const answeredIndexes = useMemo(
+    () => new Set(
+      Array.from(selectedAnswers.entries())
+        .filter(([, answer]) => answer.trim().length > 0)
+        .map(([index]) => index),
+    ),
+    [selectedAnswers],
+  );
+  const answeredCount = answeredIndexes.size;
 
   const handleAnswerSelect = useCallback((answer: string) => {
     setSelectedAnswers((prev) => {
@@ -61,12 +67,29 @@ const FillInBlankExam: React.FC<FillInBlankExamProps> = ({ trainerId, examData }
     });
   }, [currentQuestionIndex]);
 
+  const toggleUnsure = useCallback(() => {
+    setUnsureIndexes((prev) => {
+      const next = new Set(prev);
+      if (next.has(currentQuestionIndex)) {
+        next.delete(currentQuestionIndex);
+      } else {
+        next.add(currentQuestionIndex);
+      }
+      return next;
+    });
+  }, [currentQuestionIndex]);
+
   const handleNext = useCallback(() => {
     setCurrentQuestionIndex(prev => Math.min(prev + 1, totalQuestions - 1));
   }, [totalQuestions]);
 
   const handlePrevious = useCallback(() => {
     setCurrentQuestionIndex(prev => Math.max(prev - 1, 0));
+  }, []);
+
+  const handleJump = useCallback((index: number) => {
+    setCurrentQuestionIndex(index);
+    setIsNavigatorOpen(false);
   }, []);
 
   const handleSubmit = useCallback(async () => {
@@ -121,8 +144,8 @@ const FillInBlankExam: React.FC<FillInBlankExamProps> = ({ trainerId, examData }
         const resultData = { jobId, timeElapsed };
         const storageKey = `fill_in_blank_result_${trainerId}`;
         localStorage.setItem(storageKey, JSON.stringify(resultData));
-        markExamCooldownNow();
-        router.push(`/vocab-trainer/${trainerId}/exam/fill-in-blank/result`);
+        // Grading runs in the background. The list shows it, and the result is opened from there later.
+        router.push('/vocab-trainer');
       } else {
         logger.error('Response does not contain jobId:', { result, trainerId });
         setError(t('trainer.fillInSubmit.noJobId'));
@@ -231,93 +254,91 @@ const FillInBlankExam: React.FC<FillInBlankExamProps> = ({ trainerId, examData }
     );
   }
 
-  const answeredCount = Array.from({ length: totalQuestions }, (_, i) => selectedAnswers.get(i)?.trim() || '').filter(a => a.length > 0).length;
+  const trainerName = examData.name || t('trainer.fillInSubmit.untitled');
+  const navProps = {
+    currentIndex: currentQuestionIndex,
+    totalCount: totalQuestions,
+    answeredCount,
+    isFirst: isFirstQuestion,
+    isLast: isLastQuestion,
+    onPrevious: handlePrevious,
+    onNext: handleNext,
+    onOpenNavigator: () => setIsNavigatorOpen(true),
+    onSubmit: handleSubmit,
+    canSubmit,
+    submitLabel: t('trainer.exam.submit'),
+    previousHint: (
+      <KbdGroup>
+        <Kbd>Ctrl</Kbd>
+        <Kbd>↵</Kbd>
+      </KbdGroup>
+    ),
+    nextHint: (
+      <KbdGroup>
+        <Kbd>↵</Kbd>
+      </KbdGroup>
+    ),
+  };
+  const navigatorProps = {
+    totalCount: totalQuestions,
+    currentIndex: currentQuestionIndex,
+    answeredIndexes,
+    unsureIndexes,
+    onJump: handleJump,
+    submit: {
+      onSubmit: handleSubmit,
+      canSubmit,
+    },
+  };
 
   return (
     <div className="min-h-screen bg-background">
-      <ExamMobileExitBar hasProgress={answeredCount > 0} />
-      <div className={`${PAGE_CONTAINER_CLASS} space-y-5 sm:space-y-8`}>
-        <VocabExamHeader
-          trainerName={examData.name || t('trainer.fillInSubmit.untitled')}
+      <ExamMobileExitBar
+        hasProgress={answeredCount > 0}
+        trainerName={trainerName}
+        timeRemaining={timeRemaining}
+      />
+      <div className={`${PAGE_CONTAINER_CLASS} space-y-5 pb-32 sm:space-y-6 md:pb-10`}>
+        <ExamHeader
+          trainerName={trainerName}
           currentQuestion={currentQuestionIndex + 1}
           totalQuestions={totalQuestions}
+          answeredCount={answeredCount}
           timeRemaining={timeRemaining}
         />
 
-        <FillInBlankCard
-          question={currentQuestion}
-          questionNumber={currentQuestionIndex + 1}
-          selectedAnswer={selectedAnswers.get(currentQuestionIndex) || null}
-          onAnswerSelect={handleAnswerSelect}
-          handleKeyDown={handleKeyDown}
-        />
+        <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_360px] lg:grid-cols-[minmax(0,1fr)_400px]">
+          <div className="min-w-0 space-y-5">
+            <ExamQuestionPanel
+              questionLabel={t('trainer.fillIn.question', { number: currentQuestionIndex + 1 })}
+              isUnsure={unsureIndexes.has(currentQuestionIndex)}
+              onToggleUnsure={toggleUnsure}
+              footer={<ExamNavControls variant="desktop" {...navProps} />}
+            >
+              <FillInBlankCard
+                question={currentQuestion}
+                selectedAnswer={selectedAnswers.get(currentQuestionIndex) || null}
+                onAnswerSelect={handleAnswerSelect}
+                handleKeyDown={handleKeyDown}
+              />
+            </ExamQuestionPanel>
 
-        <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="outline"
-                onClick={handlePrevious}
-                disabled={isFirstQuestion}
-                className="w-full border-border bg-secondary text-foreground hover:bg-secondary/80 sm:w-auto"
-              >
-                <AltArrowLeft size={20} weight="BoldDuotone" className="mr-2" />
-                {t('trainer.exam.previous')}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" align="center">
-              <KbdGroup>
-                <Kbd>Ctrl</Kbd>
-                <Kbd>↵</Kbd>
-              </KbdGroup>
-            </TooltipContent>
-          </Tooltip>
-
-          <div className="text-center">
-            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              {t('trainer.exam.answered')}
-            </p>
-            <p className="text-2xl font-bold text-foreground">
-              {answeredCount}
-              {' '}
-              /
-              {' '}
-              {totalQuestions}
-            </p>
+            <ExamNavigatorSummary
+              totalCount={totalQuestions}
+              answeredCount={answeredCount}
+              unsureCount={unsureIndexes.size}
+              onOpen={() => setIsNavigatorOpen(true)}
+            />
           </div>
 
-          {isLastQuestion
-            ? (
-                <Button
-                  onClick={handleSubmit}
-                  disabled={!canSubmit}
-                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 sm:w-auto"
-                >
-                  <CheckCircle size={20} weight="BoldDuotone" className="mr-2" />
-                  {t('trainer.exam.submit')}
-                </Button>
-              )
-            : (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      onClick={handleNext}
-                      className="w-full border-border bg-secondary text-foreground hover:bg-secondary/80 sm:w-auto"
-                    >
-                      {t('trainer.exam.next')}
-                      <AltArrowRight size={20} weight="BoldDuotone" className="ml-2" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" align="center">
-                    <KbdGroup>
-                      <Kbd>↵</Kbd>
-                    </KbdGroup>
-                  </TooltipContent>
-                </Tooltip>
-              )}
+          <aside className="hidden md:sticky md:top-6 md:block">
+            <ExamQuestionNavigator {...navigatorProps} />
+          </aside>
         </div>
       </div>
+
+      <ExamNavControls variant="mobile" {...navProps} />
+      <ExamNavigatorDialog open={isNavigatorOpen} onOpenChange={setIsNavigatorOpen} {...navigatorProps} />
     </div>
   );
 };

@@ -174,6 +174,25 @@ export async function getExamJobStatus(id: string, jobId: string): Promise<TExam
   }
 }
 
+/**
+ * Cancels a queued or running job of the trainer. A running job is only flagged: it is not over until the
+ * list shows no active job, so the row stays "stopping" until then.
+ */
+export async function cancelExamJob(id: string, jobId: string): Promise<{ outcome: 'running' | 'queued' | 'unknown' }> {
+  assertTrainerId(id);
+  if (!jobId || typeof jobId !== 'string') {
+    throw new Error('Job ID is required');
+  }
+
+  try {
+    const result = await vocabTrainerApi.cancelExamJob(id, jobId);
+    revalidatePath('/vocab-trainer');
+    return result;
+  } catch (error) {
+    throw await toActionError(error, 'cancelExamJob');
+  }
+}
+
 const HTTP_CONFLICT = 409;
 
 function assertTrainerId(id: string) {

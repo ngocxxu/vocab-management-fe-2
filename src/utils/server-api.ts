@@ -20,8 +20,9 @@ import type {
   TAdminWordType,
   TAiCatalogKind,
   TAiCatalogProvider,
+  TAiConfigKey,
   TAiModelCatalog,
-  TAiSettingKey,
+  TAiTaskOverride,
   TBroadcastHistoryItem,
   TBroadcastPayload,
   TBroadcastResult,
@@ -490,6 +491,10 @@ export const vocabTrainerApi = {
     const config = API_METHODS.vocabTrainers.deleteBulk(ids);
     return serverApi.post(config.endpoint, config.data);
   },
+  cancelExamJob: (id: string, jobId: string) => {
+    const config = API_METHODS.vocabTrainers.cancelExamJob(id, jobId);
+    return serverApi.post<{ outcome: 'running' | 'queued' | 'unknown' }>(config.endpoint, {});
+  },
   regradeExam: (id: string) => {
     const config = API_METHODS.vocabTrainers.regradeExam(id);
     return serverApi.post<TVocabTrainerRegrade>(config.endpoint, {});
@@ -723,15 +728,15 @@ export const notificationsApi = {
 // System config holds the six AI settings. The BE keeps them under ADMIN-only routes.
 export const configApi = {
   // One call for many keys. The value is a map of key to stored value, or null when unset.
-  getSystems: (keys: readonly TAiSettingKey[]) => {
+  getSystems: (keys: readonly TAiConfigKey[]) => {
     const config = API_METHODS.config.getSystems(keys);
-    return serverApi.get<Record<TAiSettingKey, unknown>>(config.endpoint);
+    return serverApi.get<Record<TAiConfigKey, unknown>>(config.endpoint);
   },
-  setSystem: (key: TAiSettingKey, value: string) => {
+  setSystem: (key: TAiConfigKey, value: string | TAiTaskOverride) => {
     const config = API_METHODS.config.setSystem(key, value);
     return serverApi.put<TSystemConfig>(config.endpoint, config.data);
   },
-  deleteSystem: (key: TAiSettingKey) => {
+  deleteSystem: (key: TAiConfigKey) => {
     const config = API_METHODS.config.deleteSystem(key);
     return serverApi.delete<TSystemConfig>(config.endpoint);
   },

@@ -26,11 +26,13 @@ Lưu một từ:
 
 ## File chính
 
-- `manifest.config.ts`: manifest của tiện ích.
-- `src/background/context-menu.ts`: menu chuột phải và luồng lưu từ.
-- `src/background/vocab-create-cooldown.ts`: thời gian chờ 60 giây giữa hai lần lưu.
-- `src/shared/utils/storage.ts`: đọc và ghi `chrome.storage.local`.
-- `src/shared/constants.ts`: các đường dẫn API và độ dài thời gian chờ.
+| File | Vai trò |
+|---|---|
+| `manifest.config.ts` | Manifest của tiện ích. |
+| `src/background/context-menu.ts` | Menu chuột phải và luồng lưu từ. |
+| `src/background/vocab-create-cooldown.ts` | Thời gian chờ 60 giây giữa hai lần lưu. |
+| `src/shared/utils/storage.ts` | Đọc và ghi `chrome.storage.local`. |
+| `src/shared/constants.ts` | Các đường dẫn API và độ dài thời gian chờ. |
 
 ## Trang liên quan
 

@@ -9,11 +9,16 @@ export default async function DocsLayout({ children }: Readonly<{ children: Reac
     guide: t('guide'),
     architecture: t('architecture'),
   }, {
-    start: t('groups.start'),
-    learn: t('groups.learn'),
-    account: t('groups.account'),
-    apps: t('groups.apps'),
-    help: t('groups.help'),
+    'start': t('groups.start'),
+    'learn': t('groups.learn'),
+    'account': t('groups.account'),
+    'apps': t('groups.apps'),
+    'help': t('groups.help'),
+    'foundations': t('groups.foundations'),
+    'rules-data': t('groups.rules-data'),
+    'background': t('groups.background'),
+    'vocab-training': t('groups.vocab-training'),
+    'ai-integrations': t('groups.ai-integrations'),
   });
 
   return (

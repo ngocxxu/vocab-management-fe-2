@@ -43,12 +43,14 @@ Backups:
 
 ## Key files
 
-- `Dockerfile`: frontend image.
-- `.github/workflows/deploy.yml`: frontend tests, version, and image push.
-- `.github/workflows/qa-screenshots.yml`: QA screenshots on pull requests.
-- `.github/workflows/e2e.yml`: manual end-to-end run.
-- `vocab-management-be-2/Dockerfile`: backend image.
-- `vocab-management-be-2/.github/workflows/deploy.yml`: backend version and image push.
+| File | Role |
+|---|---|
+| `Dockerfile` | Frontend image. |
+| `.github/workflows/deploy.yml` | Frontend tests, version, and image push. |
+| `.github/workflows/qa-screenshots.yml` | QA screenshots on pull requests. |
+| `.github/workflows/e2e.yml` | Manual end-to-end run. |
+| `vocab-management-be-2/Dockerfile` | Backend image. |
+| `vocab-management-be-2/.github/workflows/deploy.yml` | Backend version and image push. |
 
 ## Related pages
 

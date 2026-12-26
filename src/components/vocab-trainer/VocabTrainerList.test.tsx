@@ -4,8 +4,18 @@ import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getReviewSummary } from '@/actions/vocab-trainers';
 import { EQuestionType, ETrainerMode } from '@/enum/vocab-trainer';
-import { markExamCooldownNow } from '@/utils/exam-cooldown';
+import { useRouter } from 'next/navigation';
+import { TRAINER_JOB_POLL_INTERVAL_MS } from '@/utils/trainer-job-status';
 import VocabTrainerList from './VocabTrainerList';
+
+type TFakeSocket = { on: ReturnType<typeof vi.fn>; off: ReturnType<typeof vi.fn> };
+
+// The list reads the shared socket from context. A test sets a fake socket, or null for "socket is down".
+const socketState = vi.hoisted(() => ({ socket: null as TFakeSocket | null }));
+
+vi.mock('@/hooks/useSocket', () => ({
+  useSocket: () => ({ socket: socketState.socket, isConnected: socketState.socket !== null }),
+}));
 
 // Resolve keys against the real English strings, as ExamResults.test.tsx does.
 // The alert uses t.rich for <strong> tags; the test only needs the plain text.
@@ -71,16 +81,27 @@ const makeTrainer = (id: string) => ({
   vocabAssignments: [],
 }) as unknown as TVocabTrainer;
 
-const renderList = () => {
-  const items = [makeTrainer('trainer-1'), makeTrainer('trainer-2')];
+// FSRS rows never show a job, so a running job needs a CLASSIC trainer.
+const makeRunningTrainer = (id: string) => ({ ...makeTrainer(id), mode: ETrainerMode.CLASSIC, queue: { state: 'running' } }) as unknown as TVocabTrainer;
+
+const makeFakeSocket = (): TFakeSocket => ({ on: vi.fn(), off: vi.fn() });
+
+const getJobChangedHandler = (socket: TFakeSocket) => {
+  const call = socket.on.mock.calls.find(([event]) => event === 'vocab-trainer:job-changed');
+  return call?.[1] as (() => void) | undefined;
+};
+
+const renderList = (items: TVocabTrainer[] = [makeTrainer('trainer-1'), makeTrainer('trainer-2')]) => {
   const initialData = { items, totalItems: items.length, totalPages: 1, currentPage: 1 } as unknown as VocabTrainerListProps['initialData'];
   return render(<VocabTrainerList initialData={initialData} />);
 };
 
-describe('vocab trainer list during the exam cooldown', () => {
+describe('vocab trainer list', () => {
   beforeEach(() => {
     localStorage.clear();
+    socketState.socket = null;
     vi.mocked(getReviewSummary).mockClear();
+    vi.mocked(useRouter().refresh).mockClear();
     vi.useFakeTimers();
   });
 
@@ -100,21 +121,48 @@ describe('vocab trainer list during the exam cooldown', () => {
     expect(vi.mocked(getReviewSummary).mock.calls.length).toBe(2);
   });
 
-  it('does not request the review summary again while the countdown ticks', async () => {
+  it('reloads the list when the BE sends a job-changed event', () => {
     // Arrange
-    markExamCooldownNow();
-    renderList();
-    await act(async () => {});
-    const requestsBeforeTicks = vi.mocked(getReviewSummary).mock.calls.length;
+    const socket = makeFakeSocket();
+    socketState.socket = socket;
+    renderList([makeRunningTrainer('trainer-1')]);
+    const handler = getJobChangedHandler(socket);
 
-    // Act: three separate one-second ticks, as in the browser (each tick is its own render)
-    for (let tick = 0; tick < 3; tick += 1) {
-      act(() => {
-        vi.advanceTimersByTime(1000);
-      });
-    }
+    // Act
+    act(() => {
+      handler?.();
+    });
 
     // Assert
-    expect(vi.mocked(getReviewSummary).mock.calls.length).toBe(requestsBeforeTicks);
+    expect(handler).toBeDefined();
+    expect(useRouter().refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops listening for job-changed events when the list unmounts', () => {
+    // Arrange
+    const socket = makeFakeSocket();
+    socketState.socket = socket;
+    const { unmount } = renderList([makeRunningTrainer('trainer-1')]);
+    const handler = getJobChangedHandler(socket);
+
+    // Act
+    unmount();
+
+    // Assert
+    expect(socket.off).toHaveBeenCalledWith('vocab-trainer:job-changed', handler);
+  });
+
+  it('still reloads every 5 s while a job runs when the socket is down', () => {
+    // Arrange
+    socketState.socket = null;
+    renderList([makeRunningTrainer('trainer-1')]);
+
+    // Act
+    act(() => {
+      vi.advanceTimersByTime(TRAINER_JOB_POLL_INTERVAL_MS);
+    });
+
+    // Assert
+    expect(useRouter().refresh).toHaveBeenCalledTimes(1);
   });
 });

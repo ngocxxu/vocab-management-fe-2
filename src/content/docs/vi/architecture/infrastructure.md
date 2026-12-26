@@ -43,12 +43,14 @@ Backup:
 
 ## File chính
 
-- `Dockerfile`: image frontend.
-- `.github/workflows/deploy.yml`: test, phiên bản và đẩy image của frontend.
-- `.github/workflows/qa-screenshots.yml`: chụp ảnh QA cho pull request.
-- `.github/workflows/e2e.yml`: chạy end-to-end thủ công.
-- `vocab-management-be-2/Dockerfile`: image backend.
-- `vocab-management-be-2/.github/workflows/deploy.yml`: phiên bản backend và đẩy image.
+| File | Vai trò |
+|---|---|
+| `Dockerfile` | Image frontend. |
+| `.github/workflows/deploy.yml` | Test, phiên bản và đẩy image của frontend. |
+| `.github/workflows/qa-screenshots.yml` | Chụp ảnh QA cho pull request. |
+| `.github/workflows/e2e.yml` | Chạy end-to-end thủ công. |
+| `vocab-management-be-2/Dockerfile` | Image backend. |
+| `vocab-management-be-2/.github/workflows/deploy.yml` | Phiên bản backend và đẩy image. |
 
 ## Trang liên quan
 

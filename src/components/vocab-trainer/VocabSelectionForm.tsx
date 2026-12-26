@@ -9,6 +9,7 @@ import type { TLanguage } from '@/types/language';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useFormContext } from 'react-hook-form';
+import { DangerTriangle } from '@solar-icons/react/ssr';
 import {
   FormControl,
   FormField,
@@ -60,6 +61,8 @@ const VocabSelectionForm: React.FC<VocabSelectionFormProps> = ({
   onLanguageFoldersLoaded,
   initialLanguagesData,
   editMode = false,
+  wordLimit,
+  locked = false,
 }) => {
   const t = useTranslations('trainer.selection');
   const tMastery = useTranslations('mastery');
@@ -193,14 +196,14 @@ const VocabSelectionForm: React.FC<VocabSelectionFormProps> = ({
   }, [handlers, languageFolders]);
 
   const handleRemoveOutOfScope = useCallback(() => {
-    if (outOfScopeIds.length === 0) {
+    if (locked || outOfScopeIds.length === 0) {
       return;
     }
     const outOfScopeSet = new Set(outOfScopeIds);
     const current = (form.getValues('vocabAssignmentIds') as string[]) || [];
     form.setValue('vocabAssignmentIds', current.filter(id => !outOfScopeSet.has(id)));
     form.clearErrors('vocabAssignmentIds');
-  }, [outOfScopeIds, form]);
+  }, [locked, outOfScopeIds, form]);
 
   const handleQuickFilter = useCallback((id: QuickFilter) => {
     setQuickFilter(id);
@@ -236,6 +239,7 @@ const VocabSelectionForm: React.FC<VocabSelectionFormProps> = ({
       header: () => (
         <SelectToggle
           checked={areAllOnPageSelected}
+          disabled={locked}
           onCheckedChange={checked => handleToggleAllOnPage(checked)}
           label={t('selectAll')}
         />
@@ -248,6 +252,7 @@ const VocabSelectionForm: React.FC<VocabSelectionFormProps> = ({
             <FormItem className="m-0 flex items-center space-y-0">
               <SelectToggle
                 checked={(field.value || []).includes(row.original.id)}
+                disabled={locked}
                 onCheckedChange={(checked) => {
                   const current: string[] = field.value || [];
                   const newValue = checked
@@ -316,7 +321,7 @@ const VocabSelectionForm: React.FC<VocabSelectionFormProps> = ({
       },
       enableSorting: false,
     },
-  ], [areAllOnPageSelected, form, handleToggleAllOnPage, t, tMastery]);
+  ], [areAllOnPageSelected, form, handleToggleAllOnPage, locked, t, tMastery]);
 
   return (
     <div className="space-y-4">
@@ -341,8 +346,25 @@ const VocabSelectionForm: React.FC<VocabSelectionFormProps> = ({
         maxRandomCount={totalItems > 0 ? totalItems : undefined}
         onRandomCountChange={handleRandomCountChange}
         onRandomize={handleRandomize}
-        isRandomizeDisabled={isLoading || isRandomizing}
+        isRandomizeDisabled={isLoading || isRandomizing || locked}
       />
+
+      {/* Counts every selected word, including words picked on other pages. */}
+      <div className="space-y-1 text-sm">
+        <p aria-live="polite" className="font-medium text-foreground">
+          {t('selectedCount', { count: selectedIds.length })}
+        </p>
+        {wordLimit !== undefined && selectedIds.length > wordLimit && (
+          <p role="alert" className="flex items-center gap-2 font-medium text-destructive">
+            <DangerTriangle weight="BoldDuotone" size={16} aria-hidden="true" className="shrink-0" />
+            <span>{t('overLimit', { extra: selectedIds.length - wordLimit, max: wordLimit })}</span>
+          </p>
+        )}
+        {wordLimit !== undefined && selectedIds.length <= wordLimit && (
+          <p className="text-muted-foreground">{t('limitHint', { max: wordLimit })}</p>
+        )}
+      </div>
+      {locked && <p className="text-sm text-muted-foreground">{t('locked')}</p>}
 
       <FormField
         control={form.control}

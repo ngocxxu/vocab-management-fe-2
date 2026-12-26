@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AI_MODEL_MAX_LENGTH, aiModelCatalogInputSchema, aiSettingInputSchema, aiTaskSummarySchema, aiTaskUsageInputSchema } from './ai-settings';
+import { AI_MODEL_MAX_LENGTH, aiGradingOverrideInputSchema, aiModelCatalogInputSchema, aiSettingInputSchema, aiTaskSummarySchema, aiTaskUsageInputSchema, parseAiGradingOverride } from './ai-settings';
 
 const usageRow = {
   provider: 'groq',
@@ -36,6 +36,39 @@ const usageSummary = {
     },
   ],
 };
+
+describe('aiGradingOverrideInputSchema', () => {
+  it('accepts a full provider and model', () => {
+    expect(aiGradingOverrideInputSchema.parse({ provider: 'openrouter', model: 'openai/gpt-oss-120b' })).toEqual({ provider: 'openrouter', model: 'openai/gpt-oss-120b' });
+  });
+
+  it('accepts null, which resets the grading keys', () => {
+    expect(aiGradingOverrideInputSchema.parse(null)).toBeNull();
+  });
+
+  it('rejects a blank model', () => {
+    expect(aiGradingOverrideInputSchema.safeParse({ provider: 'openrouter', model: '   ' }).success).toBe(false);
+  });
+
+  it('rejects a provider outside the allowed list', () => {
+    expect(aiGradingOverrideInputSchema.safeParse({ provider: 'OpenAI', model: 'gpt-4o' }).success).toBe(false);
+  });
+});
+
+describe('parseAiGradingOverride', () => {
+  it('reads a stored full override', () => {
+    expect(parseAiGradingOverride({ provider: 'groq', model: 'openai/gpt-oss-120b' })).toEqual({ provider: 'groq', model: 'openai/gpt-oss-120b' });
+  });
+
+  it('reads a stored value that is not an object as null', () => {
+    expect(parseAiGradingOverride('openrouter')).toBeNull();
+    expect(parseAiGradingOverride(undefined)).toBeNull();
+  });
+
+  it('reads an object with a missing model as null', () => {
+    expect(parseAiGradingOverride({ provider: 'groq' })).toBeNull();
+  });
+});
 
 describe('aiSettingInputSchema', () => {
   it('accepts an allowed provider for a provider key', () => {

@@ -52,10 +52,12 @@ Yêu cầu lấy dữ liệu diễn ra như sau:
 
 ## File chính
 
-- `src/proxy.ts`: bảo vệ các trang cần đăng nhập.
-- `src/app/api/auth/callback/route.ts`: hoàn tất đăng nhập.
-- `vocab-management-be-2/src/auth/services/auth-token.service.ts`: kiểm tra token của Auth0.
-- `vocab-management-be-2/src/app/application.module.ts`: liệt kê các module của backend.
+| File | Vai trò |
+|---|---|
+| `src/proxy.ts` | Bảo vệ các trang cần đăng nhập. |
+| `src/app/api/auth/callback/route.ts` | Hoàn tất đăng nhập. |
+| `vocab-management-be-2/src/auth/services/auth-token.service.ts` | Kiểm tra token của Auth0. |
+| `vocab-management-be-2/src/app/application.module.ts` | Liệt kê các module của backend. |
 
 ## Trang liên quan
 

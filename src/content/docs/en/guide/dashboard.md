@@ -24,18 +24,22 @@ The dashboard shows how your learning is going. It has your totals, your next st
 
 ## How the numbers are calculated
 
-- `Total words`: all words in your folders.
-- `Avg. mastery`: the average Mastery Score of the words you have practised. Words you have not practised are not counted.
-- `Accuracy`: your correct answers divided by all your answers, from the start. Only answers from `Multiple Choice`, `Fill in the Blank (Choice)` and `Fill in the Blank` count. Spaced repetition reviews and `Translation Audio` do not count.
-- `Need review`: the number of words with an error rate of 40% or more.
-- `Error rate` of a word: its wrong answers divided by all its answers. It uses the same answers as `Accuracy`. A word with no answers has no error rate.
-- The `Overview` cards can show a change. The change compares the number with 7 days ago.
+| Item | How it is calculated |
+|---|---|
+| `Total words` | All words in your folders. |
+| `Avg. mastery` | The average Mastery Score of the words you have practised. Words you have not practised are not counted. |
+| `Accuracy` | Your correct answers divided by all your answers, from the start. Only answers from `Multiple Choice`, `Fill in the Blank (Choice)` and `Fill in the Blank` count. Spaced repetition reviews and `Translation Audio` do not count. |
+| `Need review` | The number of words with an error rate of 40% or more. |
+| `Error rate` of a word | Its wrong answers divided by all its answers. It uses the same answers as `Accuracy`. A word with no answers has no error rate. |
+| Change on `Overview` cards | Compares the number with 7 days ago. |
 
 ## Next action badge
 
-- `HIGH PRIORITY`: at least one word has an error rate of 60% or more.
-- `NEEDS ATTENTION`: no word has an error rate of 60% or more, but at least one word has an error rate from 40% to 59%.
-- `ALL GOOD`: no word has an error rate of 40% or more.
+| Badge | When it shows |
+|---|---|
+| `HIGH PRIORITY` | At least one word has an error rate of 60% or more. |
+| `NEEDS ATTENTION` | No word has an error rate of 60% or more, but at least one word has an error rate from 40% to 59%. |
+| `ALL GOOD` | No word has an error rate of 40% or more. |
 
 ## Words to review
 
@@ -46,7 +50,13 @@ The dashboard shows how your learning is going. It has your totals, your next st
 ## Mastery Distribution
 
 - Counts only the words you have practised.
-- Groups the scores like this: `LOW` is scores 0 to 4. `MID` is scores 5 to 6. `HIGH` is scores 7 to 10.
+- Groups the scores like this:
+
+| Group | Scores |
+|---|---|
+| `LOW` | 0 to 4 |
+| `MID` | 5 to 6 |
+| `HIGH` | 7 to 10 |
 
 ## Activity
 

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BackendRequestError } from '@/utils/backend-request-error';
-import { clearAdminCaches, getAdminAiTaskSummary, listAdminAiModels, saveAdminAiSetting } from './admin-system';
+import { clearAdminCaches, getAdminAiTaskSummary, listAdminAiModels, saveAdminAiRouting } from './admin-system';
 
 const revalidatePath = vi.hoisted(() => vi.fn());
 const requireAdmin = vi.hoisted(() => vi.fn());
@@ -23,45 +23,84 @@ describe('admin system actions', () => {
     requireAdmin.mockResolvedValue(undefined);
   });
 
-  describe('saveAdminAiSetting', () => {
-    it('writes a provider value and refreshes the system page', async () => {
-      configApi.setSystem.mockResolvedValue({ key: 'ai.chat.provider', value: 'groq' });
+  describe('saveAdminAiRouting', () => {
+    const override = { provider: 'openrouter', model: 'openai/gpt-oss-120b' } as const;
 
-      await saveAdminAiSetting({ key: 'ai.chat.provider', value: 'groq' });
+    it('writes each changed setting and refreshes the system page', async () => {
+      configApi.setSystem.mockResolvedValue({});
+
+      await saveAdminAiRouting({ settings: [{ key: 'ai.chat.provider', value: 'groq' }, { key: 'ai.chat.model', value: 'llama-3.3' }] });
 
       expect(configApi.setSystem).toHaveBeenCalledWith('ai.chat.provider', 'groq');
+      expect(configApi.setSystem).toHaveBeenCalledWith('ai.chat.model', 'llama-3.3');
+      expect(configApi.setSystem).not.toHaveBeenCalledWith(expect.stringMatching(/^ai\.task\./), expect.anything());
       expect(revalidatePath).toHaveBeenCalledWith('/admin/system');
     });
 
-    it('deletes the key when the value is a reset to the env default', async () => {
+    it('writes the same override to both grading keys', async () => {
+      configApi.setSystem.mockResolvedValue({});
+
+      await saveAdminAiRouting({ settings: [], grading: override });
+
+      expect(configApi.setSystem).toHaveBeenCalledWith('ai.task.fill-in-blank-grading', override);
+      expect(configApi.setSystem).toHaveBeenCalledWith('ai.task.translation-evaluation', override);
+      expect(revalidatePath).toHaveBeenCalledWith('/admin/system');
+    });
+
+    it('leaves the grading keys alone when grading is not sent', async () => {
+      configApi.setSystem.mockResolvedValue({});
+
+      await saveAdminAiRouting({ settings: [{ key: 'ai.provider', value: 'openrouter' }] });
+
+      expect(configApi.setSystem).toHaveBeenCalledTimes(1);
+      expect(configApi.deleteSystem).not.toHaveBeenCalled();
+    });
+
+    it('deletes a setting when its value is a reset to the env default', async () => {
       configApi.deleteSystem.mockResolvedValue({ key: 'ai.chat.model' });
 
-      await saveAdminAiSetting({ key: 'ai.chat.model', value: '   ' });
+      await saveAdminAiRouting({ settings: [{ key: 'ai.chat.model', value: null }] });
 
       expect(configApi.deleteSystem).toHaveBeenCalledWith('ai.chat.model');
       expect(configApi.setSystem).not.toHaveBeenCalled();
       expect(revalidatePath).toHaveBeenCalledWith('/admin/system');
     });
 
+    it('deletes both grading keys on reset', async () => {
+      configApi.deleteSystem.mockResolvedValue({});
+
+      await saveAdminAiRouting({ settings: [], grading: null });
+
+      expect(configApi.deleteSystem).toHaveBeenCalledWith('ai.task.fill-in-blank-grading');
+      expect(configApi.deleteSystem).toHaveBeenCalledWith('ai.task.translation-evaluation');
+      expect(configApi.setSystem).not.toHaveBeenCalled();
+    });
+
     it('counts a reset of a key that is already gone as a success', async () => {
       configApi.deleteSystem.mockRejectedValue(new BackendRequestError('Not Found', 404, {}));
 
-      await expect(saveAdminAiSetting({ key: 'ai.audio.model', value: null })).resolves.toBeUndefined();
+      await expect(saveAdminAiRouting({ settings: [{ key: 'ai.audio.model', value: null }] })).resolves.toBeUndefined();
 
       expect(revalidatePath).toHaveBeenCalledWith('/admin/system');
     });
 
     it('rejects a provider outside the allowed list before calling the API', async () => {
-      await expect(saveAdminAiSetting({ key: 'ai.audio.provider', value: 'OpenAI' })).rejects.toThrow('adminInvalidInput');
+      await expect(saveAdminAiRouting({ settings: [{ key: 'ai.audio.provider', value: 'OpenAI' }] })).rejects.toThrow('adminInvalidInput');
 
       expect(configApi.setSystem).not.toHaveBeenCalled();
       expect(revalidatePath).not.toHaveBeenCalled();
     });
 
-    it('does not refresh when the API refuses the save', async () => {
+    it('rejects a grading override with a provider outside the allowed list', async () => {
+      await expect(saveAdminAiRouting({ settings: [], grading: { provider: 'OpenAI' as never, model: 'gpt-4o' } })).rejects.toThrow('adminInvalidInput');
+
+      expect(configApi.setSystem).not.toHaveBeenCalled();
+    });
+
+    it('does not refresh when the API refuses a write', async () => {
       configApi.setSystem.mockRejectedValue(new Error('AI provider must be one of'));
 
-      await expect(saveAdminAiSetting({ key: 'ai.chat.provider', value: 'groq' })).rejects.toThrow('adminSaveAiSetting');
+      await expect(saveAdminAiRouting({ settings: [{ key: 'ai.chat.provider', value: 'groq' }] })).rejects.toThrow('adminSaveAiSetting');
 
       expect(revalidatePath).not.toHaveBeenCalled();
     });
@@ -69,7 +108,7 @@ describe('admin system actions', () => {
     it('checks the admin role before anything else', async () => {
       requireAdmin.mockRejectedValue(new Error('Forbidden'));
 
-      await expect(saveAdminAiSetting({ key: 'ai.chat.provider', value: 'groq' })).rejects.toThrow('Forbidden');
+      await expect(saveAdminAiRouting({ settings: [{ key: 'ai.chat.provider', value: 'groq' }] })).rejects.toThrow('Forbidden');
 
       expect(configApi.setSystem).not.toHaveBeenCalled();
     });

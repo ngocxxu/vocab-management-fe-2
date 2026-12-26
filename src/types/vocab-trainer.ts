@@ -39,17 +39,38 @@ export type TVocabTrainer = {
   fsrsEndsAt: string | null;
   /** Only on the response of create/update: words that got no card because they have no translation yet. */
   fsrsSkippedVocabIds?: string[];
+  /** Only on the response of a create that was split: ids of every trainer made from the pick, in order. */
+  splitTrainerIds?: string[];
   /** Time of the latest AI-graded submit; null when there is none. Set by the backend on list and detail reads. */
   lastSubmittedAt?: string | null;
+  /** True for a submitted Classic test: its words cannot change, and word removal is disabled. Set by the backend on list and detail reads. */
+  wordsLocked?: boolean;
   /** Grading state of the latest AI-graded submit. Only `grading_failed` can be regraded. */
   gradingStatus?: TGradingStatus | null;
   /** Regrades the latest submit has used (0 to 2). */
   regradeCount?: number;
+  /** Latest AI job of this trainer (generation or grading). Set by the backend on list reads; null or absent when there is none. */
+  queue?: TTrainerQueue | null;
+  /** True when the saved questions can be taken now: they exist and no submit came after them. Set by the backend on list and detail reads. */
+  hasUsableQuestions?: boolean;
   updatedAt: string;
   createdAt: string;
 };
 
 export type TGradingStatus = 'grading' | 'graded' | 'grading_failed';
+
+export type TTrainerQueueState = 'queued' | 'running' | 'stopping' | 'completed' | 'failed' | 'cancelled' | 'unknown';
+
+/** Job state shown in the trainer row. Only the fields the backend feature doc names, plus `jobId` for cancel. */
+export type TTrainerQueue = {
+  state: TTrainerQueueState;
+  /** Seconds until the job is likely to start or finish. An estimate, never a promise. */
+  estimateSeconds?: number | null;
+  /** Batches done out of total. The row shows a percent only when this is present. */
+  progress?: { done: number; total: number } | null;
+  /** Needed by the cancel route. Not in the feature doc yet: the cancel button stays hidden without it. */
+  jobId?: string | null;
+};
 
 /** Response of the regrade route: the trainer, and the id of the regrade job to wait for. */
 export type TVocabTrainerRegrade = TVocabTrainer & { jobId?: string };
@@ -286,11 +307,12 @@ export type FlipCardResultsProps = {
 export type VocabExamProps = {
   trainerId: string;
   examData: TQuestionAPI;
+  /** Retry on the results: the page clears the saved questions and waits for the new job. Without it, no Retry button. */
+  onRetry?: () => void;
 };
 
 export type QuestionCardProps = {
   question: TQuestion;
-  questionNumber: number;
   selectedAnswer: string | null;
   onAnswerSelect: (answer: string) => void;
 };
@@ -324,7 +346,6 @@ export type DialogueDisplayProps = {
 
 export type FillInBlankCardProps = {
   question: TQuestion;
-  questionNumber: number;
   selectedAnswer: string | null;
   onAnswerSelect: (answer: string) => void;
   handleKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => void;
@@ -411,6 +432,10 @@ export type VocabSelectionFormProps = {
   cachedLanguageFolders?: TVocabSelectionFolderArray;
   onLanguageFoldersLoaded?: (folders: TVocabSelectionFolderArray) => void;
   editMode?: boolean;
+  /** Most words the test may hold. Shown as n/limit in edit mode. */
+  wordLimit?: number;
+  /** True for a submitted Classic test: its words cannot change, so the picker is read-only. */
+  locked?: boolean;
 };
 
 export type VocabSelectionScopeProps = {
@@ -474,6 +499,12 @@ export type ExamLauncherProps = {
   mode?: ETrainerMode;
   /** Extra classes for the launcher button, merged after the default size. */
   className?: string;
+  /** True while the trainer has a queued, creating, generating or grading job. The button is off then. */
+  busy?: boolean;
+  /** Id of the job the list already shows. A start that re-attaches to it says so instead of "started". */
+  activeJobId?: string | null;
+  /** Show the text on the button (desktop row). Default is the icon-only play button. */
+  labeled?: boolean;
 };
 
 export type VocabTrainerListProps = {

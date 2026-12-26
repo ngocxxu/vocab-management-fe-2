@@ -2,6 +2,11 @@
 export const EXAM_JOB_POLL_INTERVAL_MS = 5000;
 /** After this long without a result the page stops spinning and offers to check the list later. This is not an error. */
 export const EXAM_JOB_TIMEOUT_MS = 60_000;
+/**
+ * Creating an exam can take a few minutes: the server makes one AI call per batch of words. The page keeps waiting
+ * for this long before it gives up. Shorter than this is still "generating", not a failure.
+ */
+export const EXAM_GENERATION_MAX_WAIT_MS = 10 * 60_000;
 
 /** Same vocabulary as the `*-progress` socket events; `unknown` means the server no longer has the job. */
 export type TExamJobStatus = 'evaluating' | 'generating' | 'completed' | 'failed' | 'unknown';

@@ -35,12 +35,14 @@ Read the diagram from left to right. Every request passes the route guard first.
 
 ## Key files
 
-- `src/proxy.ts`: route guard and token refresh.
-- `src/utils/server-api.ts`: calls the backend.
-- `src/actions/auth.ts`: `requireAuth()` and `verifyUser()`.
-- `src/libs/refresh-lock.ts`: shares one refresh call.
-- `src/utils/auth-cookies.ts`: cookie settings.
-- `src/features/docs/services/server/load-doc.ts`: loads `/docs` pages.
+| File | Role |
+|---|---|
+| `src/proxy.ts` | Route guard and token refresh. |
+| `src/utils/server-api.ts` | Calls the backend. |
+| `src/actions/auth.ts` | `requireAuth()` and `verifyUser()`. |
+| `src/libs/refresh-lock.ts` | Shares one refresh call. |
+| `src/utils/auth-cookies.ts` | Cookie settings. |
+| `src/features/docs/services/server/load-doc.ts` | Loads `/docs` pages. |
 
 ## Related pages
 

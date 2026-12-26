@@ -2,8 +2,9 @@
 
 import { revalidatePath } from 'next/cache';
 import { logger } from '@/libs/Logger';
-import { aiEmbeddingTargetInputSchema, aiModelCatalogInputSchema, aiSettingInputSchema, aiTaskSummarySchema, aiTaskUsageInputSchema, parseAdminEmbeddingStatus } from '@/libs/validations/ai-settings';
-import type { TAdminEmbeddingStatusResult, TAiCatalogKind, TAiCatalogProvider, TAiModelCatalog, TAiSettingKey, TAiTaskUsageResult } from '@/types/admin';
+import { AI_GRADING_TASK_KEYS } from '@/constants/admin';
+import { aiEmbeddingTargetInputSchema, aiModelCatalogInputSchema, aiRoutingInputSchema, aiTaskSummarySchema, aiTaskUsageInputSchema, parseAdminEmbeddingStatus } from '@/libs/validations/ai-settings';
+import type { TAdminEmbeddingStatusResult, TAiCatalogKind, TAiCatalogProvider, TAiConfigKey, TAiModelCatalog, TAiSettingKey, TAiTaskOverride, TAiTaskUsageResult } from '@/types/admin';
 import { BackendRequestError, isBackendNotFound } from '@/utils/backend-request-error';
 import { cacheApi, configApi } from '@/utils/server-api';
 import { requireAdmin } from './auth';
@@ -13,7 +14,7 @@ const SYSTEM_PATH = '/admin/system';
 const HTTP_TOO_MANY_REQUESTS = 429;
 
 // A key that is already gone is already reset, so a 404 on delete is not a failure.
-async function deleteSettingIfSet(key: TAiSettingKey): Promise<void> {
+async function deleteSettingIfSet(key: TAiConfigKey): Promise<void> {
   try {
     await configApi.deleteSystem(key);
   } catch (error) {
@@ -23,20 +24,42 @@ async function deleteSettingIfSet(key: TAiSettingKey): Promise<void> {
   }
 }
 
-/** Saves one AI setting. A null or blank value resets it, which deletes the key so the env default applies again. */
-export async function saveAdminAiSetting(input: { key: TAiSettingKey; value: string | null }): Promise<void> {
+// A null value resets the key, so the env default applies again. A reset of a key that is already gone is not a failure.
+async function writeAiSetting(key: TAiConfigKey, value: string | TAiTaskOverride | null): Promise<void> {
+  if (value === null) {
+    await deleteSettingIfSet(key);
+    return;
+  }
+
+  await configApi.setSystem(key, value);
+}
+
+export type TAdminAiRoutingInput = {
+  settings: { key: TAiSettingKey; value: string | null }[];
+  /** A full override for every grading key, null to reset them, or undefined to leave them as they are. */
+  grading?: TAiTaskOverride | null;
+};
+
+/**
+ * Saves the whole Model routing card in one action: the changed settings first, then the grading override.
+ * Each write sets or deletes one key, so a retry after a partial failure is safe.
+ */
+export async function saveAdminAiRouting(input: TAdminAiRoutingInput): Promise<void> {
   await requireAdmin();
-  const parsedInput = aiSettingInputSchema.safeParse(input);
+  const parsedInput = aiRoutingInputSchema.safeParse(input);
   if (!parsedInput.success) {
     throw new Error(await translateError('adminInvalidInput'));
   }
 
-  const { key, value } = parsedInput.data;
+  const { settings, grading } = parsedInput.data;
   try {
-    if (value === null) {
-      await deleteSettingIfSet(key);
-    } else {
-      await configApi.setSystem(key, value);
+    for (const { key, value } of settings) {
+      await writeAiSetting(key, value);
+    }
+    if (grading !== undefined) {
+      for (const key of AI_GRADING_TASK_KEYS) {
+        await writeAiSetting(key, grading);
+      }
     }
     revalidatePath(SYSTEM_PATH);
   } catch (error) {

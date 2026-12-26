@@ -1,59 +1,84 @@
 'use client';
 
-import type { TAiCatalogKind, TAiSettingKey, TAiSettings } from '@/types/admin';
+import type { TAiCatalogKind, TAiSettings, TAiTaskOverride } from '@/types/admin';
+import { Diskette } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { useAdminSystemActions } from '../hooks/useAdminSystemActions';
-import { AiSettingField } from './AiSettingField';
+import { isRoutingDirty, planRoutingSave, toEnvDefaultDrafts, toRoutingDrafts } from '../utils/ai-routing';
+import type { TRoutingDraft, TRoutingDrafts, TRoutingRowId } from '../utils/ai-routing';
+import { AiRoutingRow } from './AiRoutingRow';
 
 type TAiSettingsPanelProps = Readonly<{
   settings: TAiSettings;
+  gradingOverride: TAiTaskOverride | null;
 }>;
 
-// The default row applies to every AI task. Chat and audio rows can override it. Each model row sits under its provider.
-const FIELDS = [
-  { settingKey: 'ai.provider', control: 'provider', labelKey: 'fields.defaultProvider' },
-  { settingKey: 'ai.model', control: 'model', labelKey: 'fields.defaultModel' },
-  { settingKey: 'ai.chat.provider', control: 'provider', labelKey: 'fields.chatProvider' },
-  { settingKey: 'ai.chat.model', control: 'model', labelKey: 'fields.chatModel' },
-  { settingKey: 'ai.audio.provider', control: 'provider', labelKey: 'fields.audioProvider' },
-  { settingKey: 'ai.audio.model', control: 'model', labelKey: 'fields.audioModel' },
-] as const;
+// Row order and the model list each row draws its suggestions from. Audio asks for transcription models.
+const ROWS: readonly { id: TRoutingRowId; kind: TAiCatalogKind }[] = [
+  { id: 'default', kind: 'text' },
+  { id: 'chat', kind: 'text' },
+  { id: 'audio', kind: 'audio' },
+  { id: 'grading', kind: 'text' },
+];
 
-type TModelCatalogSource = Readonly<{
-  providerKey: TAiSettingKey;
-  kind: TAiCatalogKind;
-}>;
-
-// A model field suggests models from the provider in its own row group. Audio asks for transcription models.
-const MODEL_CATALOG: Partial<Record<TAiSettingKey, TModelCatalogSource>> = {
-  'ai.model': { providerKey: 'ai.provider', kind: 'text' },
-  'ai.chat.model': { providerKey: 'ai.chat.provider', kind: 'text' },
-  'ai.audio.model': { providerKey: 'ai.audio.provider', kind: 'audio' },
-};
-
-/** The AI settings. Each field is keyed by its stored value, so a save remounts it with the value the server returned. */
-export function AiSettingsPanel({ settings }: TAiSettingsPanelProps) {
+/**
+ * The Model routing card. Edits stay as drafts until Save writes the changed rows in one request.
+ * The parent gives it a key built from the stored values, so the drafts restart from the server after each save.
+ */
+export function AiSettingsPanel({ settings, gradingOverride }: TAiSettingsPanelProps) {
   const t = useTranslations('admin.system.ai');
-  const { isPending, saveAiSetting } = useAdminSystemActions();
+  const { isPending, saveAiRouting } = useAdminSystemActions();
+  const [drafts, setDrafts] = useState<TRoutingDrafts>(() => toRoutingDrafts(settings, gradingOverride));
+
+  const plan = planRoutingSave(drafts, settings, gradingOverride);
+  const isDirty = isRoutingDirty(plan);
+  const isSaveDisabled = isPending || !isDirty || plan.isInvalid;
+  const isAllEnvDefault = ROWS.every(({ id }) => drafts[id].provider === '' && drafts[id].model === '');
+
+  const setRow = (id: TRoutingRowId, draft: TRoutingDraft): void => {
+    setDrafts(current => ({ ...current, [id]: draft }));
+  };
+
+  const handleSave = (): void => {
+    saveAiRouting(plan.grading === undefined ? { settings: plan.settings } : { settings: plan.settings, grading: plan.grading });
+  };
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      {FIELDS.map((field) => {
-        const source = MODEL_CATALOG[field.settingKey];
+    <section aria-labelledby="admin-ai-routing-title" className="rounded-xl border border-border bg-card">
+      <header className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <h3 id="admin-ai-routing-title" className="text-base font-semibold text-foreground">{t('routing.title')}</h3>
+          <p className="text-sm text-muted-foreground">{t('routing.description')}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" disabled={isPending || isAllEnvDefault} onClick={() => setDrafts(toEnvDefaultDrafts())}>
+            {t('routing.resetAll')}
+          </Button>
+          <Button type="button" disabled={isSaveDisabled} onClick={handleSave}>
+            <Diskette weight="BoldDuotone" size={16} aria-hidden="true" />
+            {isDirty ? t('save') : t('routing.saved')}
+          </Button>
+        </div>
+      </header>
 
-        return (
-          <AiSettingField
-            key={`${field.settingKey}:${settings[field.settingKey] ?? 'unset'}`}
-            settingKey={field.settingKey}
-            control={field.control}
-            label={t(field.labelKey)}
-            stored={settings[field.settingKey]}
-            catalog={source && { providerValue: settings[source.providerKey], kind: source.kind }}
+      {plan.isInvalid && <p role="status" className="px-5 pt-3 text-sm text-muted-foreground">{t('routing.incomplete')}</p>}
+
+      <div className="divide-y divide-border">
+        {ROWS.map(({ id, kind }) => (
+          <AiRoutingRow
+            key={id}
+            label={t(`routing.rows.${id}.label`)}
+            badge={t(`routing.rows.${id}.badge`)}
+            description={t(`routing.rows.${id}.description`)}
+            kind={kind}
+            draft={drafts[id]}
             isPending={isPending}
-            onSave={saveAiSetting}
+            onChange={draft => setRow(id, draft)}
           />
-        );
-      })}
-    </div>
+        ))}
+      </div>
+    </section>
   );
 }

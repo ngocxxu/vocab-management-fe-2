@@ -24,18 +24,22 @@ Bảng điều khiển cho thấy việc học của bạn đang tiến triển 
 
 ## Cách tính các số
 
-- `Tổng số từ`: tất cả từ trong các thư mục của bạn.
-- `Mức thành thạo TB`: điểm thành thạo trung bình của các từ bạn đã luyện. Từ chưa luyện không được tính.
-- `Độ chính xác`: số câu đúng chia cho tổng số câu đã trả lời, tính từ trước đến nay. Chỉ tính câu trả lời trong `Trắc nghiệm`, `Điền vào chỗ trống (chọn đáp án)` và `Điền vào chỗ trống`. Không tính lượt ôn lặp lại ngắt quãng và `Dịch bằng âm thanh`.
-- `Cần ôn lại`: số từ có tỉ lệ sai từ 40% trở lên.
-- `Tỉ lệ sai` của một từ: số câu sai chia cho tổng số câu đã trả lời của từ đó. Dùng cùng loại câu như `Độ chính xác`. Từ chưa có câu trả lời nào thì không có tỉ lệ sai.
-- Các thẻ trong `Tổng quan` có thể hiện mức thay đổi. Mức thay đổi so sánh số đó với 7 ngày trước.
+| Mục | Cách tính |
+|---|---|
+| `Tổng số từ` | Tất cả từ trong các thư mục của bạn. |
+| `Mức thành thạo TB` | Điểm thành thạo trung bình của các từ bạn đã luyện. Từ chưa luyện không được tính. |
+| `Độ chính xác` | Số câu đúng chia cho tổng số câu đã trả lời, tính từ trước đến nay. Chỉ tính câu trả lời trong `Trắc nghiệm`, `Điền vào chỗ trống (chọn đáp án)` và `Điền vào chỗ trống`. Không tính lượt ôn lặp lại ngắt quãng và `Dịch bằng âm thanh`. |
+| `Cần ôn lại` | Số từ có tỉ lệ sai từ 40% trở lên. |
+| `Tỉ lệ sai` của một từ | Số câu sai chia cho tổng số câu đã trả lời của từ đó. Dùng cùng loại câu như `Độ chính xác`. Từ chưa có câu trả lời nào thì không có tỉ lệ sai. |
+| Mức thay đổi ở thẻ `Tổng quan` | So sánh số đó với 7 ngày trước. |
 
 ## Nhãn Việc cần làm tiếp
 
-- `ƯU TIÊN CAO`: có ít nhất một từ có tỉ lệ sai từ 60% trở lên.
-- `CẦN CHÚ Ý`: không có từ nào từ 60% trở lên, nhưng có ít nhất một từ có tỉ lệ sai từ 40% đến 59%.
-- `ỔN ĐỊNH`: không có từ nào có tỉ lệ sai từ 40% trở lên.
+| Nhãn | Khi nào hiện |
+|---|---|
+| `ƯU TIÊN CAO` | Có ít nhất một từ có tỉ lệ sai từ 60% trở lên. |
+| `CẦN CHÚ Ý` | Không có từ nào từ 60% trở lên, nhưng có ít nhất một từ có tỉ lệ sai từ 40% đến 59%. |
+| `ỔN ĐỊNH` | Không có từ nào có tỉ lệ sai từ 40% trở lên. |
 
 ## Từ cần ôn
 
@@ -46,7 +50,13 @@ Bảng điều khiển cho thấy việc học của bạn đang tiến triển 
 ## Phân bố mức thành thạo
 
 - Chỉ đếm các từ bạn đã luyện.
-- Các nhóm điểm: `THẤP` là điểm 0 đến 4. `TRUNG BÌNH` là điểm 5 đến 6. `CAO` là điểm 7 đến 10.
+- Các nhóm điểm:
+
+| Nhóm | Điểm |
+|---|---|
+| `THẤP` | 0 đến 4 |
+| `TRUNG BÌNH` | 5 đến 6 |
+| `CAO` | 7 đến 10 |
 
 ## Hoạt động
 

@@ -3,7 +3,6 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { PAGE_CONTAINER_CLASS } from '@/components/shared/page-layout';
 import { getQuestionTypeLabelKey } from '@/constants/vocab-trainer';
-import { EQuestionType } from '@/enum/vocab-trainer';
 import type { ExamResultsProps, TExamResult } from '@/types/vocab-trainer';
 import {
   AltArrowLeft,
@@ -18,7 +17,7 @@ import {
   RefreshCircle,
   Target,
 } from '@solar-icons/react/ssr';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -27,7 +26,6 @@ import {
   formatDurationColon,
   parseContentWithQuotedHighlight,
 } from '@/utils/exam-results';
-import { getExamCooldownRemainingSeconds } from '@/utils/exam-cooldown';
 
 const PASS_TARGET_PERCENT = 70;
 
@@ -52,30 +50,6 @@ const ExamResults: React.FC<ExamResultsProps> = ({
 }) => {
   const t = useTranslations();
   const locale = useLocale();
-  const [cooldownRemaining, setCooldownRemaining] = useState(0);
-  const isFlipCard = questionType === EQuestionType.FLIP_CARD;
-
-  useEffect(() => {
-    if (isFlipCard || !onRetryExam) {
-      // eslint-disable-next-line react-hooks-extra/no-direct-set-state-in-use-effect
-      setCooldownRemaining(0);
-      return;
-    }
-
-    const syncCooldown = () => {
-      setCooldownRemaining(getExamCooldownRemainingSeconds());
-    };
-
-    syncCooldown();
-    const interval = setInterval(() => {
-      syncCooldown();
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [isFlipCard, onRetryExam]);
-
-  const canRetry = isFlipCard || cooldownRemaining === 0;
-
   const handleBackToTrainers = () => {
     const storageKey = `exam_data_${trainerId}`;
     localStorage.removeItem(storageKey);
@@ -140,15 +114,14 @@ const ExamResults: React.FC<ExamResultsProps> = ({
                 {t('trainer.results.exportPdf')}
               </Button>
             )}
-            {onRetryExam && (
+            {onRetryExam && !scorePassed && (
               <Button
                 type="button"
                 onClick={onRetryExam}
-                disabled={!canRetry}
                 className="bg-primary text-primary-foreground hover:bg-primary/90"
               >
                 <RefreshCircle size={18} weight="BoldDuotone" className="mr-2" />
-                {canRetry ? t('trainer.results.retry') : t('trainer.results.retryIn', { seconds: cooldownRemaining })}
+                {t('trainer.results.retry')}
               </Button>
             )}
           </div>
@@ -245,7 +218,7 @@ const ExamResults: React.FC<ExamResultsProps> = ({
               </div>
               <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground uppercase">
                 <span>{t('trainer.results.performance')}</span>
-                <span>{t('trainer.results.target', { target: 90 })}</span>
+                <span>{t('trainer.results.target', { target: PASS_TARGET_PERCENT })}</span>
               </div>
             </CardContent>
           </Card>

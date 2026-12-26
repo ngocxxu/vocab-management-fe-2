@@ -1,14 +1,15 @@
 'use client';
 
-import type { TAiSettingKey } from '@/types/admin';
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
-import { clearAdminCaches, saveAdminAiSetting, saveAdminEmbeddingTarget } from '@/actions/admin-system';
+import { clearAdminCaches, saveAdminAiRouting, saveAdminEmbeddingTarget } from '@/actions/admin-system';
+import type { TAdminAiRoutingInput } from '@/actions/admin-system';
 import { useAdminAction } from './useAdminAction';
 
 type TAdminSystemActions = {
   isPending: boolean;
-  saveAiSetting: (key: TAiSettingKey, value: string | null) => void;
+  /** Saves the Model routing card in one request: the changed settings and the grading override. */
+  saveAiRouting: (input: TAdminAiRoutingInput) => void;
   /** Picks the model to build. `isCancel` picks the serving model, which stops the build. Only the toast text differs. */
   saveEmbeddingTarget: (target: string, isCancel: boolean) => void;
   clearCaches: (onSuccess: () => void) => void;
@@ -19,8 +20,8 @@ export function useAdminSystemActions(): TAdminSystemActions {
   const t = useTranslations('admin.system');
   const { isPending, runAction } = useAdminAction(t('toast.failed'));
 
-  const saveAiSetting = useCallback((key: TAiSettingKey, value: string | null) => {
-    runAction(() => saveAdminAiSetting({ key, value }), t(value === null ? 'toast.reset' : 'toast.saved'));
+  const saveAiRouting = useCallback((input: TAdminAiRoutingInput) => {
+    runAction(() => saveAdminAiRouting(input), t('toast.saved'));
   }, [runAction, t]);
 
   const saveEmbeddingTarget = useCallback((target: string, isCancel: boolean) => {
@@ -31,5 +32,5 @@ export function useAdminSystemActions(): TAdminSystemActions {
     runAction(() => clearAdminCaches(), t('toast.cleared'), onSuccess);
   }, [runAction, t]);
 
-  return { isPending, saveAiSetting, saveEmbeddingTarget, clearCaches };
+  return { isPending, saveAiRouting, saveEmbeddingTarget, clearCaches };
 }

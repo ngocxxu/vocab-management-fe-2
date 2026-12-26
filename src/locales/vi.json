@@ -1308,6 +1308,7 @@
     "vocabCount": "{count, plural, other {# từ}}",
     "toast": {
       "skipped": "{count} từ chưa có bản dịch nên không có câu hỏi.",
+      "split": "Đã tạo {count} bài test từ {words} từ.",
       "saveFailed": "Lưu bộ luyện tập thất bại",
       "deleted": "Đã xóa bộ luyện tập thành công!",
       "deleteFailed": "Xóa bộ luyện tập thất bại. Vui lòng thử lại.",
@@ -1319,18 +1320,42 @@
       "name": "bộ luyện tập từ vựng",
       "namePlural": "bộ luyện tập từ vựng"
     },
-    "cooldown": {
-      "title": "Nghỉ ngắn 60 giây",
-      "body": "AI đang chuẩn bị bài kiểm tra tiếp theo (còn <strong>{seconds}s</strong>). Bạn có thể vào <strong>Thẻ lật</strong> ngay bây giờ—chúng luôn sẵn sàng!"
-    },
     "breadcrumb": {
       "dashboard": "Tổng quan",
       "trainer": "Luyện từ vựng"
     },
     "launcher": {
-      "waitBeforeExam": "Vui lòng chờ trước khi bắt đầu bài kiểm tra khác",
       "startReview": "Bắt đầu ôn tập",
-      "startExam": "Bắt đầu kiểm tra"
+      "startExam": "Bắt đầu kiểm tra",
+      "busy": "Đang tạo câu hỏi. Vui lòng đợi."
+    },
+    "actions": {
+      "createTest": "Tạo bài kiểm tra",
+      "inProgress": "Đang xử lý",
+      "moreAria": "Thêm thao tác cho {name}",
+      "viewStats": "Xem thống kê",
+      "edit": "Sửa"
+    },
+    "job": {
+      "queued": "Đang chờ · khoảng {minutes} phút",
+      "queuedNoEstimate": "Đang chờ",
+      "creating": "Đang tạo…",
+      "generating": "Đang tạo {percent}%",
+      "grading": "Đang chấm…",
+      "gradingFailed": "Chấm thất bại",
+      "failed": "Lỗi",
+      "ready": "Sẵn sàng",
+      "retry": "Thử lại",
+      "cancel": "Hủy",
+      "cancelled": "Đã hủy công việc.",
+      "cancelFailed": "Không thể hủy. Thử lại sau.",
+      "started": "Đang tạo câu hỏi. Theo dõi tiến độ trong danh sách này.",
+      "alreadyRunning": "Câu hỏi vẫn đang được tạo. Xem tiến độ trong danh sách.",
+      "startFailed": "Không thể tạo câu hỏi. Thử lại sau.",
+      "stopping": "Đang dừng…",
+      "stoppingWait": "Bài thi đang được dừng. Vui lòng đợi một lát rồi thử lại.",
+      "cancelAria": "Hủy tạo câu hỏi cho {name}",
+      "progressLabel": "Tiến độ tạo câu hỏi cho {name}"
     },
     "form": {
       "basicInfo": "Thông tin cơ bản",
@@ -1365,6 +1390,8 @@
       "removeDescription": "Gỡ một từ sẽ xóa lịch ôn tập của từ đó trong bộ luyện tập. Lịch sử ôn tập được giữ lại. Thêm lại từ sau này sẽ bắt đầu lại từ đầu.",
       "removeConfirm": "Gỡ và cập nhật",
       "discardTitle": "Bỏ thay đổi?",
+      "splitWarning": "Bạn đã chọn {words} từ. Mỗi bài test tối đa {max} từ, nên sẽ tạo {count} bài test: mỗi bài {sizes} từ.",
+      "createSplit": "Tạo {count} bài test",
       "discardDescription": "Các thay đổi với bộ luyện tập này sẽ bị mất.",
       "keepEditing": "Tiếp tục sửa",
       "discard": "Bỏ"
@@ -1384,6 +1411,10 @@
       "cancel": "Hủy"
     },
     "selection": {
+      "selectedCount": "Đã chọn: {count} từ",
+      "overLimit": "Xóa {extra} từ để lưu. Một bài test chỉ chứa tối đa {max} từ.",
+      "limitHint": "Một bài test chỉ chứa tối đa {max} từ.",
+      "locked": "Bài test này đã nộp bài nên không thể đổi từ. Để dùng từ khác, hãy tạo bài test mới.",
       "scopeLabel": "Phạm vi ngôn ngữ",
       "sourceLanguage": "Ngôn ngữ nguồn",
       "targetLanguage": "Ngôn ngữ đích",
@@ -1430,6 +1461,16 @@
       "previous": "Trước",
       "complete": "Hoàn thành bài kiểm tra",
       "card": "Thẻ",
+      "markUnsure": "Đánh dấu chưa chắc",
+      "unsure": "Chưa chắc",
+      "unanswered": "Chưa trả lời",
+      "current": "Hiện tại",
+      "questionNavigator": "Danh sách câu hỏi",
+      "navigatorTotal": "{count} câu",
+      "filterAll": "Tất cả",
+      "finishSubmit": "Hoàn thành & nộp bài",
+      "navigatorSummary": "{answered} đã trả lời · {unsure} chưa chắc · {left} còn lại",
+      "viewAll": "Xem tất cả",
       "exit": {
         "back": "Quay lại",
         "leaveTitle": "Rời khỏi bài kiểm tra này?",
@@ -1443,7 +1484,12 @@
       "level": "TRÌNH ĐỘ {level}",
       "timeRemaining": "Thời gian còn lại",
       "progress": "Tiến độ",
-      "percentComplete": "{percent}% HOÀN THÀNH"
+      "percentComplete": "{percent}% HOÀN THÀNH",
+      "percentCompleteAnswered": "{percent}% HOÀN THÀNH ({answered} / {total} ĐÃ TRẢ LỜI)",
+      "autoNext": "Tự chuyển câu",
+      "autoNextHint": "Tự động chuyển sang câu tiếp theo sau khi chọn đáp án lần đầu.",
+      "autoNextOn": "BẬT",
+      "autoNextOff": "TẮT"
     },
     "flip": {
       "clickFlip": "Nhấn để lật",
@@ -1463,7 +1509,6 @@
       "justNow": "Vừa xong",
       "exportPdf": "Xuất PDF",
       "retry": "Làm lại bài kiểm tra",
-      "retryIn": "Làm lại sau {seconds}s",
       "score": "ĐIỂM",
       "passed": "ĐẠT",
       "failed": "CHƯA ĐẠT",
@@ -1736,7 +1781,8 @@
     },
     "question": {
       "label": "• CÂU {number}",
-      "chooseAnswer": "Chọn đáp án của bạn"
+      "chooseAnswer": "Chọn đáp án của bạn",
+      "chooseAnswerKeys": "Chọn đáp án của bạn (phím 1-4, Enter để sang câu sau)"
     },
     "dialogue": {
       "empty": "Chưa có hội thoại"
@@ -1751,7 +1797,7 @@
       "checkAgain": "Kiểm tra lại"
     },
     "regrade": {
-      "button": "Chấm lại",
+      "button": "Thử chấm lại",
       "busy": "Đang gửi yêu cầu...",
       "remaining": "Còn {count} lượt chấm lại.",
       "exhausted": "Đã hết lượt chấm lại cho bài làm này. Hãy làm lại bài để có kết quả mới.",
@@ -2343,14 +2389,6 @@
         "cache": "Bộ nhớ đệm ứng dụng"
       },
       "ai": {
-        "fields": {
-          "defaultProvider": "Nhà cung cấp mặc định",
-          "defaultModel": "Mô hình mặc định",
-          "chatProvider": "Nhà cung cấp trò chuyện",
-          "chatModel": "Mô hình trò chuyện",
-          "audioProvider": "Nhà cung cấp âm thanh",
-          "audioModel": "Mô hình âm thanh"
-        },
         "envDefault": "mặc định môi trường",
         "providers": {
           "gemini": "Gemini",
@@ -2366,7 +2404,23 @@
           "unsupported": "Nhà cung cấp này không có gợi ý mô hình. Hãy gõ mã mô hình."
         },
         "save": "Lưu",
-        "reset": "Đặt lại mặc định môi trường"
+        "routing": {
+          "title": "Định tuyến mô hình",
+          "description": "Ghép mỗi tác vụ AI với nhà cung cấp và mô hình. Để trống hoặc đặt lại để dùng cấu hình môi trường.",
+          "resetAll": "Đặt lại tất cả về mặc định môi trường",
+          "saved": "Đã lưu",
+          "resetRow": "Đặt lại",
+          "provider": "Nhà cung cấp",
+          "model": "Mô hình",
+          "incomplete": "Chọn cả nhà cung cấp và mô hình để lưu.",
+          "rows": {
+            "default": { "label": "Mặc định", "badge": "Dự phòng", "description": "Dùng cho mọi tác vụ văn bản, trừ khi có cấu hình riêng bên dưới." },
+            "chat": { "label": "Chat", "badge": "Trợ lý", "description": "Dùng cho câu trả lời và công cụ của trợ lý AI." },
+            "audio": { "label": "Âm thanh", "badge": "Giọng nói", "description": "Chuyển giọng nói thành văn bản trong các bài luyện nghe." },
+            "grading": { "label": "Chấm bài", "badge": "Đánh giá", "description": "Dùng cho chấm điền từ và đánh giá bản dịch. Đặt lại để dùng hàng mặc định." }
+          }
+        },
+        "viewUsage": "Xem sử dụng AI"
       },
       "embedding": {
         "title": "Model embedding",
@@ -2510,7 +2564,12 @@
       "learn": "Học",
       "account": "Tài khoản và AI",
       "apps": "Ứng dụng",
-      "help": "Hỗ trợ"
+      "help": "Hỗ trợ",
+      "foundations": "Nền tảng và bảo mật",
+      "rules-data": "Quy tắc và dữ liệu",
+      "background": "Chạy nền và thời gian thực",
+      "vocab-training": "Từ vựng và luyện tập",
+      "ai-integrations": "AI và tích hợp"
     }
   }
 }

@@ -16,8 +16,3 @@ export function toSettingValue(draft: string): string | null {
   const trimmed = draft.trim();
   return trimmed === '' ? null : trimmed;
 }
-
-/** Whether saving this draft would change the stored value, so Save should be enabled. */
-export function isSettingChanged(draft: string, stored: string | null): boolean {
-  return toSettingValue(draft) !== stored;
-}

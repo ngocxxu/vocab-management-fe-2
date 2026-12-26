@@ -9,19 +9,20 @@ import type {
   TFlipCardResult,
   TQuestionAPI,
 } from '@/types/vocab-trainer';
-import { AltArrowLeft, AltArrowRight } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSpeechSynthesis } from 'react-speech-kit';
 import { ExamErrorState } from '@/shared/ui/shared';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
-import { Button } from '@/shared/ui/button';
 import { selectVoiceByCode } from '@/utils/textToSpeech';
-import FlipCard from './FlipCard';
+import ExamHeader from './ExamHeader';
 import ExamMobileExitBar from './ExamMobileExitBar';
+import ExamNavControls from './ExamNavControls';
+import ExamQuestionNavigator, { ExamNavigatorDialog, ExamNavigatorSummary } from './ExamQuestionNavigator';
+import ExamQuestionPanel from './ExamQuestionPanel';
+import FlipCard from './FlipCard';
 import FlipCardResults from './FlipCardResults';
-import VocabExamHeader from './VocabExamHeader';
 
 const isTQuestionAPI = (data: TQuestionAPI | TFlipCardExamData): data is TQuestionAPI => {
   return 'questionAnswers' in data;
@@ -30,10 +31,14 @@ const isTQuestionAPI = (data: TQuestionAPI | TFlipCardExamData): data is TQuesti
 const FlipCardExam: React.FC<FlipCardExamProps> = ({ trainerId, examData }) => {
   const t = useTranslations('trainer.exam');
   const tFlip = useTranslations('trainer.flip');
+  const tQuestion = useTranslations('trainer.question');
   const router = useRouter();
   const { speak, cancel, voices } = useSpeechSynthesis();
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
+  const [revealedIndexes, setRevealedIndexes] = useState<Set<number>>(() => new Set());
+  const [unsureIndexes, setUnsureIndexes] = useState<Set<number>>(() => new Set());
+  const [isNavigatorOpen, setIsNavigatorOpen] = useState(false);
 
   const questions: TFlipCardQuestion[] = useMemo(() => {
     if (isTQuestionAPI(examData)) {
@@ -121,10 +126,28 @@ const FlipCardExam: React.FC<FlipCardExamProps> = ({ trainerId, examData }) => {
 
     // Auto-assess as "unknown" when user flips the card
     if (!isFlipped) {
+      // A card counts as answered once the user has flipped it to see the answer.
+      setRevealedIndexes((prev) => {
+        const next = new Set(prev);
+        next.add(currentCardIndex);
+        return next;
+      });
       // User is flipping to see the answer, mark as unknown
       handleAssessment('unknown');
     }
-  }, [isFlipped, handleAssessment]);
+  }, [isFlipped, currentCardIndex, handleAssessment]);
+
+  const toggleUnsure = useCallback(() => {
+    setUnsureIndexes((prev) => {
+      const next = new Set(prev);
+      if (next.has(currentCardIndex)) {
+        next.delete(currentCardIndex);
+      } else {
+        next.add(currentCardIndex);
+      }
+      return next;
+    });
+  }, [currentCardIndex]);
 
   const handleNext = () => {
     if (!isLastCard) {
@@ -140,6 +163,13 @@ const FlipCardExam: React.FC<FlipCardExamProps> = ({ trainerId, examData }) => {
       setIsFlipped(false);
       setCardStartTime(Date.now());
     }
+  };
+
+  const handleJump = (index: number) => {
+    setCurrentCardIndex(index);
+    setIsFlipped(false);
+    setCardStartTime(Date.now());
+    setIsNavigatorOpen(false);
   };
 
   const handleComplete = () => {
@@ -236,71 +266,77 @@ const FlipCardExam: React.FC<FlipCardExamProps> = ({ trainerId, examData }) => {
     );
   }
 
+  const displayName = trainerName || t('flipUntitled');
+  const navProps = {
+    currentIndex: currentCardIndex,
+    totalCount: totalCards,
+    answeredCount: revealedIndexes.size,
+    isFirst: isFirstCard,
+    isLast: isLastCard,
+    onPrevious: handlePrevious,
+    onNext: handleNext,
+    onOpenNavigator: () => setIsNavigatorOpen(true),
+    onSubmit: handleComplete,
+    canSubmit: true,
+    submitLabel: t('complete'),
+  };
+  // Flip cards finish from the last card only, so the navigator has no submit button here.
+  const navigatorProps = {
+    totalCount: totalCards,
+    currentIndex: currentCardIndex,
+    answeredIndexes: revealedIndexes,
+    unsureIndexes,
+    onJump: handleJump,
+  };
+
   return (
     <div className="min-h-screen bg-background">
-      <ExamMobileExitBar hasProgress={assessments.size > 0} />
-      <div className={`${PAGE_CONTAINER_CLASS} space-y-5 sm:space-y-8`}>
-        <VocabExamHeader
-          trainerName={trainerName || t('flipUntitled')}
+      <ExamMobileExitBar
+        hasProgress={assessments.size > 0}
+        trainerName={displayName}
+        timeRemaining={timeRemaining}
+      />
+      <div className={`${PAGE_CONTAINER_CLASS} space-y-5 pb-32 sm:space-y-6 md:pb-10`}>
+        <ExamHeader
+          trainerName={displayName}
           currentQuestion={currentCardIndex + 1}
           totalQuestions={totalCards}
+          answeredCount={revealedIndexes.size}
           timeRemaining={timeRemaining}
         />
 
-        <div>
-          <FlipCard
-            question={currentQuestion}
-            isFlipped={isFlipped}
-            onFlip={handleCardFlip}
-            onPlayAudio={handlePlayAudio}
-          />
-        </div>
+        <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_360px] lg:grid-cols-[minmax(0,1fr)_400px]">
+          <div className="min-w-0 space-y-5">
+            <ExamQuestionPanel
+              questionLabel={tQuestion('label', { number: currentCardIndex + 1 })}
+              isUnsure={unsureIndexes.has(currentCardIndex)}
+              onToggleUnsure={toggleUnsure}
+              footer={<ExamNavControls variant="desktop" {...navProps} />}
+            >
+              <FlipCard
+                question={currentQuestion}
+                isFlipped={isFlipped}
+                onFlip={handleCardFlip}
+                onPlayAudio={handlePlayAudio}
+              />
+            </ExamQuestionPanel>
 
-        <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-          <Button
-            variant="outline"
-            onClick={handlePrevious}
-            disabled={isFirstCard}
-            className="w-full border-border bg-secondary text-foreground hover:bg-secondary/80 sm:w-auto"
-          >
-            <AltArrowLeft size={20} weight="BoldDuotone" className="mr-2" />
-            {t('previous')}
-          </Button>
-
-          <div className="text-center">
-            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              {t('card')}
-            </p>
-            <p className="text-2xl font-bold text-foreground">
-              {currentCardIndex + 1}
-              {' '}
-              /
-              {' '}
-              {totalCards}
-            </p>
+            <ExamNavigatorSummary
+              totalCount={totalCards}
+              answeredCount={revealedIndexes.size}
+              unsureCount={unsureIndexes.size}
+              onOpen={() => setIsNavigatorOpen(true)}
+            />
           </div>
 
-          {isLastCard
-            ? (
-                <Button
-                  onClick={handleComplete}
-                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90 sm:w-auto"
-                >
-                  {t('complete')}
-                </Button>
-              )
-            : (
-                <Button
-                  variant="outline"
-                  onClick={handleNext}
-                  className="w-full border-border bg-secondary text-foreground hover:bg-secondary/80 sm:w-auto"
-                >
-                  {t('next')}
-                  <AltArrowRight size={20} weight="BoldDuotone" className="ml-2" />
-                </Button>
-              )}
+          <aside className="hidden md:sticky md:top-6 md:block">
+            <ExamQuestionNavigator {...navigatorProps} />
+          </aside>
         </div>
       </div>
+
+      <ExamNavControls variant="mobile" {...navProps} />
+      <ExamNavigatorDialog open={isNavigatorOpen} onOpenChange={setIsNavigatorOpen} {...navigatorProps} />
     </div>
   );
 };

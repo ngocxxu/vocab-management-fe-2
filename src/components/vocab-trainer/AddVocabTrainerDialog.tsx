@@ -3,7 +3,9 @@
 import { RefreshCircle } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, AlertDescription } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
+import { MAX_VOCABS_PER_TRAINER, splitWordCounts } from '@/utils/classic-trainer-split';
 import { useIsBelowMd } from '@/hooks/useIsBelowMd';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
 import type { TVocab } from '@/types/vocab-list';
@@ -162,6 +164,16 @@ const AddVocabTrainerDialog: React.FC<AddVocabTrainerDialogProps> = ({
 
   const isFsrs = formData.mode === ETrainerMode.FSRS;
 
+  // A new trainer over the word limit is split into several tests on create. Words are counted once each.
+  const pickedWordCount = new Set(formData.vocabAssignmentIds || []).size;
+  const splitSizes = editMode ? [] : splitWordCounts(pickedWordCount);
+  const willSplit = splitSizes.length > 1;
+  // Edit mode never splits. A legacy test over the limit keeps its size but cannot grow.
+  const wordLimit = editMode ? Math.max(MAX_VOCABS_PER_TRAINER, editingItem?.vocabAssignments.length ?? 0) : undefined;
+  const isOverWordLimit = wordLimit !== undefined && pickedWordCount > wordLimit;
+  // A submitted Classic test keeps its words. The backend sets wordsLocked with the same rule as its 409.
+  const wordsLocked = editMode && editingItem?.wordsLocked === true;
+
   const submitLabel = isSubmitting
     ? (
         <>
@@ -171,7 +183,9 @@ const AddVocabTrainerDialog: React.FC<AddVocabTrainerDialogProps> = ({
       )
     : editMode
       ? t('update')
-      : t('create');
+      : willSplit
+        ? t('createSplit', { count: splitSizes.length })
+        : t('create');
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -193,7 +207,7 @@ const AddVocabTrainerDialog: React.FC<AddVocabTrainerDialogProps> = ({
             </DialogDescription>
           </div>
           {isBelowMd && (
-            <Button className="min-h-11 px-3" onClick={handleSubmit} disabled={isSubmitting}>
+            <Button className="min-h-11 px-3" onClick={handleSubmit} disabled={isSubmitting || isOverWordLimit}>
               {submitLabel}
             </Button>
           )}
@@ -201,9 +215,16 @@ const AddVocabTrainerDialog: React.FC<AddVocabTrainerDialogProps> = ({
 
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 overflow-y-auto p-6 max-md:p-4 lg:grid-cols-[minmax(0,380px)_1fr]">
           <div className="min-w-0 space-y-6">
-            <TrainerBasicInfoForm userRole={userRole} selectedWords={selectedWordBadges} editMode={editMode} srsDefaults={srsDefaults} />
+            <TrainerBasicInfoForm userRole={userRole} selectedWords={selectedWordBadges} editMode={editMode} wordsLocked={wordsLocked} srsDefaults={srsDefaults} />
           </div>
           <div className="min-w-0 space-y-6">
+            {willSplit && (
+              <Alert role="status" className="border-warning/60 bg-warning/10 text-foreground">
+                <AlertDescription className="text-foreground">
+                  {t('splitWarning', { words: pickedWordCount, max: MAX_VOCABS_PER_TRAINER, count: splitSizes.length, sizes: splitSizes.join(' + ') })}
+                </AlertDescription>
+              </Alert>
+            )}
             {open && (
               <VocabSelectionForm
                 selectedIds={formData.vocabAssignmentIds}
@@ -213,6 +234,8 @@ const AddVocabTrainerDialog: React.FC<AddVocabTrainerDialogProps> = ({
                 cachedLanguageFolders={cachedLanguageFolders}
                 onLanguageFoldersLoaded={onLanguageFoldersLoaded}
                 editMode={editMode}
+                wordLimit={wordLimit}
+                locked={wordsLocked}
               />
             )}
             {isFsrs
@@ -247,7 +270,7 @@ const AddVocabTrainerDialog: React.FC<AddVocabTrainerDialogProps> = ({
               </DialogClose>
               <Button
                 onClick={handleSubmit}
-                disabled={isSubmitting}
+                disabled={isSubmitting || isOverWordLimit}
               >
                 {submitLabel}
               </Button>

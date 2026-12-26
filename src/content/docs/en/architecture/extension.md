@@ -26,11 +26,13 @@ Saving a word:
 
 ## Key files
 
-- `manifest.config.ts`: the extension manifest.
-- `src/background/context-menu.ts`: the right-click menu and the save flow.
-- `src/background/vocab-create-cooldown.ts`: the 60-second wait between saves.
-- `src/shared/utils/storage.ts`: reads and writes `chrome.storage.local`.
-- `src/shared/constants.ts`: API paths and the wait length.
+| File | Role |
+|---|---|
+| `manifest.config.ts` | The extension manifest. |
+| `src/background/context-menu.ts` | The right-click menu and the save flow. |
+| `src/background/vocab-create-cooldown.ts` | The 60-second wait between saves. |
+| `src/shared/utils/storage.ts` | Reads and writes `chrome.storage.local`. |
+| `src/shared/constants.ts` | API paths and the wait length. |
 
 ## Related pages
 

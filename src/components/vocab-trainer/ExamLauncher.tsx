@@ -3,49 +3,55 @@
 import { PlayCircle } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import React, { useEffect, useReducer } from 'react';
+import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { getExamUrl, getReviewUrl } from '@/constants/vocab-trainer';
-import { EQuestionType, ETrainerMode } from '@/enum/vocab-trainer';
+import { getReviewUrl } from '@/constants/vocab-trainer';
+import { ETrainerMode } from '@/enum/vocab-trainer';
+import { useStartTrainerExam } from '@/hooks/useStartTrainerExam';
 import { cn } from '@/libs/utils';
 import type { ExamLauncherProps } from '@/types/vocab-trainer';
-import { getExamCooldownRemainingSeconds, markExamCooldownNow } from '@/utils/exam-cooldown';
 
-const ExamLauncher: React.FC<ExamLauncherProps> = ({ trainerId, questionType, mode, className }) => {
+const ExamLauncher: React.FC<ExamLauncherProps> = ({ trainerId, questionType, mode, className, busy = false, activeJobId = null, labeled = false }) => {
   const t = useTranslations('trainer.launcher');
   const router = useRouter();
-  const [, forceTick] = useReducer((value: number) => value + 1, 0);
+  const { start, isStarting } = useStartTrainerExam(trainerId, questionType, activeJobId);
 
-  // Reviews are short and meant to be done every day, so neither flip cards nor spaced repetition wait for the exam cooldown.
   const isFsrs = mode === ETrainerMode.FSRS;
-  const isFlipCard = isFsrs || questionType === EQuestionType.FLIP_CARD;
-  const isDisabled = !isFlipCard && getExamCooldownRemainingSeconds() > 0;
   // Visible on phones as the accessible name, since tooltips do not open on touch.
-  const label = isDisabled ? t('waitBeforeExam') : isFsrs ? t('startReview') : t('startExam');
-
-  useEffect(() => {
-    if (isFlipCard) {
-      return;
-    }
-
-    const interval = setInterval(forceTick, 1000);
-
-    return () => clearInterval(interval);
-  }, [isFlipCard]);
+  const label = isFsrs ? t('startReview') : t('startExam');
+  // While a job runs, the label says why the button is off.
+  const shownLabel = busy && !isFsrs ? t('busy') : label;
 
   const handlePlayClick = () => {
-    if (!trainerId || isDisabled) {
+    if (!trainerId) {
       return;
     }
 
-    if (!isFlipCard) {
-      markExamCooldownNow();
-      forceTick();
+    // Exam start does not wait on the exam page: the list shows the generation job.
+    if (isFsrs) {
+      router.push(getReviewUrl(trainerId));
+      return;
     }
-
-    router.push(isFsrs ? getReviewUrl(trainerId) : getExamUrl(trainerId, questionType));
+    void start();
   };
+
+  if (labeled) {
+    // Desktop rows say "Start exam" for both modes, the same as classic.
+    const labeledText = busy ? t('busy') : t('startExam');
+    return (
+      <Button
+        size="sm"
+        className={cn('h-8 rounded-lg bg-success text-success-foreground hover:bg-success/90 max-md:h-11', className)}
+        aria-label={labeledText}
+        disabled={isStarting || busy}
+        onClick={handlePlayClick}
+      >
+        <PlayCircle size={16} weight="BoldDuotone" />
+        {labeledText}
+      </Button>
+    );
+  }
 
   return (
     <Tooltip>
@@ -55,16 +61,16 @@ const ExamLauncher: React.FC<ExamLauncherProps> = ({ trainerId, questionType, mo
             variant="ghost"
             size="icon"
             className={cn('h-8 w-8 rounded-lg hover:bg-success/15 max-md:h-11 max-md:w-11', className)}
-            aria-label={label}
+            aria-label={shownLabel}
+            disabled={isStarting || (busy && !isFsrs)}
             onClick={handlePlayClick}
-            disabled={isDisabled}
           >
             <PlayCircle size={16} weight="BoldDuotone" className="text-success" />
           </Button>
         </span>
       </TooltipTrigger>
       <TooltipContent side="bottom" align="center">
-        {label}
+        {shownLabel}
       </TooltipContent>
     </Tooltip>
   );
