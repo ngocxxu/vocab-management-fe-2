@@ -165,6 +165,12 @@ export const useExamData = ({
     if (progress.status === 'failed' || progress.status === 'unknown') {
       const fallback = progress.status === 'unknown' ? JOB_NOT_FOUND_MESSAGE : 'Generation failed';
       const errMsg = progress.data?.error || progress.error || fallback;
+      // A failed job may have left old exam data behind (for example a dialogue built before the trainer's words
+      // changed, which the server does not save). Drop it so the next load fetches the trainer again.
+      if (trainerIdRef.current) {
+        localStorage.removeItem(getStorageKey(trainerIdRef.current));
+      }
+      setExamData(null);
       setError(errMsg);
       setStatus('failed');
       latestActions.current.onErrorAction?.(new Error(errMsg));

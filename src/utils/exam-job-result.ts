@@ -9,7 +9,8 @@ export const EXAM_JOB_TIMEOUT_MS = 60_000;
 export const EXAM_GENERATION_MAX_WAIT_MS = 10 * 60_000;
 
 /** Same vocabulary as the `*-progress` socket events; `unknown` means the server no longer has the job. */
-export type TExamJobStatus = 'evaluating' | 'generating' | 'completed' | 'failed' | 'unknown';
+/** `stopping`: cancelled but still running. It is not final, so applyExamJobProgress keeps waiting. */
+export type TExamJobStatus = 'evaluating' | 'generating' | 'stopping' | 'completed' | 'failed' | 'unknown';
 
 export type TExamJobProgress = {
   status: TExamJobStatus;

@@ -262,11 +262,10 @@ const ExamResults: React.FC<ExamResultsProps> = ({
             {questions.map((question, index) => {
               const result = examResults[index] as TExamResult | undefined;
               const userAnswer = result?.userSelected ?? selectedAnswers.get(index) ?? t('trainer.results.notAnswered');
-              const isCorrect = result
-                ? result.status === 'PASSED'
-                : (selectedAnswers.get(index)?.trim() === question.correctAnswer);
+              // Correctness comes from the server result only. The question no longer carries the correct answer.
+              const isCorrect = result?.status === 'PASSED';
               const explanation = result?.data?.explanation;
-              const correctAnswer = result?.systemSelected?.trim() || question?.correctAnswer?.trim() || '—';
+              const correctAnswer = result?.systemSelected?.trim() || '—';
               // No stored text (old rows): say so. Never show a guessed question.
               const questionContent = question.content
                 ? parseContentWithQuotedHighlight(question.content)

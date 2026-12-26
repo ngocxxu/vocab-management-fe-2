@@ -102,7 +102,8 @@ export type TQuestion = {
   content: string;
   options?: TOption[];
   type: EVocabTrainerType | 'textSource' | 'textTarget';
-  correctAnswer: string;
+  /** Not returned by the server for MULTIPLE_CHOICE and FILL_IN_BLANK_CHOICE. The correct answer comes back as systemSelected in the result. */
+  correctAnswer?: string;
 };
 
 export type TFormInputsVocabTrainer = {
@@ -111,8 +112,10 @@ export type TFormInputsVocabTrainer = {
   setCountTime: number;
 };
 
-export type TWordTestSelect = { systemSelected: string; userSelected: string };
+/** The server ignores systemSelected when it scores, so the client sends only userSelected. */
+export type TWordTestSelect = { systemSelected?: string; userSelected: string };
 
+/** Typed fill-in-blank only: the backend still requires systemAnswer and grades against it. */
 export type TWordTestInput = { userAnswer: string; systemAnswer: string; content?: string };
 
 export type TFormTestVocabTrainer = {
@@ -168,7 +171,8 @@ export type TExamGenerationProgress = {
 /** Answer of `GET /vocab-trainers/:id/exam/jobs/:jobId`: where a generation or grading job stands. */
 export type TExamJobStatusResponse = {
   jobId: string;
-  status: 'evaluating' | 'generating' | 'completed' | 'failed' | 'unknown';
+  /** `stopping`: the job was cancelled but is still queued or running. Keep waiting until it ends. */
+  status: 'evaluating' | 'generating' | 'stopping' | 'completed' | 'failed' | 'unknown';
   /** The payload the `completed` socket event carries (results, questions, transcript...). */
   data?: Record<string, unknown>;
   error?: string;

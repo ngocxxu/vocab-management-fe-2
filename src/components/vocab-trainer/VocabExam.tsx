@@ -122,10 +122,9 @@ const VocabExam: React.FC<VocabExamProps> = ({ trainerId, examData, onRetry }) =
     setError(null);
 
     try {
-      const wordTestSelects: TWordTestSelect[] = questions.map((question, index) => {
+      const wordTestSelects: TWordTestSelect[] = questions.map((_question, index) => {
         const userAnswer = selectedAnswers.get(index) || '';
         return {
-          systemSelected: question.correctAnswer,
           userSelected: userAnswer,
         };
       });

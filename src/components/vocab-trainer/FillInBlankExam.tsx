@@ -107,7 +107,8 @@ const FillInBlankExam: React.FC<FillInBlankExamProps> = ({ trainerId, examData }
         const userAnswer = currentAnswers.get(index)?.trim() || '';
         return {
           userAnswer,
-          systemAnswer: question.correctAnswer,
+          // Typed fill-in-blank is graded against this value, so the backend must still return correctAnswer here.
+          systemAnswer: question.correctAnswer ?? '',
           content: question.content.trim().slice(0, MAX_QUESTION_CONTENT_LENGTH),
         };
       });
