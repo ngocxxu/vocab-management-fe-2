@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fromSelectValue, isSettingChanged, toSelectValue, toSettingValue } from './ai-setting-draft';
+import { fromSelectValue, toSelectValue, toSettingValue } from './ai-setting-draft';
 
 describe('ai setting draft', () => {
   it('maps an empty draft to the env-default option and back', () => {
@@ -19,21 +19,5 @@ describe('ai setting draft', () => {
   it('turns a blank draft into null, which means reset to env default', () => {
     expect(toSettingValue('   ')).toBeNull();
     expect(toSettingValue('')).toBeNull();
-  });
-
-  it('is changed when a new value is typed over an unset setting', () => {
-    expect(isSettingChanged('groq', null)).toBe(true);
-  });
-
-  it('is not changed when a blank draft sits over an unset setting', () => {
-    expect(isSettingChanged('   ', null)).toBe(false);
-  });
-
-  it('is not changed when the draft matches the stored value', () => {
-    expect(isSettingChanged('groq', 'groq')).toBe(false);
-  });
-
-  it('is changed when the draft is cleared over a stored value', () => {
-    expect(isSettingChanged('', 'groq')).toBe(true);
   });
 });

@@ -18,7 +18,6 @@ import { Card, CardContent } from '@/shared/ui/card';
 import { EQuestionType } from '@/enum/vocab-trainer';
 import { logger } from '@/libs/Logger';
 import { uploadAudioToCloudinary } from '@/utils/cloudinary';
-import { markExamCooldownNow } from '@/utils/exam-cooldown';
 import AudioRecorder from './AudioRecorder';
 import DialogueDisplay from './DialogueDisplay';
 import ExamMobileExitBar from './ExamMobileExitBar';
@@ -148,8 +147,8 @@ const TranslationAudioExam: React.FC<TranslationAudioExamProps> = ({ trainerId, 
         const resultData = { jobId, timeElapsed };
         const storageKey = `translation_audio_result_${trainerId}`;
         localStorage.setItem(storageKey, JSON.stringify(resultData));
-        markExamCooldownNow();
-        router.push(`/vocab-trainer/${trainerId}/exam/translation-audio/result`);
+        // Grading runs in the background. The list shows it, and the result is opened from there later.
+        router.push('/vocab-trainer');
       } else {
         logger.error('Response does not contain jobId:', { result, trainerId });
         setError(tSubmit('noJobId'));

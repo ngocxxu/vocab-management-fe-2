@@ -26,6 +26,8 @@ type TrainerBasicInfoFormProps = Readonly<{
   selectedWords?: Array<{ id: string; label?: string }>;
   /** The mode of an existing trainer cannot change. */
   editMode?: boolean;
+  /** A submitted Classic test: its words cannot be removed. */
+  wordsLocked?: boolean;
   srsDefaults?: TSrsDefaults;
 }>;
 
@@ -38,7 +40,7 @@ const MODE_OPTIONS = [
 const MAX_VISIBLE_SELECTED_WORDS = 20;
 const EMPTY_SELECTED_WORDS: TrainerBasicInfoFormProps['selectedWords'] = [];
 
-const TrainerBasicInfoForm: React.FC<TrainerBasicInfoFormProps> = ({ userRole, selectedWords = EMPTY_SELECTED_WORDS, editMode = false, srsDefaults }) => {
+const TrainerBasicInfoForm: React.FC<TrainerBasicInfoFormProps> = ({ userRole, selectedWords = EMPTY_SELECTED_WORDS, editMode = false, wordsLocked = false, srsDefaults }) => {
   const t = useTranslations();
   const form = useFormContext();
   const isFsrs = form.watch('mode') === ETrainerMode.FSRS;
@@ -47,6 +49,9 @@ const TrainerBasicInfoForm: React.FC<TrainerBasicInfoFormProps> = ({ userRole, s
   const reminderLabelId = React.useId();
 
   const removeSelectedWord = (id: string) => {
+    if (wordsLocked) {
+      return;
+    }
     const current = (form.getValues('vocabAssignmentIds') as string[]) || [];
     const next = current.filter(x => x !== id);
     form.setValue('vocabAssignmentIds', next, { shouldDirty: true, shouldValidate: true });
@@ -215,6 +220,7 @@ const TrainerBasicInfoForm: React.FC<TrainerBasicInfoFormProps> = ({ userRole, s
                       <button
                         type="button"
                         className="inline-flex h-5 w-5 items-center justify-center rounded-full text-primary transition-colors hover:bg-primary/15"
+                        disabled={wordsLocked}
                         onClick={() => removeSelectedWord(id)}
                         aria-label={label ? t('trainer.form.removeWord', { label }) : t('trainer.form.removeWordGeneric')}
                       >

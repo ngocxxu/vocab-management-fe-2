@@ -20,6 +20,7 @@ import {
   readCachedFillInBlankEvaluation,
   writeCachedFillInBlankEvaluation,
 } from '@/utils/exam-evaluation-cache';
+import { getExamCacheKey } from '@/utils/exam-cache';
 import { replaceStoredJobId } from '@/utils/exam-regrade';
 import {
   readJobPointer,
@@ -159,7 +160,9 @@ const FillInBlankResultPage: React.FC = () => {
     router.push('/vocab-trainer');
   }, [storageKey, activeJobId, router]);
 
+  // Clear the saved exam first, so the exam page fetches new questions instead of showing the cached ones.
   const handleRetryExam = useCallback(() => {
+    localStorage.removeItem(getExamCacheKey(trainerId));
     router.push(`/vocab-trainer/${trainerId}/exam/fill-in-blank`);
   }, [router, trainerId]);
 

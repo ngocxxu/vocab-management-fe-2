@@ -30,9 +30,9 @@ export default async function AdminSystemPage() {
   }
 
   try {
-    const { aiSettings, embedding, cacheRows } = await getAdminSystemPageData();
+    const { aiSettings, gradingOverride, embedding, cacheRows } = await getAdminSystemPageData();
 
-    return <AdminSystemPanel aiSettings={aiSettings} embedding={embedding} cacheRows={cacheRows} />;
+    return <AdminSystemPanel aiSettings={aiSettings} gradingOverride={gradingOverride} embedding={embedding} cacheRows={cacheRows} />;
   } catch (error) {
     if (isUnauthorizedError(error)) {
       redirect(getExpiredSessionRedirect('/admin/system'));

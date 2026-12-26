@@ -1,7 +1,7 @@
-import type { TAdminEmbeddingStatusResult, TAiSettings, TCacheRow } from '@/types/admin';
-import { AI_SETTING_KEYS } from '@/constants/admin';
+import type { TAdminEmbeddingStatusResult, TAiSettings, TAiTaskOverride, TCacheRow } from '@/types/admin';
+import { AI_GRADING_TASK_KEYS, AI_SETTING_KEYS } from '@/constants/admin';
 import { logger } from '@/libs/Logger';
-import { parseAdminEmbeddingStatus } from '@/libs/validations/ai-settings';
+import { parseAdminEmbeddingStatus, parseAiGradingOverride } from '@/libs/validations/ai-settings';
 import { cacheApi, configApi } from '@/utils/server-api';
 import { toCacheRows } from '../../utils/cache-rows';
 
@@ -14,6 +14,13 @@ export async function readAiSettings(): Promise<TAiSettings> {
   return Object.fromEntries(entries) as TAiSettings;
 }
 
+/** The grading override, read from its first key. The save writes both keys together, so one key stands for both. */
+export async function readGradingOverride(): Promise<TAiTaskOverride | null> {
+  const stored = await configApi.getSystems(AI_GRADING_TASK_KEYS);
+
+  return parseAiGradingOverride(stored[AI_GRADING_TASK_KEYS[0]]);
+}
+
 /** The embedding model state. A failed read is an error result, so the rest of the page still loads. */
 export async function readEmbeddingStatus(): Promise<TAdminEmbeddingStatusResult> {
   try {
@@ -24,9 +31,14 @@ export async function readEmbeddingStatus(): Promise<TAdminEmbeddingStatusResult
   }
 }
 
-/** Everything the system page shows: the AI settings, the embedding model and the cache rows, read in parallel. */
-export async function getAdminSystemPageData(): Promise<{ aiSettings: TAiSettings; embedding: TAdminEmbeddingStatusResult; cacheRows: TCacheRow[] }> {
-  const [aiSettings, embedding, cacheStats] = await Promise.all([readAiSettings(), readEmbeddingStatus(), cacheApi.stats()]);
+/** Everything the system page shows: the AI settings, the grading override, the embedding model and the cache rows, read in parallel. */
+export async function getAdminSystemPageData(): Promise<{
+  aiSettings: TAiSettings;
+  gradingOverride: TAiTaskOverride | null;
+  embedding: TAdminEmbeddingStatusResult;
+  cacheRows: TCacheRow[];
+}> {
+  const [aiSettings, gradingOverride, embedding, cacheStats] = await Promise.all([readAiSettings(), readGradingOverride(), readEmbeddingStatus(), cacheApi.stats()]);
 
-  return { aiSettings, embedding, cacheRows: toCacheRows(cacheStats) };
+  return { aiSettings, gradingOverride, embedding, cacheRows: toCacheRows(cacheStats) };
 }

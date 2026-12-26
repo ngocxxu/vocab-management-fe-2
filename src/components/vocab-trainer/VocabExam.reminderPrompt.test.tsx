@@ -46,7 +46,12 @@ const examData = {
 async function submitOneAnswer(questionType = 'MULTIPLE_CHOICE') {
   render(<VocabExam trainerId="trainer-1" examData={{ ...examData, questionType } as unknown as TQuestionAPI} />);
   fireEvent.click(screen.getByRole('button', { name: 'pick answer' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Submit Exam' }));
+  // The desktop footer and the phone bar both render "Submit Exam"; CSS hides one of them at each width.
+  const submitButton = screen.getAllByRole('button', { name: 'Submit Exam' })[0];
+  if (!submitButton) {
+    throw new Error('Submit Exam button not rendered');
+  }
+  fireEvent.click(submitButton);
   await waitFor(() => expect(screen.getByText('exam results')).toBeTruthy());
 }
 

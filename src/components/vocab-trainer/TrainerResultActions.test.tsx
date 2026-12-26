@@ -18,7 +18,7 @@ vi.mock('next-intl', async () => {
 });
 
 const PREVIEW_LABEL = 'View result';
-const REGRADE_LABEL = 'Regrade';
+const REGRADE_LABEL = 'Retry grading';
 const FAILED_LABEL = 'Grading failed';
 
 const makeTrainer = (overrides: Partial<TVocabTrainer>): TVocabTrainer => ({

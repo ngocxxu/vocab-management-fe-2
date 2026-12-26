@@ -52,10 +52,12 @@ The mobile app and the browser extension also send Auth0 tokens to the backend. 
 
 ## Key files
 
-- `src/proxy.ts`: guards signed-in pages.
-- `src/app/api/auth/callback/route.ts`: finishes sign-in.
-- `vocab-management-be-2/src/auth/services/auth-token.service.ts`: checks Auth0 tokens.
-- `vocab-management-be-2/src/app/application.module.ts`: lists backend modules.
+| File | Role |
+|---|---|
+| `src/proxy.ts` | Guards signed-in pages. |
+| `src/app/api/auth/callback/route.ts` | Finishes sign-in. |
+| `vocab-management-be-2/src/auth/services/auth-token.service.ts` | Checks Auth0 tokens. |
+| `vocab-management-be-2/src/app/application.module.ts` | Lists backend modules. |
 
 ## Related pages
 

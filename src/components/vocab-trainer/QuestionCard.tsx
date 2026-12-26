@@ -3,64 +3,56 @@
 import type { QuestionCardProps } from '@/types/vocab-trainer';
 import React from 'react';
 import { useTranslations } from 'next-intl';
-import { Button } from '@/components/ui/button';
+import { cn } from '@/libs/utils';
 
+/** Question text and answer options. Each option shows its number 1-4, the same key you press. Mark unsure sits in ExamQuestionPanel. */
 const QuestionCard: React.FC<QuestionCardProps> = ({
   question,
-  questionNumber,
   selectedAnswer,
   onAnswerSelect,
 }) => {
   const t = useTranslations('trainer.question');
-  const optionLabels = ['A', 'B', 'C', 'D'];
 
   return (
-    <div className="space-y-5 sm:space-y-8">
-      <div className="space-y-3 text-center sm:space-y-6">
-        <div className="inline-flex rounded-full bg-accent px-4 py-1.5 text-sm font-bold text-primary">
-          {t('label', { number: questionNumber })}
-        </div>
-        <h2 className="text-lg leading-relaxed font-bold text-foreground sm:text-2xl lg:text-3xl">
-          {question.content}
-        </h2>
-      </div>
+    <div className="space-y-6 sm:space-y-8">
+      <h2 className="text-center text-xl leading-snug font-bold text-foreground sm:text-3xl lg:text-4xl">
+        {question.content}
+      </h2>
 
-      <div className="space-y-3">
-        <p className="block text-center text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          {t('chooseAnswer')}
+      <div className="space-y-4">
+        <p className="text-center text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          <span className="hidden sm:inline">{t('chooseAnswerKeys')}</span>
+          <span className="sm:hidden">{t('chooseAnswer')}</span>
         </p>
-        <div className="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
           {question.options && question.options.map((option, index) => {
             const isSelected = selectedAnswer === option.value;
-            const optionLabel = optionLabels[index];
 
             return (
-              <Button
+              <button
                 key={option.value}
-                variant="outline"
-                className={`group relative h-auto min-h-[56px] justify-start rounded-xl border-2 p-3 text-left transition-all duration-200 sm:min-h-[80px] sm:p-6 ${
-                  isSelected
-                    ? 'border-primary bg-primary/10 hover:bg-primary/15'
-                    : 'border-border bg-card hover:border-primary/50 hover:bg-muted/50'
-                }`}
+                type="button"
+                aria-pressed={isSelected}
                 onClick={() => onAnswerSelect(option.value)}
+                className={cn(
+                  'flex min-h-[64px] w-full items-center gap-4 rounded-2xl border-2 bg-card p-3 text-left transition-all duration-200 sm:min-h-[84px] sm:p-4 sm:pr-5',
+                  isSelected
+                    ? 'border-primary bg-primary/5 shadow-sm'
+                    : 'border-border hover:border-primary/50 hover:bg-muted/40',
+                )}
               >
-                <div className="flex w-full items-center gap-3 sm:gap-4">
-                  <div
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-base font-bold transition-colors sm:h-12 sm:w-12 sm:text-lg ${
-                      isSelected ? 'bg-primary/20 text-primary' : 'bg-primary/10 text-primary'
-                    }`}
-                  >
-                    {optionLabel}
-                  </div>
-                  <span className="flex-1 text-base font-semibold whitespace-normal text-foreground sm:text-lg">
-                    {option.label}
-                  </span>
-                  {isSelected && (
-                    <div className="h-3 w-3 shrink-0 rounded-full bg-primary" />
+                <span
+                  className={cn(
+                    'flex size-11 shrink-0 items-center justify-center rounded-xl text-lg font-bold transition-colors',
+                    isSelected ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary',
                   )}
-                </div>
-              </Button>
+                >
+                  {index + 1}
+                </span>
+                <span className="min-w-0 flex-1 text-base font-semibold whitespace-normal text-foreground sm:text-lg">
+                  {option.label}
+                </span>
+              </button>
             );
           })}
         </div>

@@ -3,6 +3,7 @@ import type {
   ADMIN_USER_SORT_FIELDS,
   AI_CATALOG_KINDS,
   AI_CATALOG_PROVIDERS,
+  AI_GRADING_TASK_KEYS,
   AI_PROVIDERS,
   AI_SETTING_KEYS,
   AI_TASK_KINDS,
@@ -207,6 +208,18 @@ export type TAiModelCatalog = {
 
 /** Stored value of each AI setting. Null means unset, so the env default applies. */
 export type TAiSettings = Record<TAiSettingKey, string | null>;
+
+/** A key the grading override writes: ai.task.<task>. */
+export type TAiGradingKey = (typeof AI_GRADING_TASK_KEYS)[number];
+
+/** A task's own provider and model. Null means the grading tasks follow the default row. */
+export type TAiTaskOverride = {
+  provider: TAiProvider;
+  model: string;
+};
+
+/** Every key the AI settings actions can write: the six settings and the grading override keys. */
+export type TAiConfigKey = TAiSettingKey | TAiGradingKey;
 
 /** One embedding model from the BE registry. The key is what the admin picks. */
 export type TAdminEmbeddingModel = {

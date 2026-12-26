@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useParams, useRouter } from 'next/navigation';
 import React from 'react';
 import { toast } from 'sonner';
+import { isExamStoppingError } from '@/utils/trainer-job-status';
 import { LoadingComponent } from '@/shared/ui/shared';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
@@ -14,6 +15,7 @@ import { useExamData } from '@/hooks/useExamData';
 
 const FlipCardExamPage: React.FC = () => {
   const t = useTranslations('trainer.exam');
+  const tJob = useTranslations('trainer.job');
   const tShared = useTranslations('shared');
   const params = useParams();
   const router = useRouter();
@@ -29,6 +31,11 @@ const FlipCardExamPage: React.FC = () => {
     trainerId,
     autoLoad: true,
     onErrorAction: (err) => {
+      if (isExamStoppingError(err)) {
+        // Not a failure: the job is still stopping. Retry later.
+        toast.info(tJob('stoppingWait'));
+        return;
+      }
       console.error('Failed to load exam:', err);
       const errorMessage = err instanceof Error ? err.message : t('loadFailed');
       toast.error(t('loadFailed'), {
@@ -43,16 +50,19 @@ const FlipCardExamPage: React.FC = () => {
   };
 
   if (isError) {
-    const errorMessage = error instanceof Error
-      ? error.message
-      : typeof error === 'string'
-        ? error
-        : t('loadFailedDetail');
+    const stopping = isExamStoppingError(error);
+    const errorMessage = stopping
+      ? tJob('stoppingWait')
+      : error instanceof Error
+        ? error.message
+        : typeof error === 'string'
+          ? error
+          : t('loadFailedDetail');
 
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className={`${PAGE_CONTAINER_CLASS} space-y-6`}>
-          <Alert variant="destructive">
+          <Alert variant={stopping ? 'default' : 'destructive'}>
             <AlertDescription>
               {errorMessage}
             </AlertDescription>

@@ -2,6 +2,7 @@ import type { Components } from 'react-markdown';
 import { isValidElement } from 'react';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { MermaidDiagram } from './MermaidDiagram';
 
 const linkClass = 'font-medium text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary';
@@ -82,6 +83,16 @@ const components: Components = {
       />
     );
   },
+  table: ({ children }) => (
+    <div className="mb-5 max-w-full overflow-x-auto rounded-xl border border-foreground/20">
+      <table className="w-full border-collapse text-left text-sm max-md:text-[13px]">{children}</table>
+    </div>
+  ),
+  thead: ({ children }) => <thead className="bg-muted/60 text-foreground">{children}</thead>,
+  th: ({ children }) => <th className="border-b border-foreground/20 px-4 py-2.5 font-semibold">{children}</th>,
+  td: ({ children }) => (
+    <td className="border-t border-foreground/15 px-4 py-2.5 align-top text-muted-foreground [&_code]:whitespace-nowrap">{children}</td>
+  ),
   a: ({ href = '', children }) => (
     /^https?:\/\//.test(href)
       ? <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>{children}</a>
@@ -90,5 +101,5 @@ const components: Components = {
 };
 
 export function DocMarkdown({ markdown }: Readonly<{ markdown: string }>) {
-  return <ReactMarkdown components={components}>{markdown}</ReactMarkdown>;
+  return <ReactMarkdown components={components} remarkPlugins={[remarkGfm]}>{markdown}</ReactMarkdown>;
 }

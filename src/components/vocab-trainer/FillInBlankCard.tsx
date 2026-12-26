@@ -24,9 +24,9 @@ function parseContentWithQuotedHighlight(content: string): React.ReactNode {
   });
 }
 
+/** Question text and the answer input. The number pill and Mark unsure sit in ExamQuestionPanel. */
 const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   question,
-  questionNumber,
   selectedAnswer,
   onAnswerSelect,
   handleKeyDown,
@@ -34,37 +34,28 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   const t = useTranslations('trainer.fillIn');
   const answer = selectedAnswer || '';
 
-  const handleInputChange = (value: string) => {
-    onAnswerSelect(value);
-  };
-
   const questionContent = useMemo(
     () => parseContentWithQuotedHighlight(question.content),
     [question.content],
   );
 
   return (
-    <div className="space-y-5 sm:space-y-8">
-      <div className="space-y-3 text-center sm:space-y-6">
-        <div className="inline-flex rounded-full bg-accent px-4 py-1.5 text-sm font-bold text-primary">
-          {t('question', { number: questionNumber })}
-        </div>
-        <h2 className="text-lg leading-relaxed font-bold text-foreground sm:text-2xl lg:text-3xl">
-          {questionContent}
-        </h2>
-      </div>
+    <div className="space-y-6 sm:space-y-8">
+      <h2 className="text-center text-xl leading-snug font-bold text-foreground sm:text-3xl lg:text-4xl">
+        {questionContent}
+      </h2>
 
-      <div className="space-y-3">
-        <label htmlFor="fill-in-blank-answer" className="block text-center text-xs font-medium tracking-wide text-muted-foreground uppercase">
+      <div className="space-y-4">
+        <label htmlFor="fill-in-blank-answer" className="block text-center text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           {t('typeAnswer')}
         </label>
         <Input
           id="fill-in-blank-answer"
           type="text"
           value={answer}
-          onChange={e => handleInputChange(e.target.value)}
+          onChange={e => onAnswerSelect(e.target.value)}
           placeholder={t('placeholder')}
-          className="h-14 rounded-xl border border-input bg-card px-5 text-lg text-foreground placeholder:text-muted-foreground placeholder:italic focus-visible:ring-ring"
+          className="h-14 rounded-2xl border-2 border-border bg-card px-5 text-center text-lg font-semibold text-foreground placeholder:font-normal placeholder:text-muted-foreground placeholder:italic focus-visible:border-primary focus-visible:ring-ring/30 sm:h-16 sm:text-xl"
           onKeyDown={handleKeyDown}
         />
       </div>

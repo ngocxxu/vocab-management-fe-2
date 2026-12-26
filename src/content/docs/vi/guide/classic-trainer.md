@@ -20,7 +20,14 @@ Bộ luyện tập Cổ điển là bài kiểm tra có giới hạn thời gian
 7. Khi có bài kiểm tra, bấm `Bắt đầu kiểm tra`.
 8. Làm xong bài, rồi bấm `Nộp bài`. Trên điện thoại, bài kiểm tra hiện toàn màn hình. `Quay lại` ở góc trên bên trái. Nếu bạn đã trả lời câu nào, ứng dụng sẽ hỏi trước khi bạn rời đi.
 9. Đọc `Kết quả bài kiểm tra`. Kết quả hiện điểm, `ĐẠT` hoặc `CHƯA ĐẠT`, và `Mục tiêu`.
-10. Để làm lại, bấm `Làm lại bài kiểm tra`. Nếu hiện `Làm lại sau` kèm số giây, hãy chờ đếm ngược.
+10. Nếu bạn chưa đạt, bấm `Làm lại bài kiểm tra`. Nút này không hiện khi bạn đạt. Màn hình bài kiểm tra sẽ hiện `Đang tạo câu hỏi...` cho đến khi câu hỏi mới sẵn sàng, rồi bài bắt đầu. Nếu hiện `Làm lại sau` kèm số giây, hãy chờ đếm ngược.
+
+## Trên màn hình bài kiểm tra
+
+- `Đánh dấu chưa chắc` đánh dấu một câu bạn muốn xem lại. Chỉ bạn thấy dấu này. Nó không đổi điểm hay kết quả.
+- `Danh sách câu hỏi` liệt kê mọi câu. Bấm một số để đến câu đó. Lọc danh sách bằng `Tất cả`, `Chưa trả lời` hoặc `Chưa chắc`. Trên điện thoại, mở bằng `Xem tất cả` hoặc nút `n / tổng` ở dưới cùng.
+- Trắc nghiệm và Điền vào chỗ trống (chọn đáp án): bấm `A` đến `D` hoặc `1` đến `4` để chọn đáp án. Bấm `F` để đánh dấu câu chưa chắc.
+- Thẻ lật: một thẻ được tính là đã trả lời sau khi bạn lật nó.
 
 ## Loại câu hỏi
 
@@ -51,9 +58,12 @@ Bộ luyện tập Cổ điển là bài kiểm tra có giới hạn thời gian
 
 - `Số ngày giữa các lần nhắc` phải từ 2 đến 30 ngày.
 - `Số lần đạt tối đa` phải từ 3 đến 20. Không thể thấp hơn số lần bạn đã đạt.
+- Một bài test chứa tối đa 30 từ. Bộ luyện tập mới có hơn 30 từ sẽ được tách thành nhiều bài test, đặt tên `Tên (1/2)`, `Tên (2/2)` và tiếp tục như vậy. Số từ được chia đều.
+- Sửa bộ luyện tập lên hơn 30 từ sẽ bị từ chối. Bộ luyện tập đã có hơn 30 từ có thể bớt từ, nhưng không thể thêm. Để thêm từ, hãy tạo bộ luyện tập mới.
+- Sau khi bạn nộp bài Cổ điển, danh sách từ bị khóa. Ứng dụng hiện danh sách là đã khóa, và máy chủ từ chối mọi thay đổi từ. Để dùng từ khác, hãy tạo bài test mới.
+- Bạn không đổi được từ khi một tác vụ AI của bài test đang chạy. Hãy đợi tác vụ xong rồi thử lại.
 - Kết quả có thể mất vài phút. Nếu chấm lỗi, kết quả hiện `Chấm lỗi`. Bấm `Chấm lại`, và kết quả cho biết còn bao nhiêu lượt. Hết lượt thì làm lại bài.
 - `Dịch bằng âm thanh` cần gói trả phí.
-- Bạn phải chờ 60 giây giữa hai lần bắt đầu bài kiểm tra, ở mọi bộ luyện tập trên trình duyệt này. Nếu bắt đầu sớm, ứng dụng hiện `Vui lòng chờ trước khi bắt đầu bài kiểm tra khác`.
 - Khi nhắc nhở đang bật và 3 bài được tính liên tiếp đều có kết quả `CHƯA ĐẠT`, ứng dụng hỏi `Giữ nhắc nhở không?`. `Có, giữ nhắc nhở` giữ nhắc nhở và đặt lại số lần sai. `Không, tắt nhắc nhở` tắt nhắc nhở.
 
 ## Trang liên quan

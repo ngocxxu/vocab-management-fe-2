@@ -35,12 +35,14 @@ flowchart LR
 
 ## File chính
 
-- `src/proxy.ts`: lớp bảo vệ route và làm mới token.
-- `src/utils/server-api.ts`: gọi backend.
-- `src/actions/auth.ts`: `requireAuth()` và `verifyUser()`.
-- `src/libs/refresh-lock.ts`: chia sẻ một lần làm mới.
-- `src/utils/auth-cookies.ts`: cài đặt cookie.
-- `src/features/docs/services/server/load-doc.ts`: tải các trang `/docs`.
+| File | Vai trò |
+|---|---|
+| `src/proxy.ts` | Lớp bảo vệ route và làm mới token. |
+| `src/utils/server-api.ts` | Gọi backend. |
+| `src/actions/auth.ts` | `requireAuth()` và `verifyUser()`. |
+| `src/libs/refresh-lock.ts` | Chia sẻ một lần làm mới. |
+| `src/utils/auth-cookies.ts` | Cài đặt cookie. |
+| `src/features/docs/services/server/load-doc.ts` | Tải các trang `/docs`. |
 
 ## Trang liên quan
 

@@ -29,9 +29,11 @@ A spaced repetition trainer gives short daily reviews. Each word comes back just
 
 The schedule uses FSRS. FSRS means Free Spaced Repetition Scheduler. It is a free, open-source method. It decides when each card comes back. It uses a model of memory with three numbers for each card:
 
-- `Difficulty`: how hard the card is for you, from 1 (easy) to 10 (hard).
-- `Stability`: how strong the memory is. It is the number of days until your chance of recall drops to 90%. A higher stability means a longer gap.
-- `Retrievability`: your chance to recall the card right now, from 0% to 100%.
+| Number | Meaning |
+|---|---|
+| `Difficulty` | How hard the card is for you, from 1 (easy) to 10 (hard). |
+| `Stability` | How strong the memory is. It is the number of days until your chance of recall drops to 90%. A higher stability means a longer gap. |
+| `Retrievability` | Your chance to recall the card right now, from 0% to 100%. |
 
 Each time you rate a card:
 
@@ -53,11 +55,13 @@ Limits to know:
 
 ## What the stats mean
 
-- `New`: a card you have not reviewed yet.
-- `In review`: a card you have learned. It comes back on its schedule.
-- `Mastered`: a card you know well. Its stability is at least 180 days. Stability is how long the app expects you to keep the card in memory. Also, in its last 3 reviews you did not press `Again` when the card was already known.
-- `Leeches`: a card you forget again and again. It has 8 or more lapses. A lapse is when you press `Again` on a card you already knew.
-- `Next 30 days`: a forecast of how many cards come back on each of the next 30 days.
+| Stat | Meaning |
+|---|---|
+| `New` | A card you have not reviewed yet. |
+| `In review` | A card you have learned. It comes back on its schedule. |
+| `Mastered` | A card you know well. Its stability is at least 180 days. Stability is how long the app expects you to keep the card in memory. Also, in its last 3 reviews you did not press `Again` when the card was already known. |
+| `Leeches` | A card you forget again and again. It has 8 or more lapses. A lapse is when you press `Again` on a card you already knew. |
+| `Next 30 days` | A forecast of how many cards come back on each of the next 30 days. |
 
 `Mastered` here is about one card. It is not the same as the `Mastery Score` of a word on the vocab list.
 
@@ -75,6 +79,7 @@ Limits to know:
 - `Question Type` is `Flip Card` or `Fill in the Blank`.
 - `Random` cannot be combined with `Recognise` or `Recall`. Pick at least one direction.
 - You cannot change directions after the trainer is created.
+- A trainer holds at most 30 words. A new trainer with more than 30 words is split into several trainers, named `Name (1/2)`, `Name (2/2)` and so on. Editing a trainer to more than 30 words is refused. Changing words clears its saved questions.
 - `Desired retention` must be between 70% and 97%.
 - Leave `New questions per day` empty for no limit. Otherwise, enter a whole number of 1 or more.
 - `Longest gap between reviews (days)` must be from 1 to 36500 days.

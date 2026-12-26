@@ -284,6 +284,7 @@ export const API_METHODS = {
     getExam: (id: string) => ({ endpoint: `${API_ENDPOINTS.vocabTrainers}/${id}/exam` }),
     submitExam: (id: string, testData: TFormTestVocabTrainerUnion) => ({ endpoint: `${API_ENDPOINTS.vocabTrainers}/${id}/exam`, data: testData }),
     getExamJobStatus: (id: string, jobId: string) => ({ endpoint: `${API_ENDPOINTS.vocabTrainers}/${id}/exam/jobs/${jobId}` }),
+    cancelExamJob: (id: string, jobId: string) => ({ endpoint: `${API_ENDPOINTS.vocabTrainers}/${id}/exam/jobs/${jobId}/cancel` }),
     regradeExam: (id: string) => ({ endpoint: `${API_ENDPOINTS.vocabTrainers}/${id}/exam/regrade` }),
     deleteBulk: (ids: string[]) => ({ endpoint: `${API_ENDPOINTS.vocabTrainers}/bulk/delete`, data: { ids } }),
     clone: (id: string, data: TCloneVocabTrainer) => ({ endpoint: `${API_ENDPOINTS.vocabTrainers}/${id}/clone`, data }),
@@ -406,7 +407,7 @@ export const API_METHODS = {
   },
   config: {
     getSystems: (keys: readonly string[]) => ({ endpoint: `${API_ENDPOINTS.config}/system?${buildQueryString({ keys: keys.join(',') })}` }),
-    setSystem: (key: string, value: string) => ({ endpoint: `${API_ENDPOINTS.config}/system/${key}`, data: { value } }),
+    setSystem: (key: string, value: string | object) => ({ endpoint: `${API_ENDPOINTS.config}/system/${key}`, data: { value } }),
     deleteSystem: (key: string) => ({ endpoint: `${API_ENDPOINTS.config}/system/${key}` }),
     listModels: (provider: string, kind: string) => ({ endpoint: `${API_ENDPOINTS.config}/ai-models?${buildQueryString({ provider, kind })}` }),
     aiTaskSummary: (days: number) => ({ endpoint: `${API_ENDPOINTS.config}/ai-tasks?${buildQueryString({ days })}` }),

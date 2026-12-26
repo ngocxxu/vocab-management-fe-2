@@ -20,7 +20,14 @@ A Classic trainer is a timed test of the words you pick. It repeats on a reminde
 7. When an exam is ready, click `Start exam` on the trainer.
 8. Finish the exam and click `Submit Exam`. On a phone the exam is full screen. `Back` is at the top left. If you have answered a question, the app asks before you leave.
 9. Read `Exam Results`. It shows your score, `PASSED` or `FAILED`, and your `Target`.
-10. To take the exam again, click `Retry Exam`. If it shows `Retry in` and seconds, wait for the countdown.
+10. If you did not pass, click `Retry Exam`. The button is hidden when you pass. The exam screen then shows `Generating questions...` until the new questions are ready, and the exam starts. If it shows `Retry in` and seconds, wait for the countdown.
+
+## On the exam screen
+
+- `Mark unsure` flags a question you want to check later. Only you see the flag. It does not change your score or your result.
+- `Question Navigator` lists every question. Click a number to go to it. Filter the list with `All`, `Unanswered` or `Unsure`. On a phone, open it with `View all` or the `n / total` button at the bottom.
+- Multiple choice and Fill in the Blank (Choice): press `A` to `D` or `1` to `4` to pick an answer. Press `F` to mark the question unsure.
+- Flip Card: a card counts as answered after you flip it.
 
 ## Question types
 
@@ -51,9 +58,12 @@ A Classic trainer is a timed test of the words you pick. It repeats on a reminde
 
 - `Days between reminders` must be from 2 to 30 days.
 - `Max passes` must be from 3 to 20. It cannot go below the passes you have already earned.
+- A test holds at most 30 words. A new trainer with more than 30 words is split into several tests, named `Name (1/2)`, `Name (2/2)` and so on. The words are shared evenly.
+- Editing a trainer to more than 30 words is refused. A trainer that already has more than 30 words can lose words, but it cannot gain more. To add more words, create a new trainer.
+- After you submit a Classic test, its words are locked. The list shows as locked, and the server refuses any word change. To use other words, create a new test.
+- You cannot change words while an AI job for the test is running. Wait for the job to end, then try again.
 - Results can take a few moments. If grading fails, the result shows `Grading failed`. Click `Regrade`. The result shows how many regrades are left. If none are left, take the exam again to get a new result.
 - `Translation Audio` needs a paid plan.
-- You must wait 60 seconds between starting exams. If you start too soon, the app shows `Please wait before starting another exam`. The wait is shared by all your trainers in this browser.
 - After 3 counted exams in a row end with `FAILED`, with reminders on, the app asks `Keep reminders on?`. `Yes, keep reminders on` keeps reminders on and resets the count. `No, turn reminders off` turns them off.
 
 ## Related pages

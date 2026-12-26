@@ -6,7 +6,7 @@ import { getExam, getExamJobStatus } from '@/actions';
 import { EQuestionType } from '@/enum/vocab-trainer';
 import { useSocket } from '@/hooks/useSocket';
 import { logger } from '@/libs/Logger';
-import { EXAM_JOB_POLL_INTERVAL_MS, EXAM_JOB_TIMEOUT_MS } from '@/utils/exam-job-result';
+import { EXAM_GENERATION_MAX_WAIT_MS, EXAM_JOB_POLL_INTERVAL_MS } from '@/utils/exam-job-result';
 import { SOCKET_EVENTS } from '@/utils/socket-config';
 
 // --- Storage helpers ---
@@ -39,6 +39,9 @@ type UseExamDataOptions = {
 };
 
 type GenerationStatus = 'idle' | 'generating' | 'completed' | 'failed';
+
+const NO_QUESTIONS_MESSAGE = 'This trainer has no questions to show. Check that it has words.';
+const JOB_NOT_FOUND_MESSAGE = 'The question job was not found. Go back and start the exam again.';
 
 export const useExamData = ({
   trainerId,
@@ -124,8 +127,17 @@ export const useExamData = ({
           return;
         }
 
-        // Case B: wait for socket
-        setJobId(data.jobId || trainerId);
+        // Case B: no questions and no job. Flip card and fill-in-blank build their questions at once, so an empty
+        // answer without a job means the trainer has nothing to show. Nothing will arrive later, so stop here.
+        if (!data.jobId) {
+          setStatus('failed');
+          setError(NO_QUESTIONS_MESSAGE);
+          latestActions.current.onErrorAction?.(new Error(NO_QUESTIONS_MESSAGE));
+          return;
+        }
+
+        // Case C: a job is running. Wait for it.
+        setJobId(data.jobId);
 
         if (!socket?.connected) {
           logger.warn('Socket not connected, waiting for connection...', { trainerId });
@@ -149,8 +161,16 @@ export const useExamData = ({
 
   // Applies news about the generation job, whether it came from the socket or from polling the job status.
   const settleGeneration = useCallback((progress: { status: string; data?: { questions?: TQuestion[]; error?: string }; error?: string }) => {
-    if (progress.status === 'failed') {
-      const errMsg = progress.data?.error || progress.error || 'Generation failed';
+    // `unknown` means the server no longer has this job, so it will never finish. Stop waiting now.
+    if (progress.status === 'failed' || progress.status === 'unknown') {
+      const fallback = progress.status === 'unknown' ? JOB_NOT_FOUND_MESSAGE : 'Generation failed';
+      const errMsg = progress.data?.error || progress.error || fallback;
+      // A failed job may have left old exam data behind (for example a dialogue built before the trainer's words
+      // changed, which the server does not save). Drop it so the next load fetches the trainer again.
+      if (trainerIdRef.current) {
+        localStorage.removeItem(getStorageKey(trainerIdRef.current));
+      }
+      setExamData(null);
       setError(errMsg);
       setStatus('failed');
       latestActions.current.onErrorAction?.(new Error(errMsg));
@@ -199,7 +219,8 @@ export const useExamData = ({
     };
   }, [socket, jobId, status, settleGeneration]);
 
-  // Fallback while generating: the socket event may never arrive, so ask the server and give up after the timeout.
+  // Fallback while generating: the socket event may never arrive, so ask the server. A slow job is not a failure:
+  // keep waiting, and give up only after EXAM_GENERATION_MAX_WAIT_MS.
   useEffect(() => {
     if (!trainerId || !jobId || status !== 'generating') {
       return;
@@ -219,21 +240,21 @@ export const useExamData = ({
 
     void poll();
     const interval = setInterval(() => void poll(), EXAM_JOB_POLL_INTERVAL_MS);
-    const timeout = setTimeout(() => {
-      settleGeneration({ status: 'failed', error: 'Generating the questions is taking longer than expected' });
-    }, EXAM_JOB_TIMEOUT_MS);
+    const giveUp = setTimeout(() => {
+      settleGeneration({ status: 'failed', error: 'Generating the questions is still not finished. Reload the page later to check.' });
+    }, EXAM_GENERATION_MAX_WAIT_MS);
 
     return () => {
       cancelled = true;
       clearInterval(interval);
-      clearTimeout(timeout);
+      clearTimeout(giveUp);
     };
   }, [trainerId, jobId, status, settleGeneration]);
 
   // Auto-load
   useEffect(() => {
     if (autoLoad && trainerId) {
-      setStatus('generating');
+      // Do not set 'generating' here. StrictMode runs this effect again after a cache hit, and that would undo 'completed'.
       loadExamData();
     }
   }, [autoLoad, trainerId, loadExamData]);

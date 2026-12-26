@@ -29,9 +29,11 @@ Bộ luyện tập lặp lại ngắt quãng có các buổi ôn ngắn mỗi ng
 
 Lịch ôn dùng FSRS. FSRS là viết tắt của Free Spaced Repetition Scheduler, nghĩa là bộ lập lịch lặp lại ngắt quãng miễn phí. Đây là phương pháp mã nguồn mở. Nó quyết định khi nào mỗi thẻ quay lại. FSRS dùng một mô hình trí nhớ với ba chỉ số cho mỗi thẻ:
 
-- `Độ khó`: thẻ khó với bạn đến mức nào, từ 1 (dễ) đến 10 (khó).
-- `Độ bền`: trí nhớ chắc đến mức nào. Đây là số ngày cho đến khi khả năng nhớ còn 90%. Độ bền càng cao thì khoảng cách càng dài.
-- `Khả năng nhớ`: xác suất bạn nhớ thẻ ngay lúc này, từ 0% đến 100%.
+| Chỉ số | Ý nghĩa |
+|---|---|
+| `Độ khó` | Thẻ khó với bạn đến mức nào, từ 1 (dễ) đến 10 (khó). |
+| `Độ bền` | Trí nhớ chắc đến mức nào. Đây là số ngày cho đến khi khả năng nhớ còn 90%. Độ bền càng cao thì khoảng cách càng dài. |
+| `Khả năng nhớ` | Xác suất bạn nhớ thẻ ngay lúc này, từ 0% đến 100%. |
 
 Mỗi khi bạn chấm một thẻ:
 
@@ -53,11 +55,13 @@ Giới hạn cần biết:
 
 ## Ý nghĩa các số thống kê
 
-- `Mới`: thẻ bạn chưa ôn lần nào.
-- `Đang ôn`: thẻ bạn đã học. Thẻ quay lại theo lịch của nó.
-- `Đã thành thạo`: thẻ bạn biết chắc. Độ bền ghi nhớ ít nhất 180 ngày. Độ bền là số ngày ứng dụng dự kiến bạn sẽ giữ thẻ trong trí nhớ. Ngoài ra, trong 3 lần ôn gần nhất, bạn không bấm `Quên` khi thẻ đã được biết.
-- `Câu hay quên`: thẻ bạn quên hết lần này đến lần khác. Thẻ có 8 lần quên trở lên. Một lần quên là khi bạn bấm `Quên` trên thẻ đã biết.
-- `30 ngày tới`: dự báo số thẻ sẽ quay lại trong mỗi ngày của 30 ngày tới.
+| Số liệu | Ý nghĩa |
+|---|---|
+| `Mới` | Thẻ bạn chưa ôn lần nào. |
+| `Đang ôn` | Thẻ bạn đã học. Thẻ quay lại theo lịch của nó. |
+| `Đã thành thạo` | Thẻ bạn biết chắc. Độ bền ghi nhớ ít nhất 180 ngày. Độ bền là số ngày ứng dụng dự kiến bạn sẽ giữ thẻ trong trí nhớ. Ngoài ra, trong 3 lần ôn gần nhất, bạn không bấm `Quên` khi thẻ đã được biết. |
+| `Câu hay quên` | Thẻ bạn quên hết lần này đến lần khác. Thẻ có 8 lần quên trở lên. Một lần quên là khi bạn bấm `Quên` trên thẻ đã biết. |
+| `30 ngày tới` | Dự báo số thẻ sẽ quay lại trong mỗi ngày của 30 ngày tới. |
 
 `Đã thành thạo` ở đây nói về một thẻ. Không giống `Điểm thành thạo` của một từ trong [Danh sách từ vựng](/docs/guide/vocab-list).
 
@@ -75,6 +79,7 @@ Giới hạn cần biết:
 - `Loại câu hỏi` là `Thẻ lật` hoặc `Điền vào chỗ trống`.
 - `Ngẫu nhiên` không dùng chung với `Nhận biết` hoặc `Nhớ lại`. Bạn phải chọn ít nhất một chiều.
 - Không đổi được chiều học sau khi tạo bộ luyện tập.
+- Một bộ luyện tập chứa tối đa 30 từ. Bộ luyện tập mới có hơn 30 từ sẽ được tách thành nhiều bộ luyện tập, đặt tên `Tên (1/2)`, `Tên (2/2)` và tiếp tục như vậy. Sửa để có hơn 30 từ sẽ bị từ chối. Đổi từ cũng xóa câu hỏi đã lưu.
 - `Tỉ lệ nhớ mong muốn` phải từ 70% đến 97%.
 - Để trống `Số câu mới mỗi ngày` là không giới hạn. Nếu nhập, số phải từ 1 trở lên.
 - `Khoảng cách ôn lại lâu nhất (ngày)` phải từ 1 đến 36500 ngày.

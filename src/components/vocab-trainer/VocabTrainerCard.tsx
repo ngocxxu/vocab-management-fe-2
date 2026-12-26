@@ -10,11 +10,13 @@ import { cn } from '@/libs/utils';
 import { SelectToggle } from '@/components/shared/SelectToggle';
 import { DeleteActionButton } from '@/shared/ui/shared';
 import { ETrainerMode } from '@/enum/vocab-trainer';
+import { hasActiveTrainerJob, isTrainerEditLocked } from '@/utils/trainer-job-status';
 import ExamLauncher from './ExamLauncher';
 import FsrsTrainerActions, { TrainerStatsButton } from './FsrsTrainerActions';
 import FsrsTrainerStatus from './FsrsTrainerStatus';
-import { TrainerStatusBadge, TrainerTypeBadge } from './TrainerBadges';
+import { TrainerTypeBadge } from './TrainerBadges';
 import { TrainerPreviewButton, TrainerRegradeButton } from './TrainerResultActions';
+import TrainerStatusCell from './TrainerStatusCell';
 
 export type VocabTrainerCardProps = Readonly<{
   trainer: TVocabTrainer;
@@ -63,7 +65,7 @@ const VocabTrainerCard: React.FC<VocabTrainerCardProps> = ({
           <h3 className="text-base leading-snug font-semibold break-words text-foreground">{trainer.name}</h3>
           {/* Phone only: badges use px-1.5 (Badge default px-2) so both fit on one line next to the count pill. */}
           <div className="flex flex-wrap items-center gap-1.5 max-md:[&_[data-slot=badge]]:px-1.5">
-            <TrainerStatusBadge trainer={trainer} />
+            <TrainerStatusCell trainer={trainer} />
             <TrainerTypeBadge questionType={trainer.questionType} />
           </div>
           {isFsrs && <FsrsTrainerStatus trainer={trainer} />}
@@ -99,6 +101,7 @@ const VocabTrainerCard: React.FC<VocabTrainerCardProps> = ({
               size="icon"
               className="rounded-lg hover:bg-accent"
               aria-label={t('trainer.dialog.editTitle')}
+              disabled={isTrainerEditLocked(trainer)}
               onClick={() => onEdit(trainer)}
             >
               <Pen size={16} weight="BoldDuotone" className="text-muted-foreground" />
@@ -107,7 +110,7 @@ const VocabTrainerCard: React.FC<VocabTrainerCardProps> = ({
           </div>
           {isFsrs
             ? <FsrsTrainerActions trainer={trainer} onExtend={onEdit} onStartNewCycle={onStartNewCycle} showStats={false} />
-            : <ExamLauncher trainerId={trainer.id} questionType={trainer.questionType} />}
+            : <ExamLauncher trainerId={trainer.id} questionType={trainer.questionType} busy={hasActiveTrainerJob(trainer)} activeJobId={trainer.queue?.jobId ?? null} />}
         </div>
       </div>
     </article>

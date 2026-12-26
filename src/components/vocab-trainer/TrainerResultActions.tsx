@@ -9,6 +9,7 @@ import { regradeVocabTrainerExam } from '@/actions/vocab-trainers';
 import { getStoredResultUrl } from '@/constants/vocab-trainer';
 import { ETrainerMode } from '@/enum/vocab-trainer';
 import { logger } from '@/libs/Logger';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import type { TVocabTrainer } from '@/types/vocab-trainer';
@@ -27,7 +28,7 @@ const TABLE_PREVIEW_CLASS = 'h-8 w-8 rounded-lg hover:bg-accent max-md:h-11 max-
 const CARD_PREVIEW_CLASS = 'h-11 w-11 rounded-lg hover:bg-accent';
 
 /** Returns the saved result URL only when grading finished. FSRS trainers have no saved result. */
-const getPreviewUrl = (trainer: TVocabTrainer): string | null => {
+export const getPreviewUrl = (trainer: TVocabTrainer): string | null => {
   if (trainer.mode === ETrainerMode.FSRS || trainer.gradingStatus !== 'graded') {
     return null;
   }
@@ -47,21 +48,28 @@ export const TrainerPreviewButton: React.FC<TrainerPreviewButtonProps> = ({ trai
   const isCard = variant === 'card';
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className={isCard ? CARD_PREVIEW_CLASS : TABLE_PREVIEW_CLASS}
-      aria-label={t('preview')}
-      title={t('preview')}
-      onClick={() => router.push(previewUrl)}
-    >
-      <Eye size={16} weight="BoldDuotone" className="text-primary" />
-    </Button>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          className={isCard ? CARD_PREVIEW_CLASS : TABLE_PREVIEW_CLASS}
+          aria-label={t('preview')}
+          onClick={() => router.push(previewUrl)}
+        >
+          <Eye size={16} weight="BoldDuotone" className="text-primary" />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" align="center">
+        {t('preview')}
+      </TooltipContent>
+    </Tooltip>
   );
 };
 
 /** Failed badge and Chấm lại button. Renders nothing unless grading failed. */
-export const TrainerRegradeButton: React.FC<TrainerResultPartProps> = ({ trainer }) => {
+/** `showBadge` is false in the desktop row, where the status column already shows Failed. */
+export const TrainerRegradeButton: React.FC<TrainerResultPartProps & { showBadge?: boolean }> = ({ trainer, showBadge = true }) => {
   const t = useTranslations('trainer.regrade');
   const router = useRouter();
   const [isBusy, setIsBusy] = useState(false);
@@ -89,7 +97,7 @@ export const TrainerRegradeButton: React.FC<TrainerResultPartProps> = ({ trainer
 
   return (
     <>
-      <Badge variant="destructive">{t('badge')}</Badge>
+      {showBadge && <Badge variant="destructive">{t('badge')}</Badge>}
       <Button
         variant="outline"
         size="sm"

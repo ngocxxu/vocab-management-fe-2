@@ -8,4 +8,6 @@ export enum SOCKET_EVENTS {
   FILL_IN_BLANK_EVALUATION_PROGRESS = 'fill-in-blank-evaluation-progress',
   SUBJECT_GENERATE_RESULT = 'subject-generate-result',
   VOCAB_GENERATE_TEXT_TARGET_RESULT = 'vocab-generate-text-target-result',
+  /** Sent by the BE to the user's room when a trainer job is queued, starts, finishes or fails. Payload may change; the list only reloads. */
+  VOCAB_TRAINER_JOB_CHANGED = 'vocab-trainer:job-changed',
 }

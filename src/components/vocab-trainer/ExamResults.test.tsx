@@ -58,3 +58,40 @@ describe('exam results question text', () => {
     expect(screen.getByText('AVG. — PER QUESTION')).toBeTruthy();
   });
 });
+
+describe('exam results retry and target', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  const renderWithRetry = (rows: TExamResult[]) => render(
+    <ExamResults
+      trainerId="trainer-1"
+      results={{ status: 'completed', results: rows }}
+      questions={[{ id: 'q1', content: 'The ___ sat.', correctAnswer: 'cat' }]}
+      selectedAnswers={new Map()}
+      timeElapsed={60}
+      onBackToTrainers={vi.fn()}
+      onRetryExam={vi.fn()}
+    />,
+  );
+
+  it('hides Retry Exam when the score passed', () => {
+    renderWithRetry([passedRow]);
+
+    expect(screen.queryByRole('button', { name: 'Retry Exam' })).toBeNull();
+  });
+
+  it('shows Retry Exam when the score is below the pass target', () => {
+    renderWithRetry([failedRow]);
+
+    expect(screen.getByRole('button', { name: 'Retry Exam' })).toBeTruthy();
+  });
+
+  it('shows the same 70% target on the accuracy card as on the score card', () => {
+    renderWithRetry([failedRow]);
+
+    expect(screen.getByText('Target: 70%')).toBeTruthy();
+    expect(screen.queryByText('Target: 90%')).toBeNull();
+  });
+});

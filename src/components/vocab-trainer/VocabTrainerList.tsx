@@ -6,15 +6,14 @@ import { useTranslations } from 'next-intl';
 import type { TTrainerFormData } from '@/libs/validations/vocab-trainer';
 import type { TVocabTrainer, VocabTrainerListProps } from '@/types/vocab-trainer';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Pen } from '@solar-icons/react/ssr';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { useForm } from 'react-hook-form';
 import { getProblematicVocabIdsForPractice } from '@/actions/statistics';
 import { getSrsSettings } from '@/actions/srs-settings';
-import { createVocabTrainer, deleteVocabTrainer, deleteVocabTrainersBulk, updateFsrsSettings, updateVocabTrainer } from '@/actions/vocab-trainers';
-import { BulkDeleteDialog, DeleteActionButton, ErrorState } from '@/shared/ui/shared';
+import { createVocabTrainer, deleteVocabTrainersBulk, updateFsrsSettings, updateVocabTrainer } from '@/actions/vocab-trainers';
+import { BulkDeleteDialog, ErrorState } from '@/shared/ui/shared';
 import { Button } from '@/shared/ui/button';
 import { SelectToggle } from '@/components/shared/SelectToggle';
 import { Form } from '@/shared/ui/form';
@@ -23,16 +22,17 @@ import { QUESTION_TYPE_OPTIONS } from '@/constants/vocab-trainer';
 import { EFsrsDirection, EQuestionType, ETrainerMode } from '@/enum/vocab-trainer';
 import { CLASSIC_MAX_REPEAT, CLASSIC_SPACING_DAYS, createTrainerFormSchema, dateInputToEndsAt, endsAtToDateInput, FSRS_MAX_INTERVAL_DAYS } from '@/libs/validations/vocab-trainer';
 import { useApiPagination, useBulkDelete, useDialogState } from '@/hooks';
+import { useSocket } from '@/hooks/useSocket';
+import { SOCKET_EVENTS } from '@/utils/socket-config';
+import { hasActiveTrainerJob, TRAINER_JOB_POLL_INTERVAL_MS } from '@/utils/trainer-job-status';
 import { buildCreateVocabTrainerPayload, buildUpdateVocabTrainerPayload } from '@/utils/vocab-trainer-payload';
 import AddVocabTrainerDialog from './AddVocabTrainerDialog';
 import CloneTrainerDialog from './CloneTrainerDialog';
-import ExamCooldownAlert from './ExamCooldownAlert';
-import ExamLauncher from './ExamLauncher';
-import FsrsTrainerActions from './FsrsTrainerActions';
 import FsrsTrainerStatus from './FsrsTrainerStatus';
 import ReminderPromptDialog from './ReminderPromptDialog';
-import { TrainerStatusBadge, TrainerTypeBadge } from './TrainerBadges';
-import TrainerResultActions from './TrainerResultActions';
+import { TrainerTypeBadge } from './TrainerBadges';
+import TrainerRowActions from './TrainerRowActions';
+import TrainerStatusCell from './TrainerStatusCell';
 import VocabTrainerCard from './VocabTrainerCard';
 import VocabTrainerFilter from './VocabTrainerFilter';
 import VocabTrainerHeader from './VocabTrainerHeader';
@@ -339,6 +339,9 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
         if (skipped > 0) {
           toast.info(t('trainer.toast.skipped', { count: skipped }));
         }
+        if (created.splitTrainerIds && created.splitTrainerIds.length > 1) {
+          toast.success(t('trainer.toast.split', { count: created.splitTrainerIds.length, words: new Set(formData.vocabAssignmentIds || []).size }));
+        }
         handlers.setPage(1);
       }
 
@@ -353,6 +356,32 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
   };
 
   const data = useMemo<TVocabTrainer[]>(() => initialData?.items || [], [initialData]);
+
+  // The BE pushes a job-changed event to the user's room. Reload the list at once, so the Status column updates without waiting.
+  const { socket } = useSocket();
+  useEffect(() => {
+    if (!socket) {
+      return;
+    }
+    const handleJobChanged = () => {
+      router.refresh();
+    };
+    socket.on(SOCKET_EVENTS.VOCAB_TRAINER_JOB_CHANGED, handleJobChanged);
+    return () => {
+      socket.off(SOCKET_EVENTS.VOCAB_TRAINER_JOB_CHANGED, handleJobChanged);
+    };
+  }, [socket, router]);
+
+  // While a job runs, reload the list so the Status column shows its progress and the finished result.
+  // This timer stays on as the fallback: if the socket is down or an event is missed, the list still catches up within 5 s.
+  const hasActiveJob = useMemo(() => data.some(hasActiveTrainerJob), [data]);
+  useEffect(() => {
+    if (!hasActiveJob) {
+      return;
+    }
+    const timer = setInterval(() => router.refresh(), TRAINER_JOB_POLL_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [hasActiveJob, router]);
 
   // Memoize columns to prevent unnecessary re-renders
   const columns = useMemo<ColumnDef<TVocabTrainer>[]>(() => [
@@ -398,7 +427,7 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
     {
       accessorKey: 'status',
       header: t('trainer.columns.status'),
-      cell: ({ row }) => <TrainerStatusBadge trainer={row.original} />,
+      cell: ({ row }) => <TrainerStatusCell trainer={row.original} showActions={false} />,
       enableSorting: true,
       enableHiding: true,
       size: 150,
@@ -430,40 +459,12 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
       id: 'actions',
       header: '',
       cell: ({ row: _row }) => (
-        <div className="flex items-center space-x-2">
-          {_row.original.mode === ETrainerMode.FSRS
-            ? <FsrsTrainerActions trainer={_row.original} onExtend={handleEdit} onStartNewCycle={setCloneTarget} />
-            : <ExamLauncher trainerId={_row.original.id} questionType={_row.original.questionType} />}
-          <TrainerResultActions trainer={_row.original} />
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 rounded-lg hover:bg-accent"
-            onClick={() => handleEdit(_row.original)}
-          >
-            <Pen size={16} weight="BoldDuotone" className="text-muted-foreground" />
-          </Button>
-          <DeleteActionButton
-            itemId={_row.original.id}
-            itemName={t('trainer.bulk.name')}
-            onDelete={async (id: string) => {
-              await deleteVocabTrainer(id);
-            }}
-            onSuccess={() => {
-              startTransition(() => {
-                router.refresh();
-              });
-            }}
-            successMessage={t('trainer.toast.deleted')}
-            errorMessage={t('trainer.toast.deleteFailed')}
-          />
-        </div>
+        <TrainerRowActions trainer={_row.original} onEdit={handleEdit} onStartNewCycle={setCloneTarget} />
       ),
       enableSorting: false,
       enableHiding: false,
       size: 50,
     },
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [handleEdit, t]);
 
   // Phone: the filter sits in the search row, next to the search field.
@@ -602,8 +603,8 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
                 />
               )}
             />
+            {' '}
 
-            <ExamCooldownAlert />
           </>
         )}
       </div>

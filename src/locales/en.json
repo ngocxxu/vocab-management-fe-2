@@ -1308,6 +1308,7 @@
     "vocabCount": "{count, plural, one {# vocab} other {# vocabs}}",
     "toast": {
       "skipped": "{count, plural, one {# word has} other {# words have}} no translation yet and got no questions.",
+      "split": "Created {count} tests from {words} words.",
       "saveFailed": "Failed to save the trainer",
       "deleted": "Vocab trainer deleted successfully!",
       "deleteFailed": "Failed to delete vocab trainer. Please try again.",
@@ -1319,18 +1320,42 @@
       "name": "vocabulary trainer",
       "namePlural": "vocabulary trainers"
     },
-    "cooldown": {
-      "title": "Take a quick 60s break",
-      "body": "AI is preparing your next exam (<strong>{seconds}s</strong> left). Feel free to jump into <strong>Flip Cards</strong> right now—they’re always ready for you!"
-    },
     "breadcrumb": {
       "dashboard": "Dashboard",
       "trainer": "Vocab Trainer"
     },
     "launcher": {
-      "waitBeforeExam": "Please wait before starting another exam",
       "startReview": "Start review",
-      "startExam": "Start exam"
+      "startExam": "Start exam",
+      "busy": "Creating questions. Please wait."
+    },
+    "actions": {
+      "createTest": "Create test",
+      "inProgress": "In progress",
+      "moreAria": "More actions for {name}",
+      "viewStats": "View stats",
+      "edit": "Edit"
+    },
+    "job": {
+      "queued": "Queued · about {minutes} min",
+      "queuedNoEstimate": "Queued",
+      "creating": "Creating…",
+      "generating": "Generating {percent}%",
+      "grading": "Grading…",
+      "gradingFailed": "Grading failed",
+      "failed": "Failed",
+      "ready": "Ready",
+      "retry": "Retry",
+      "cancel": "Cancel",
+      "cancelled": "Job cancelled.",
+      "cancelFailed": "Could not cancel the job. Try again.",
+      "started": "Questions are being created. Follow progress in this list.",
+      "alreadyRunning": "Questions are still being created. Check the list for progress.",
+      "startFailed": "Could not start the questions. Try again.",
+      "stopping": "Stopping…",
+      "stoppingWait": "This exam is being stopped. Please wait a moment and try again.",
+      "cancelAria": "Cancel question creation for {name}",
+      "progressLabel": "Question creation progress for {name}"
     },
     "form": {
       "basicInfo": "Basic Information",
@@ -1365,6 +1390,8 @@
       "removeDescription": "Removing a word deletes its review schedule in this trainer. Its review history is kept. Adding the word back later starts it as new.",
       "removeConfirm": "Remove and update",
       "discardTitle": "Discard changes?",
+      "splitWarning": "You picked {words} words. A test holds at most {max} words, so {count} tests will be created: {sizes} words each.",
+      "createSplit": "Create {count} tests",
       "discardDescription": "Your changes to this trainer will be lost.",
       "keepEditing": "Keep editing",
       "discard": "Discard"
@@ -1384,6 +1411,10 @@
       "cancel": "Cancel"
     },
     "selection": {
+      "selectedCount": "Selected: {count, plural, one {# word} other {# words}}",
+      "overLimit": "{extra, plural, one {Remove # word} other {Remove # words}} to save. A test holds at most {max} words.",
+      "limitHint": "A test holds at most {max} words.",
+      "locked": "This test was already submitted, so its words cannot change. To use other words, create a new test.",
       "scopeLabel": "Language scope",
       "sourceLanguage": "Source language",
       "targetLanguage": "Target language",
@@ -1430,6 +1461,16 @@
       "previous": "Previous",
       "complete": "Complete Exam",
       "card": "Card",
+      "markUnsure": "Mark unsure",
+      "unsure": "Unsure",
+      "unanswered": "Unanswered",
+      "current": "Current",
+      "questionNavigator": "Question Navigator",
+      "navigatorTotal": "{count} total",
+      "filterAll": "All",
+      "finishSubmit": "Finish & Submit",
+      "navigatorSummary": "{answered} answered · {unsure} unsure · {left} left",
+      "viewAll": "View all",
       "exit": {
         "back": "Back",
         "leaveTitle": "Leave this exam?",
@@ -1443,7 +1484,12 @@
       "level": "{level} LEVEL",
       "timeRemaining": "Time Remaining",
       "progress": "Progress",
-      "percentComplete": "{percent}% COMPLETE"
+      "percentComplete": "{percent}% COMPLETE",
+      "percentCompleteAnswered": "{percent}% COMPLETE ({answered} / {total} ANSWERED)",
+      "autoNext": "Auto-next",
+      "autoNextHint": "Moves to the next question after your first answer.",
+      "autoNextOn": "ON",
+      "autoNextOff": "OFF"
     },
     "flip": {
       "clickFlip": "Click to flip",
@@ -1463,7 +1509,6 @@
       "justNow": "Just now",
       "exportPdf": "Export PDF",
       "retry": "Retry Exam",
-      "retryIn": "Retry in {seconds}s",
       "score": "SCORE",
       "passed": "PASSED",
       "failed": "FAILED",
@@ -1736,7 +1781,8 @@
     },
     "question": {
       "label": "• QUESTION {number}",
-      "chooseAnswer": "Choose your answer"
+      "chooseAnswer": "Choose your answer",
+      "chooseAnswerKeys": "Choose your answer (keys 1-4, Enter for next)"
     },
     "dialogue": {
       "empty": "No dialogue available"
@@ -1751,7 +1797,7 @@
       "checkAgain": "Check again"
     },
     "regrade": {
-      "button": "Regrade",
+      "button": "Retry grading",
       "busy": "Sending request...",
       "remaining": "{count} regrades left.",
       "exhausted": "No regrades left for this submit. Take the exam again to get a new result.",
@@ -2343,14 +2389,6 @@
         "cache": "App caches"
       },
       "ai": {
-        "fields": {
-          "defaultProvider": "Default provider",
-          "defaultModel": "Default model",
-          "chatProvider": "Chat provider",
-          "chatModel": "Chat model",
-          "audioProvider": "Audio provider",
-          "audioModel": "Audio model"
-        },
         "envDefault": "env default",
         "providers": {
           "gemini": "Gemini",
@@ -2366,7 +2404,23 @@
           "unsupported": "No model suggestions for this provider. Type a model id."
         },
         "save": "Save",
-        "reset": "Reset to env default"
+        "routing": {
+          "title": "Model routing",
+          "description": "Pair each capability with its provider and model. Leave blank or reset to follow environment defaults.",
+          "resetAll": "Reset all to env default",
+          "saved": "Saved",
+          "resetRow": "Reset",
+          "provider": "Provider",
+          "model": "Model",
+          "incomplete": "Pick both a provider and a model to save.",
+          "rows": {
+            "default": { "label": "Default", "badge": "Fallback", "description": "Used by all text tasks unless overridden below." },
+            "chat": { "label": "Chat", "badge": "Assistant", "description": "Powers AI Assistant chat responses and tool calls." },
+            "audio": { "label": "Audio", "badge": "Speech", "description": "Handles speech-to-text transcription in audio trainers." },
+            "grading": { "label": "Grading", "badge": "Evaluation", "description": "Used by fill-in-the-blank grading and translation evaluation. Reset to follow the default row." }
+          }
+        },
+        "viewUsage": "View AI Usage"
       },
       "embedding": {
         "title": "Embedding model",
@@ -2510,7 +2564,12 @@
       "learn": "Learn",
       "account": "Account & AI",
       "apps": "Apps",
-      "help": "Help"
+      "help": "Help",
+      "foundations": "Foundations & security",
+      "rules-data": "Rules & data",
+      "background": "Background & realtime",
+      "vocab-training": "Vocab & training",
+      "ai-integrations": "AI & integrations"
     }
   }
 }

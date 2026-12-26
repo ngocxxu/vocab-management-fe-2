@@ -1,4 +1,4 @@
-import type { TAdminEmbeddingStatus, TAdminEmbeddingStatusResult, TAiTaskUsageSummary } from '@/types/admin';
+import type { TAdminEmbeddingStatus, TAdminEmbeddingStatusResult, TAiTaskOverride, TAiTaskUsageSummary } from '@/types/admin';
 import { AI_CATALOG_KINDS, AI_CATALOG_PROVIDERS, AI_PROVIDERS, AI_TASK_KINDS, AI_TASK_SOURCES, AI_USAGE_EMBEDDING_TASKS, AI_USAGE_MAX_DAYS, AI_USAGE_MIN_DAYS, AI_USAGE_TASKS } from '@/constants/admin';
 import { z } from 'zod';
 
@@ -6,6 +6,8 @@ export const AI_MODEL_MAX_LENGTH = 120;
 
 const PROVIDER_KEYS = ['ai.provider', 'ai.chat.provider', 'ai.audio.provider'] as const;
 const MODEL_KEYS = ['ai.model', 'ai.chat.model', 'ai.audio.model'] as const;
+// One save writes at most one value per setting key.
+const AI_MODEL_SETTING_COUNT = PROVIDER_KEYS.length + MODEL_KEYS.length;
 
 const providerSettingSchema = z.object({
   key: z.enum(PROVIDER_KEYS),
@@ -19,6 +21,26 @@ const modelSettingSchema = z.object({
 });
 
 export const aiSettingInputSchema = z.union([providerSettingSchema, modelSettingSchema]);
+
+// A grading override is a full provider and model, or null to reset every grading key. A blank model is refused: the BE needs one.
+const aiGradingOverrideSchema = z.object({
+  provider: z.enum(AI_PROVIDERS),
+  model: z.string().trim().min(1).max(AI_MODEL_MAX_LENGTH),
+});
+
+export const aiGradingOverrideInputSchema = aiGradingOverrideSchema.nullable();
+
+// One Model routing save: the setting changes, then the grading override. An absent grading means it did not change.
+export const aiRoutingInputSchema = z.object({
+  settings: z.array(aiSettingInputSchema).max(AI_MODEL_SETTING_COUNT),
+  grading: aiGradingOverrideInputSchema.optional(),
+});
+
+/** Reads a stored ai.task value. A value that is not a full provider and model reads as null, so the grading row shows as unset. */
+export function parseAiGradingOverride(value: unknown): TAiTaskOverride | null {
+  const parsed = aiGradingOverrideSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
 
 // Only providers the BE model catalog can list. A query for OmniRoute is refused before the call.
 export const aiModelCatalogInputSchema = z.object({
