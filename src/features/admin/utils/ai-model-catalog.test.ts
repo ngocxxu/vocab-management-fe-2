@@ -6,8 +6,8 @@ describe('toCatalogProvider', () => {
     expect(toCatalogProvider('cloudflare')).toBe('cloudflare');
   });
 
-  it('returns null for OmniRoute, which has no model list', () => {
-    expect(toCatalogProvider('omniroute')).toBeNull();
+  it('returns null for a provider the BE does not list', () => {
+    expect(toCatalogProvider('unlisted-provider')).toBeNull();
   });
 
   it('returns null when no provider is stored', () => {
@@ -21,7 +21,7 @@ describe('getCatalogHint', () => {
   });
 
   it('says so when the provider has no model list', () => {
-    expect(getCatalogHint('omniroute', null, 'idle')).toBe('unsupported');
+    expect(getCatalogHint('unlisted-provider', null, 'idle')).toBe('unsupported');
   });
 
   it('shows loading while the list is fetched', () => {

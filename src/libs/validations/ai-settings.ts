@@ -42,7 +42,7 @@ export function parseAiGradingOverride(value: unknown): TAiTaskOverride | null {
   return parsed.success ? parsed.data : null;
 }
 
-// Only providers the BE model catalog can list. A query for OmniRoute is refused before the call.
+// Only providers the BE model catalog can list. Any other provider is refused before the call.
 export const aiModelCatalogInputSchema = z.object({
   provider: z.enum(AI_CATALOG_PROVIDERS),
   kind: z.enum(AI_CATALOG_KINDS),

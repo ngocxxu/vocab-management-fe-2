@@ -132,8 +132,8 @@ describe('aiModelCatalogInputSchema', () => {
     expect(aiModelCatalogInputSchema.safeParse({ provider: 'cloudflare', kind: 'audio' }).success).toBe(true);
   });
 
-  it('rejects OmniRoute, which has no model list', () => {
-    expect(aiModelCatalogInputSchema.safeParse({ provider: 'omniroute', kind: 'text' }).success).toBe(false);
+  it('rejects a provider the BE does not list', () => {
+    expect(aiModelCatalogInputSchema.safeParse({ provider: 'unlisted-provider', kind: 'text' }).success).toBe(false);
   });
 
   it('rejects an unknown kind', () => {

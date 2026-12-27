@@ -10,7 +10,6 @@ App gọi nhiều provider AI qua một factory. Chat có registry công cụ ri
 |---|---|
 | Gemini | `gemini.provider.ts` |
 | Groq | `groq.provider.ts` |
-| OmniRoute | `omniroute.provider.ts` |
 | Tương thích OpenAI | `openai-compatible.provider.ts` (lớp cơ sở) |
 
 Danh sách model và tác vụ được đọc từ `GET /api/v1/config/ai-models` và `GET /api/v1/config/ai-tasks`.
