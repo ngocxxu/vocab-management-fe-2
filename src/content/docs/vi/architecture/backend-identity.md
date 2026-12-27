@@ -10,6 +10,10 @@ Mỗi lần đăng nhập ánh xạ tới một người dùng theo cặp issuer
 - **Phương thức đăng nhập thứ hai.** Khi liên kết thêm một phương thức, hệ thống kiểm tra một ID token của Auth0. Việc kiểm tra gồm chữ ký RS256, issuer, audience (client ID của web app), và các claim `sub` và `exp`.
 - **Đăng nhập bằng mật khẩu.** Dịch vụ thêm mật khẩu tạo đăng nhập cho email của chính người dùng. Nó ghi dòng identity khi tạo đăng nhập. Sau đó Auth0 xử lý việc đặt mật khẩu.
 
+## Liên kết phương thức đăng nhập thứ hai
+
+Luồng liên kết đầy đủ, nonce và các kiểm tra nằm ở [Liên kết tài khoản](/docs/architecture/backend-account-link). Các quy tắc trên trang này vẫn áp dụng: tìm đăng nhập theo issuer và subject, không bao giờ theo email.
+
 ## File chính
 
 | File | Vai trò |

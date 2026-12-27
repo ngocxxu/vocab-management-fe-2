@@ -14,6 +14,27 @@ Mọi route đều đi qua một guard xác thực toàn cục, trừ khi đư�
 
 Route có `@AllowUnprovisioned()` có thể chạy mà không cần người dùng cục bộ.
 
+## Sơ đồ
+
+```mermaid
+flowchart TD
+    A[Request] --> B{OPTIONS hoặc route public?}
+    B -->|Có| Z[Cho qua, không kiểm tra]
+    B -->|Không| C{Có Bearer token?}
+    C -->|Không| D[401 Không có token xác thực]
+    C -->|Có| E{Token hợp lệ? RS256, issuer, audience, sub, exp}
+    E -->|Không| F[401 Token không hợp lệ hoặc đã hết hạn]
+    E -->|Có| G{Tìm thấy user nội bộ?}
+    G -->|Không, route cho phép chưa đồng bộ| H[Đi tiếp, không có currentUser]
+    G -->|Không| I[401 Unauthorized]
+    G -->|Có| J{User còn hoạt động?}
+    J -->|Không| K[401 Tài khoản đã bị xóa]
+    J -->|Có| L[Gắn currentUser từ database]
+    L --> M{Kiểm tra role từ database}
+    M -->|Không được phép| N[403 Từ chối truy cập]
+    M -->|Được phép| O[Chạy route]
+```
+
 ## File chính
 
 | File | Vai trò |

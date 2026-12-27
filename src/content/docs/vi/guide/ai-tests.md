@@ -40,7 +40,9 @@ Khi bài đang `Queued`, `Creating`, `Generating` hoặc `Đang dừng…`, nút
 
 ## Chấm bài
 
-Sau khi bạn bấm `Submit Exam` ở bài điền từ (fill-in-the-blank) hoặc bài nghe dịch (translation audio), ứng dụng dùng AI để chấm bài.
+Sau khi bạn bấm `Submit Exam` ở bài điền từ (fill-in-the-blank), hoặc `Submit Audio` ở bài nghe dịch (translation audio), ứng dụng dùng AI để chấm bài.
+
+Ở bài nghe dịch, bạn ghi cả đoạn hội thoại thành một đoạn âm thanh liên tục. Nhấn `Pause` giữa các câu nếu bạn cần nghỉ. Đồng hồ bài thi vẫn chạy khi tạm dừng. Bật `Gợi ý` để gạch chân các cụm từ đích trong đoạn hội thoại, nếu bài thi có gợi ý.
 
 Ứng dụng đưa bạn về danh sách bộ luyện tập. Dòng đó sau đó hiện một trong các trạng thái sau:
 
@@ -51,6 +53,49 @@ Sau khi bạn bấm `Submit Exam` ở bài điền từ (fill-in-the-blank) ho�
 | `Grading failed` | Việc chấm chưa xong. | Bấm `Retry grading`. Bạn được chấm lại tối đa 2 lần. |
 
 Trắc nghiệm (multiple choice) và điền từ dạng chọn (fill-in-the-blank choice) được chấm ngay. Các loại này không phải chờ trong hàng đợi.
+
+## Bài test nghe dịch
+
+Trong bài test nghe dịch, bạn dịch một đoạn hội thoại tiếng Việt sang tiếng Anh và nói câu trả lời bằng tiếng Anh. Bạn ghi tất cả các câu thành một đoạn âm thanh liên tục.
+
+### Bạn thấy gì
+
+- **Đầu trang:** tên bài test và thời gian còn lại. Trên điện thoại, thanh trên cùng hiện `Quay lại`, tên bài test và thời gian còn lại.
+- **Từ nguồn:** các từ tiếng Anh bạn nên dùng, hiện dưới dạng thẻ. Bấm vào thẻ không có tác dụng gì.
+- **Gợi ý:** nút bật hoặc tắt gạch chân. Mặc định là tắt. Gợi ý chỉ gạch chân các cụm từ trong hội thoại. Gợi ý không thay đổi bản ghi âm hay điểm của bạn.
+- **Hội thoại:** từng câu, kèm người nói (A hoặc B) và số thứ tự câu.
+- **Dòng trạng thái:** dưới đầu trang, cho biết bộ ghi âm đang làm gì.
+- **Thanh dưới cùng:** các nút ghi âm và thời gian ghi.
+
+### Các trạng thái ghi âm
+
+| Trạng thái | Dòng trạng thái | Nút ở thanh dưới | Nút Nộp bài ghi âm |
+|---|---|---|---|
+| Sẵn sàng | `Sẵn sàng ghi âm` | Kiểm tra micro, Tạm dừng (tắt), Bắt đầu ghi âm | Ẩn |
+| Đang ghi | `Đang ghi 1 đoạn âm thanh liên tục...` | Tạm dừng, Dừng và hoàn tất | Ẩn |
+| Đang tạm dừng | `Tạm dừng tại 0:17` | Tiếp tục, Dừng và hoàn tất | Ẩn |
+| Đã ghi | `Đã ghi (0:05) · Sẵn sàng nộp` | Phát, Ghi lại tất cả, Nộp bài ghi âm | Hiện |
+
+### Cách làm bài
+
+1. Bấm `Kiểm tra micro` nếu bạn muốn kiểm tra micro trước.
+2. Bấm `Bắt đầu ghi âm`. Dịch tất cả các câu trong một lượt, từ câu đầu đến câu cuối.
+3. Bấm `Tạm dừng` nếu bạn cần nghỉ. Bấm `Tiếp tục` để ghi tiếp cùng một đoạn âm thanh. Đồng hồ bài thi vẫn chạy khi tạm dừng.
+4. Bấm `Dừng và hoàn tất` khi bạn làm xong. Bản ghi được lưu, và các nút `Phát`, `Ghi lại tất cả`, `Nộp bài ghi âm` xuất hiện.
+5. Bấm `Phát` để nghe lại bản ghi của bạn.
+6. Bấm `Nộp bài ghi âm` để gửi bản ghi đi chấm. Việc chấm bài sau đó diễn ra như mô tả ở trên.
+
+### Ghi lại
+
+Bấm `Ghi lại tất cả` để xóa bản ghi đã lưu và bắt đầu lại từ câu đầu. Bản ghi cũ bị xóa. Bài test chỉ giữ một bản ghi.
+
+### Bản ghi không được lưu
+
+Nếu bản ghi ngắn hơn 1 giây, hoặc không có âm thanh, ứng dụng không lưu. Ứng dụng hiện thông báo và đưa bạn về trạng thái sẵn sàng. Hãy ghi lại.
+
+### Rời khỏi trang
+
+Trên điện thoại, `Quay lại` sẽ hỏi bạn xác nhận khi đã có bản ghi được lưu. Nếu bạn rời đi, bản ghi sẽ mất.
 
 ## Mẹo
 

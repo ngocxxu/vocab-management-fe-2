@@ -32,6 +32,20 @@ Một hàng đợi thư chết tên `dead-letter` giữ các job lỗi. Một li
 
 Mỗi hàng đợi có cài đặt riêng trong `queue.config.ts`.
 
+## Sơ đồ
+
+```mermaid
+flowchart TD
+    A[Service cần việc chậm] --> B[Producer thêm job vào queue Bull]
+    B --> C[Request trả về ngay]
+    B --> D{Là queue AI?}
+    D -->|Có| E[Dispatcher cho job chạy khi còn trong giới hạn]
+    D -->|Không| F[Processor chạy job]
+    E --> F
+    F -->|Thành công| G[Lưu kết quả, gửi sự kiện socket]
+    F -->|Lỗi hẳn| H[Dead-letter queue, dòng JobFailure, Sentry]
+```
+
 ## File chính
 
 | File | Vai trò |

@@ -5,27 +5,35 @@ import type {
   TFormTestVocabTrainerTranslationAudio,
   TranslationAudioExamProps,
   TranslationAudioExamState,
+  TRecorderPhase,
   TTranslationAudioDialogue,
 } from '@/types/vocab-trainer';
-import { CheckCircle, RefreshCircle } from '@solar-icons/react/ssr';
-import { useTranslations } from 'next-intl';
+import { AltArrowLeft, ClockCircle, RefreshCircle, Target } from '@solar-icons/react/ssr';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { submitExam } from '@/actions/vocab-trainers';
 import { ExamErrorState } from '@/shared/ui/shared';
 import { Button } from '@/shared/ui/button';
-import { Card, CardContent } from '@/shared/ui/card';
 import { EQuestionType } from '@/enum/vocab-trainer';
 import { logger } from '@/libs/Logger';
+import { cn } from '@/libs/utils';
+import { formatExamTime } from './exam-ui-utils';
+import { formatClock } from '@/utils/audio-level';
 import { uploadAudioToCloudinary } from '@/utils/cloudinary';
+import { languageName } from '@/utils/language-label';
 import AudioRecorder from './AudioRecorder';
 import DialogueDisplay from './DialogueDisplay';
 import ExamMobileExitBar from './ExamMobileExitBar';
-import VocabExamHeader from './VocabExamHeader';
 
 const TranslationAudioExam: React.FC<TranslationAudioExamProps> = ({ trainerId, examData }) => {
   const t = useTranslations('trainer.audioExam');
   const tSubmit = useTranslations('trainer.fillInSubmit');
+  const tExit = useTranslations('trainer.exam.exit');
+  const tHeader = useTranslations('trainer.header');
+  const locale = useLocale();
+  // The answer language is named in the dialogue script, so the learner knows which language to answer in.
+  const answerLanguage = languageName(examData.sourceLanguageCode, locale);
   const router = useRouter();
   const [timeRemaining, setTimeRemaining] = useState(() => examData.setCountTime || 900);
   const [timeElapsed, setTimeElapsed] = useState(0);
@@ -33,6 +41,9 @@ const TranslationAudioExam: React.FC<TranslationAudioExamProps> = ({ trainerId, 
   const [error, setError] = useState<string | null>(null);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [fileId, setFileId] = useState<string | null>(null);
+  const [recorderPhase, setRecorderPhase] = useState<TRecorderPhase>('idle');
+  const [recordedSeconds, setRecordedSeconds] = useState(0);
+  const [hintsOn, setHintsOn] = useState(false);
 
   const isTranslationAudioDialogue = (item: unknown): item is TTranslationAudioDialogue => {
     return (
@@ -77,6 +88,8 @@ const TranslationAudioExam: React.FC<TranslationAudioExamProps> = ({ trainerId, 
     return [];
   }, [examData.questionAnswers]);
 
+  const sourceWords = examData.sourceWords ?? [];
+  const dialogueMarks = examData.dialogueMarks ?? [];
   const canSubmit = audioBlob !== null;
 
   const handleRecordingComplete = useCallback((blob: Blob) => {
@@ -86,6 +99,11 @@ const TranslationAudioExam: React.FC<TranslationAudioExamProps> = ({ trainerId, 
   const handleResetRecording = useCallback(() => {
     setAudioBlob(null);
     setFileId(null);
+  }, []);
+
+  const handleRecorderPhaseChange = useCallback((phase: TRecorderPhase, seconds: number) => {
+    setRecorderPhase(phase);
+    setRecordedSeconds(seconds);
   }, []);
 
   const handleSubmit = useCallback(async () => {
@@ -185,6 +203,7 @@ const TranslationAudioExam: React.FC<TranslationAudioExamProps> = ({ trainerId, 
       return;
     }
 
+    // The exam clock runs for the whole exam, including pauses. It is the total time for the exam.
     const timer = setInterval(() => {
       setTimeRemaining((prev) => {
         if (prev <= 1) {
@@ -243,45 +262,132 @@ const TranslationAudioExam: React.FC<TranslationAudioExamProps> = ({ trainerId, 
     );
   }
 
+  let recorderStatus = t('readyToRecord');
+  if (recorderPhase === 'recording') {
+    recorderStatus = t('recordingStatus');
+  } else if (recorderPhase === 'paused') {
+    recorderStatus = t('pausedAt', { time: formatClock(recordedSeconds) });
+  } else if (recorderPhase === 'recorded') {
+    recorderStatus = t('recordedReady', { time: formatClock(recordedSeconds) });
+  }
+
   return (
-    <div className="min-h-screen bg-background">
-      <ExamMobileExitBar hasProgress={audioBlob !== null} />
-      <div className={`${PAGE_CONTAINER_CLASS} space-y-5 sm:space-y-8`}>
-        <VocabExamHeader
-          trainerName={examData.name || t('untitled')}
-          currentQuestion={1}
-          totalQuestions={1}
-          timeRemaining={timeRemaining}
-        />
+    <div className="flex min-h-screen flex-col bg-background">
+      <ExamMobileExitBar
+        hasProgress={audioBlob !== null}
+        trainerName={examData.name || t('untitled')}
+        timeRemaining={timeRemaining}
+      />
 
-        <div className="space-y-6">
-          <DialogueDisplay dialogue={dialogue} />
-
-          <AudioRecorder onRecordingComplete={handleRecordingComplete} onReset={handleResetRecording} />
-
-          {audioBlob && (
-            <Card className="border border-border bg-card">
-              <CardContent className="p-6">
-                <div className="space-y-4">
-                  <p className="text-center text-foreground">
-                    {t('recordingDone')}
-                  </p>
-                  <div className="flex justify-center">
-                    <Button
-                      onClick={handleSubmit}
-                      disabled={!canSubmit}
-                      className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-                    >
-                      <CheckCircle size={20} weight="BoldDuotone" className="mr-2" />
-                      {t('submitExam')}
-                    </Button>
-                  </div>
+      <div className={`${PAGE_CONTAINER_CLASS} w-full space-y-3 pt-4 sm:space-y-6 sm:pt-6`}>
+        <header className="hidden space-y-5 md:block">
+          <div className="flex items-center justify-between gap-3 rounded-2xl sm:border sm:border-border sm:bg-card sm:p-6">
+            <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleBackToTrainers}
+                aria-label={tExit('back')}
+                className="size-10 shrink-0 rounded-full bg-primary/10 text-primary hover:bg-primary/15"
+              >
+                <AltArrowLeft size={20} weight="BoldDuotone" aria-hidden="true" />
+              </Button>
+              <div className="hidden size-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground sm:flex">
+                <Target size={28} weight="BoldDuotone" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                  <h1 className="truncate text-xl font-bold text-foreground sm:text-2xl lg:text-3xl">
+                    {examData.name || t('untitled')}
+                  </h1>
+                  <span className="hidden rounded-full bg-primary/10 px-3 py-1 text-xs font-bold tracking-wide text-primary uppercase sm:inline-flex">
+                    {t('badge')}
+                  </span>
                 </div>
-              </CardContent>
-            </Card>
-          )}
+                <p className="mt-1 hidden text-sm font-medium tracking-wide text-muted-foreground uppercase sm:block">
+                  {t('linesCount', { count: dialogue.length })}
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground sm:hidden">{t('singlePassAudio')}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="flex shrink-0 items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 sm:gap-3 sm:px-5 sm:py-3">
+                <ClockCircle size={24} weight="BoldDuotone" className="text-primary" />
+                <div>
+                  <p className="hidden text-[11px] font-bold tracking-wider text-muted-foreground uppercase sm:block">
+                    {tHeader('timeRemaining')}
+                  </p>
+                  <p className="font-mono text-lg font-bold text-foreground sm:text-2xl">{formatExamTime(timeRemaining)}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-y border-border py-2.5 text-xs sm:py-3 sm:text-sm">
+          <span className="text-muted-foreground">
+            <span className="sm:hidden">{t('singleAudioNoteShort')}</span>
+            <span className="hidden sm:inline">{t('singleAudioNote')}</span>
+          </span>
+          <span className="font-medium text-primary">{recorderStatus}</span>
         </div>
+
+        <section className="flex flex-col gap-2.5 rounded-2xl border border-border bg-card p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:p-4">
+          <div className="flex items-center justify-between gap-3 sm:contents">
+            {sourceWords.length > 0 && (
+              <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                {t('sourceWord')}
+              </span>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              aria-pressed={hintsOn}
+              disabled={dialogueMarks.length === 0}
+              onClick={() => setHintsOn(prev => !prev)}
+              className="ml-auto sm:order-last sm:ml-0"
+            >
+              {hintsOn ? t('hintsOn') : t('hintsOff')}
+            </Button>
+          </div>
+          {sourceWords.length > 0 && (
+            <div className="flex min-w-0 flex-wrap gap-2 sm:flex-1">
+              {sourceWords.map(word => (
+                <span key={word} className="rounded-full bg-secondary px-2.5 py-0.5 text-xs text-foreground sm:px-3 sm:py-1 sm:text-sm">
+                  {word}
+                </span>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <DialogueDisplay dialogue={dialogue} marks={dialogueMarks} hintsOn={hintsOn} answerLanguageName={answerLanguage} />
       </div>
+
+      <footer className="sticky bottom-0 mt-auto border-t border-border bg-background/95 backdrop-blur">
+        <div className={`${PAGE_CONTAINER_CLASS} w-full py-3 sm:py-4`}>
+          <AudioRecorder
+            onRecordingComplete={handleRecordingComplete}
+            onReset={handleResetRecording}
+            onPhaseChange={handleRecorderPhaseChange}
+            submitButton={(
+              <Button
+                onClick={handleSubmit}
+                disabled={!canSubmit}
+                className={cn(
+                  'h-11 flex-1 px-5 sm:h-9 sm:flex-none',
+                  canSubmit
+                    ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                    : 'bg-secondary text-muted-foreground',
+                )}
+              >
+                {t('submitAudio')}
+              </Button>
+            )}
+          />
+        </div>
+      </footer>
     </div>
   );
 };

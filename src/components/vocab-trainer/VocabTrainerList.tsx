@@ -595,11 +595,6 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
                   onEdit={handleEdit}
                   onStartNewCycle={setCloneTarget}
                   onOpenReminderPrompt={setPromptTrainer}
-                  onDeleted={() => {
-                    startTransition(() => {
-                      router.refresh();
-                    });
-                  }}
                 />
               )}
             />

@@ -11,6 +11,10 @@ Errors leave the API as standard HTTP errors. Logs go through one logger. Sentry
 - **Sentry.** Sentry starts in `src/instrument.ts`. Some errors are sent with tags. For example, the chat processor reports an exhausted AI loop.
 - **Chat errors.** Chat sends errors to the browser as `ai_error` events with a `code`, such as `AUTH_REQUIRED`, `RATE_LIMITED` or `ENQUEUE_FAILED`.
 
+## Sentry switch
+
+Sentry starts only when `SENTRY_ENABLED` is exactly `true`. If the DSN is missing, the app logs a warning.
+
 ## Key files
 
 | File | Role |

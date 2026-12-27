@@ -37,6 +37,13 @@ export const computeRms = (samples: ArrayLike<number>): number => {
 
 export const isSilentPeak = (peakLevel: number): boolean => peakLevel < AUDIO_SILENCE_PEAK_THRESHOLD;
 
+/** Formats seconds as m:ss for the recorder and the exam header. */
+export const formatClock = (seconds: number): string => {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+};
+
 /** Fill ratio (0..1) for the level bar. */
 export const toLevelBarRatio = (level: number): number => Math.min(1, Math.max(0, level * LEVEL_BAR_GAIN));
 

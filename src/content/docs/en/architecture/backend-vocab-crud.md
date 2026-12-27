@@ -26,6 +26,10 @@ Users create, read, update and delete their vocab words. Creating a word checks 
 3. **Cache.** Each write clears the vocab cache (see [Redis and cache](/docs/architecture/backend-redis-cache)).
 4. **AI work.** The vocab service uses the translation producer to queue AI work (see [Background jobs](/docs/architecture/backend-background-jobs)).
 
+## Quick add with an API key
+
+`POST /vocabs/quick-add` adds a word using an API key, not a login session. The key decides the folder. See [Quick-add vocab](/docs/architecture/backend-quick-add).
+
 ## Key files
 
 | File | Role |

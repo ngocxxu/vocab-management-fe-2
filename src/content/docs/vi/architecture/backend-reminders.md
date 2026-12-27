@@ -21,6 +21,20 @@ Nhắc nhở gửi email và thông báo trong app vào giờ đã đặt. Một
 4. Mail provider gửi email qua Resend. Provider chạy sau circuit breaker.
 5. Một dòng thông báo được lưu, và sự kiện `notification` được gửi tới phòng của người dùng.
 
+## Sơ đồ
+
+```mermaid
+flowchart TD
+    A[Poller, mỗi 10 giây] --> B[Nhận các nhắc nhở đến hạn]
+    B --> C[Queue EMAIL_REMINDER]
+    C --> D{Qua được send guard?}
+    D -->|Không| E[Hủy nhắc nhở]
+    D -->|Có| F[Gửi email qua Resend]
+    F -->|Lỗi| G[Thử lại sau, hoặc dừng]
+    F -->|Đã gửi| H[Lưu thông báo và gửi sự kiện socket]
+    F -->|Đã gửi, nhắc lần đầu| I[Lên lịch leo thang]
+```
+
 ## Route thông báo
 
 | Route | Dùng để |
@@ -35,6 +49,11 @@ Nhắc nhở gửi email và thông báo trong app vào giờ đã đặt. Một
 | `GET /api/v1/notifications/broadcasts` | Lịch sử thông báo chung (admin). |
 
 Thông báo đẩy dùng hàng `NOTIFICATION_FCM` và thư mục `fcm` trong `push`.
+
+## Leo thang
+
+- Nếu nhắc không được xử lý, nhắc sẽ leo thang. Mỗi lần leo thang cách lần trước 1 ngày (`escalationIntervalDays`).
+- Tối đa 3 lần leo thang (`maxEscalations`). Nhắc bài kiểm tra dùng cùng giá trị.
 
 ## File chính
 

@@ -21,6 +21,20 @@ Reminders send an email and an in-app notification at set times. A poller finds 
 4. The mail provider sends the email through Resend. It runs behind a circuit breaker.
 5. A notification row is saved, and a `notification` socket event goes to the user's room.
 
+## Diagram
+
+```mermaid
+flowchart TD
+    A[Poller, every 10 seconds] --> B[Claim due reminders]
+    B --> C[EMAIL_REMINDER queue]
+    C --> D{Send guard passes?}
+    D -->|No| E[Cancel the reminder]
+    D -->|Yes| F[Send email with Resend]
+    F -->|Failed| G[Retry later, or stop]
+    F -->|Sent| H[Save notification and send socket event]
+    F -->|Sent, first reminder| I[Plan escalations]
+```
+
 ## Notification routes
 
 | Route | Use |
@@ -35,6 +49,11 @@ Reminders send an email and an in-app notification at set times. A poller finds 
 | `GET /api/v1/notifications/broadcasts` | Broadcast history (admin). |
 
 Push messages use the `NOTIFICATION_FCM` queue and the `fcm` folder under `push`.
+
+## Escalation
+
+- If a reminder is not acted on, it escalates. Each escalation runs 1 day after the last one (`escalationIntervalDays`).
+- At most 3 escalations run (`maxEscalations`). Exam reminders use the same values.
 
 ## Key files
 

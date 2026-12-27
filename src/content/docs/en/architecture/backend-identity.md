@@ -10,6 +10,10 @@ Each login maps to one user by its issuer and subject pair. Email is never used 
 - **Second sign-in method.** Linking a second method checks an Auth0 ID token. The check covers the RS256 signature, the issuer, the audience (the web app client ID), and the `sub` and `exp` claims.
 - **Password login.** The add-password service creates the login for the user's own email. It writes the identity row when the login is created. Auth0 then handles setting the password.
 
+## Linking a second sign-in method
+
+The full link flow, its nonce, and its checks are in [Account link](/docs/architecture/backend-account-link). The rules on this page still apply: a login is found by issuer and subject, never by email.
+
 ## Key files
 
 | File | Role |

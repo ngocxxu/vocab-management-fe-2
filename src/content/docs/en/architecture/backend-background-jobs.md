@@ -32,6 +32,20 @@ A dead-letter queue named `dead-letter` holds failed jobs. A listener watches th
 
 Each queue has its own settings in `queue.config.ts`.
 
+## Diagram
+
+```mermaid
+flowchart TD
+    A[Service needs slow work] --> B[Producer adds job to Bull queue]
+    B --> C[Request returns at once]
+    B --> D{AI queue?}
+    D -->|Yes| E[Dispatcher starts the job when limits allow]
+    D -->|No| F[Processor runs the job]
+    E --> F
+    F -->|Success| G[Save result, send socket event]
+    F -->|Failed for good| H[Dead-letter queue, JobFailure row, Sentry]
+```
+
 ## Key files
 
 | File | Role |
