@@ -168,7 +168,6 @@ jobs:
             "GEMINI_API_KEY=e2e-dummy" \
             "GROQ_API_KEY=e2e-dummy" \
             "OPENROUTER_API_KEY=e2e-dummy" \
-            "OMNIROUTE_API_KEY=e2e-dummy" \
             "CLOUDFLARE_AI_API_KEY=e2e-dummy" \
             "CLOUDFLARE_ACCOUNT_ID=e2e-dummy" \
             > be/.env.e2e

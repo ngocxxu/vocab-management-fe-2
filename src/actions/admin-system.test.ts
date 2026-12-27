@@ -124,8 +124,8 @@ describe('admin system actions', () => {
       expect(configApi.listModels).toHaveBeenCalledWith('groq', 'text');
     });
 
-    it('rejects OmniRoute before calling the API', async () => {
-      const input = { provider: 'omniroute', kind: 'text' } as unknown as Parameters<typeof listAdminAiModels>[0];
+    it('rejects an unlisted provider before calling the API', async () => {
+      const input = { provider: 'unlisted-provider', kind: 'text' } as unknown as Parameters<typeof listAdminAiModels>[0];
 
       await expect(listAdminAiModels(input)).rejects.toThrow('adminInvalidInput');
 

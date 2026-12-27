@@ -5,7 +5,7 @@ export type TAiModelCatalogStatus = 'idle' | 'loading' | 'ready' | 'degraded';
 
 type TCatalogHint = 'pickProvider' | 'unsupported' | 'loading' | 'degraded';
 
-/** The catalog provider for a stored provider value. Null when the BE lists no models for it: OmniRoute, or unset. */
+/** The catalog provider for a stored provider value. Null when the BE lists no models for it, or unset. */
 export function toCatalogProvider(value: string | null): TAiCatalogProvider | null {
   return AI_CATALOG_PROVIDERS.find(provider => provider === value) ?? null;
 }

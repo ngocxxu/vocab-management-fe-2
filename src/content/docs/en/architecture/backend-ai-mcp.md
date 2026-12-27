@@ -10,7 +10,6 @@ The app calls several AI providers through one factory. The chat has its own too
 |---|---|
 | Gemini | `gemini.provider.ts` |
 | Groq | `groq.provider.ts` |
-| OmniRoute | `omniroute.provider.ts` |
 | OpenAI-compatible | `openai-compatible.provider.ts` (base class) |
 
 Model and task lists are read from `GET /api/v1/config/ai-models` and `GET /api/v1/config/ai-tasks`.

@@ -23,10 +23,10 @@ export const AI_SETTING_KEYS = [
 // The grading override saves one provider and model to every key here. Each key is ai.task.<task>. The two keys are written and reset together.
 export const AI_GRADING_TASK_KEYS = ['ai.task.fill-in-blank-grading', 'ai.task.translation-evaluation'] as const;
 
-// The providers the BE ConfigPipe accepts on save. OmniRoute is accepted but has no model list.
-export const AI_PROVIDERS = ['gemini', 'openrouter', 'groq', 'omniroute', 'cloudflare'] as const;
+// The providers the BE ConfigPipe accepts on save.
+export const AI_PROVIDERS = ['gemini', 'openrouter', 'groq', 'cloudflare'] as const;
 
-// The providers the BE model catalog lists models for. OmniRoute is left out, so its model fields get no suggestions.
+// The providers the BE model catalog lists models for.
 export const AI_CATALOG_PROVIDERS = ['gemini', 'openrouter', 'groq', 'cloudflare'] as const;
 
 // Text models for chat and generation, audio models for transcription.

@@ -12,7 +12,7 @@ const STORED = {
   'ai.model': '@cf/qwen/qwen3-30b-a3b-fp8',
   'ai.chat.provider': 'groq',
   'ai.chat.model': 'gemini-2.0-flash-lite',
-  'ai.audio.provider': 'omniroute',
+  'ai.audio.provider': 'gemini',
   'ai.audio.model': 'deepgram/nova-3',
 } as const;
 
@@ -32,7 +32,7 @@ describe('readAiSettings', () => {
       'ai.model': '@cf/qwen/qwen3-30b-a3b-fp8',
       'ai.chat.provider': 'groq',
       'ai.chat.model': 'gemini-2.0-flash-lite',
-      'ai.audio.provider': 'omniroute',
+      'ai.audio.provider': 'gemini',
       'ai.audio.model': 'deepgram/nova-3',
     });
   });
