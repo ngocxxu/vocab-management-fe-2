@@ -150,12 +150,24 @@ export type TExamSubmitResponse = {
   results: TExamResult[];
 };
 
+/** A Vietnamese phrase in one dialogue line that matches a target word. start and end are character offsets in that line. */
+export type TDialogueMark = {
+  turnIndex: number;
+  start: number;
+  end: number;
+  word: string;
+};
+
 export type TQuestionAPI = {
   name: string;
   setCountTime: number;
   questionAnswers: TQuestion[];
   questionType: EQuestionType;
   jobId?: string;
+  /** Translation Audio only: English words to recall, from the trainer's vocab. Optional until the server sends it. */
+  sourceWords?: string[];
+  /** Translation Audio only: Hints underlines. Optional until the server sends it. */
+  dialogueMarks?: TDialogueMark[];
 };
 
 export type TExamGenerationProgress = {
@@ -339,13 +351,24 @@ export type TranslationAudioExamProps = {
   examData: TQuestionAPI;
 };
 
+/** Where the one continuous recording is: nothing yet, recording, paused, or saved and ready to submit. */
+export type TRecorderPhase = 'idle' | 'recording' | 'paused' | 'recorded';
+
 export type AudioRecorderProps = {
   onRecordingComplete: (audioBlob: Blob) => void;
   onReset: () => void;
+  /** Tells the page the phase and the recorded seconds, so the header can show the same state. */
+  onPhaseChange?: (phase: TRecorderPhase, seconds: number) => void;
+  /** Shown after a recording is saved, at the end of the controls (the submit button). */
+  submitButton?: React.ReactNode;
 };
 
 export type DialogueDisplayProps = {
   dialogue: TTranslationAudioDialogue[];
+  /** Hints underlines. Empty when the server sends none. */
+  marks?: TDialogueMark[];
+  /** When true, the marked phrases get the underline. */
+  hintsOn?: boolean;
 };
 
 export type FillInBlankCardProps = {

@@ -22,12 +22,25 @@ Each request passes these checks (`McpRequestGuard`):
 
 The route also has `@Throttle`, limited to 120 requests per minute per IP address.
 
+## Auth0 setup
+
+Source: ADR 0006 and ADR 0007 in the BE repo.
+
+1. Use one Auth0 tenant per environment. Turn on CIMD Registration and the Resource Parameter Compatibility Profile. Keep dynamic client registration off.
+2. Create an API whose identifier is the same as `MCP_RESOURCE_URL`. Add the scopes `vocab:read`, `vocab:write` and `vocab:delete`.
+3. Set `MCP_ENABLED=true`, `AUTH0_ISSUER` and `MCP_RESOURCE_URL`. While `MCP_ENABLED` is not `true`, the endpoint and its metadata return 404.
+4. An admin imports each client's CIMD URL. Only imported clients get tokens.
+5. Promote each connection the clients use to domain level. This affects every third-party app in the tenant, so review it before production.
+6. Set the access token lifetime of the MCP API to 900 seconds.
+
 ## Auth and scopes
 
 - `McpAuthGuard` checks the Auth0 access token. Its audience must match `MCP_RESOURCE_URL`.
 - The issuer and subject are then mapped to a user (see [Identity table](/docs/architecture/backend-identity)).
 - A missing or bad token gets 401 with a `WWW-Authenticate` header.
-- Free-plan (GUEST) users cannot use MCP.
+- Access follows the plan (ADR 0007). A `GUEST` user gets 403 `mcp_requires_plan`. `MEMBER` and `ADMIN` can use MCP.
+- `mcpAccess` is an admin off-switch, on by default. A user the admin switched off gets 403 `mcp_access_disabled`. The flag never grants access to a `GUEST`.
+- The role and the flag are read from the database on every request, so a downgrade or switch-off takes effect on the next call.
 - Scopes are `vocab:read`, `vocab:write` and `vocab:delete`. A tool called without its scope returns an `insufficient_scope` tool error.
 
 ## Tools
@@ -38,10 +51,26 @@ Output uses `PublicVocabMapper`. It hides the user ID, folder ID and embedding s
 
 ## Token lifetime and revoke
 
-- The access token lifetime is set in Auth0. It is not in this repo: 900 seconds per the Auth0 setting, not checked in code.
-- The backend checks the token itself, so a token keeps working until it expires, even after a revoke.
-- Revoking the grant in Auth0 invalidates the refresh token. The client cannot get a new access token, so it must connect again.
-- A revoked client can still call the endpoint for at most 900 seconds, per the Auth0 setting (not checked in code).
+- The MCP access token lives 900 seconds (15 minutes). This is set on the MCP API in Auth0 (ADR 0006). The web default of 86400 seconds was too long.
+- The backend checks the token itself, so a token works until it expires, even after a revoke.
+- Revoking a user's grant makes Auth0 refuse new refresh tokens. The client must connect again once its access token expires. In the dev test, ChatGPT still worked right after the revoke. After 15 minutes it had no working connection and asked the user to connect again.
+- The Management API lists and revokes a user's grants (ADR 0006).
+
+## Diagram
+
+```mermaid
+sequenceDiagram
+  participant C as AI client
+  participant A as Auth0
+  participant M as MCP endpoint
+  C->>A: Sign in with PKCE and resource = MCP_RESOURCE_URL
+  A-->>C: Consent, then access token (900 seconds)
+  C->>M: POST /api/v1/mcp with Bearer token
+  M->>M: McpRequestGuard: HTTPS, Origin, body size
+  M->>M: McpAuthGuard: audience, user, plan, mcpAccess
+  M->>M: Tool checks its scope
+  M-->>C: Tool result
+```
 
 ## Key files
 

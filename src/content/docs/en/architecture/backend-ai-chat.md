@@ -11,6 +11,23 @@ Chat replies run in the background. The model can call tools in a loop. Each ste
 5. Tool calls that need confirmation send `ai_confirm_required`. Tool use sends `ai_tool_used`. The end of a reply sends `ai_done`. A failure sends `ai_error` with a code.
 6. If the loop runs out of steps, the error is reported to Sentry.
 
+## Diagram
+
+```mermaid
+flowchart TD
+    A[Message on /chat-bot] --> B{Length and rate limit OK?}
+    B -->|No| C[ai_error]
+    B -->|Yes| D[Save and queue on AI_CHAT]
+    D --> E[Model reply]
+    E -->|Text| F[Save reply, send ai_done]
+    E -->|Tool call| G{Writes data?}
+    G -->|Yes| H{User confirms?}
+    H -->|No| I[Action cancelled]
+    H -->|Yes| J[Run tool, sum up, stop]
+    G -->|No| K[Run tool]
+    K -->|Next step, up to the tier limit| E
+```
+
 ## Cancel
 
 Cancel sets a flag in Redis under `CHAT_CANCEL_KEY`. The flag lasts 300 seconds. The processor checks it, and the `chat:cancel` channel carries the signal.

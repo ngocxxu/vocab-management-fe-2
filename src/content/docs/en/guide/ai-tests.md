@@ -40,7 +40,9 @@ While a test is `Queued`, `Creating`, `Generating` or `Stopping…`, its `Edit` 
 
 ## Grading
 
-After you click `Submit Exam` on a fill-in-the-blank or translation-audio test, the app grades your answers with AI.
+After you click `Submit Exam` on a fill-in-the-blank test, or `Submit Audio` on a translation-audio test, the app grades your answers with AI.
+
+In a translation-audio test you record the whole dialogue as one continuous audio. Press `Pause` between lines if you need a moment. The exam timer keeps running during a pause. Turn `Hints` on to underline the target phrases in the script, if the test shows them.
 
 The app takes you back to the trainer list. The row then shows one of these:
 
@@ -51,6 +53,49 @@ The app takes you back to the trainer list. The row then shows one of these:
 | `Grading failed` | Grading did not finish. | Click `Retry grading`. You can retry up to 2 times. |
 
 Multiple choice and fill-in-the-blank (choice) are scored right away. They do not wait in a queue.
+
+## Translation audio test
+
+In a translation-audio test, you translate a Vietnamese dialogue into English and speak your answers. You record all lines as one continuous audio.
+
+### What you see
+
+- **Header:** the test name, the direction `English → Vietnamese`, and the time left. On a phone, the top bar shows `Back`, the test name and the time left instead.
+- **Source word:** the English words you should use, shown as chips. Tapping a chip does nothing.
+- **Hints:** a button that turns the underlines on or off. Hints start off. They only mark phrases in the dialogue. They do not change your recording or your grade.
+- **Dialogue script:** every line, with its speaker (A or B) and line number.
+- **Status line:** under the header, it shows what the recorder is doing.
+- **Footer:** the recorder buttons and the recording time.
+
+### Recording states
+
+| State | Status line | Footer buttons | Submit Audio |
+|---|---|---|---|
+| Ready | `Ready to record` | Test mic, Pause (off), Start Recording | Hidden |
+| Recording | `Recording 1 continuous audio...` | Pause, Stop & Finish | Hidden |
+| Paused | `Paused at 0:17` | Resume, Stop & Finish | Hidden |
+| Recorded | `Recorded (0:05) · Ready to submit` | Play, Re-record All, Submit Audio | Shown |
+
+### How to take the test
+
+1. Click `Test mic` if you want to check your microphone first.
+2. Click `Start Recording`. Translate all lines in one pass, from the first line to the last.
+3. Click `Pause` if you need a moment. Click `Resume` to continue the same recording. The exam timer keeps running during a pause.
+4. Click `Stop & Finish` when you are done. The recording is saved, and `Play`, `Re-record All` and `Submit Audio` appear.
+5. Click `Play` to listen to your recording.
+6. Click `Submit Audio` to send your recording for grading. Grading then works as described above.
+
+### Re-recording
+
+Click `Re-record All` to delete the saved recording and start again from the first line. The old recording is removed. The test keeps only one recording.
+
+### Recordings that are not saved
+
+If a recording is shorter than 1 second, or has no sound, the app does not save it. It shows a message, and you go back to the ready state. Record again.
+
+### Leaving the page
+
+On a phone, `Back` asks you to confirm when you have a saved recording. If you leave, the recording is lost.
 
 ## Tips
 

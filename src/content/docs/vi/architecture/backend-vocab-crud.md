@@ -26,6 +26,10 @@ Người dùng tạo, đọc, sửa và xóa các từ vựng của mình. Khi t
 3. **Cache.** Mỗi lần ghi xóa cache từ vựng (xem [Redis và cache](/docs/architecture/backend-redis-cache)).
 4. **Việc AI.** Service từ vựng dùng producer dịch để xếp hàng việc AI (xem [Tác vụ nền](/docs/architecture/backend-background-jobs)).
 
+## Thêm nhanh bằng API key
+
+`POST /vocabs/quick-add` thêm một từ bằng API key, không dùng phiên đăng nhập. Key quyết định thư mục. Xem [Thêm từ nhanh](/docs/architecture/backend-quick-add).
+
 ## File chính
 
 | File | Vai trò |

@@ -11,6 +11,10 @@ Lỗi rời khỏi API dưới dạng lỗi HTTP chuẩn. Log đi qua một logg
 - **Sentry.** Sentry khởi động trong `src/instrument.ts`. Một số lỗi được gửi kèm tag. Ví dụ, chat processor báo cáo khi vòng lặp AI hết bước.
 - **Lỗi chat.** Chat gửi lỗi tới trình duyệt dưới dạng sự kiện `ai_error` kèm `code`, như `AUTH_REQUIRED`, `RATE_LIMITED` hoặc `ENQUEUE_FAILED`.
 
+## Công tắc Sentry
+
+Sentry chỉ khởi động khi `SENTRY_ENABLED` đúng bằng `true`. Nếu thiếu DSN, app ghi một cảnh báo.
+
 ## File chính
 
 | File | Vai trò |

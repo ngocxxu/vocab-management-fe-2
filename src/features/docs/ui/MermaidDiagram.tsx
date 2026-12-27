@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from 'react';
 import { useTheme } from '@/hooks/useTheme';
+import { DiagramViewer } from './DiagramViewer';
 
 type TDiagramState
   = | { status: 'loading' }
@@ -26,7 +27,17 @@ export function MermaidDiagram({ chart }: Readonly<{ chart: string }>) {
           startOnLoad: false,
           securityLevel: 'strict',
           theme: theme === 'dark' ? 'dark' : 'default',
+          // SVG text, not HTML labels: an HTML label sits in a foreignObject that clips any text wider
+          // than its box, and that is what cut the labels. SVG text is never clipped by its box.
+          htmlLabels: false,
+          fontFamily: 'var(--font-sans)',
+          themeVariables: { fontSize: '14px' },
+          flowchart: { useMaxWidth: true, padding: 12 },
+          sequence: { useMaxWidth: true },
         });
+        // Mermaid measures label widths with the font it has at that moment. Wait for the page font,
+        // so the boxes are sized for the real font and not a fallback.
+        await document.fonts.ready;
         const { svg } = await mermaid.render(renderId, chart);
         if (isCurrent) {
           setState({ status: 'ready', svg });
@@ -47,14 +58,7 @@ export function MermaidDiagram({ chart }: Readonly<{ chart: string }>) {
   }, [chart, reactId, theme]);
 
   if (state.status === 'ready') {
-    // The SVG comes from mermaid with securityLevel 'strict', which sanitises its output.
-    return (
-      <div
-        className="mb-5 overflow-x-auto rounded-xl border border-border bg-background p-4 [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full"
-        // eslint-disable-next-line react-dom/no-dangerously-set-innerhtml -- mermaid sanitises this SVG with DOMPurify when securityLevel is 'strict'
-        dangerouslySetInnerHTML={{ __html: state.svg }}
-      />
-    );
+    return <DiagramViewer svg={state.svg} />;
   }
 
   if (state.status === 'error') {

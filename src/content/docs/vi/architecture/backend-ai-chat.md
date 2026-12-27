@@ -11,6 +11,23 @@ Trả lời chat chạy trong nền. Model có thể gọi công cụ trong mộ
 5. Lệnh gọi công cụ cần xác nhận gửi `ai_confirm_required`. Việc dùng công cụ gửi `ai_tool_used`. Kết thúc một câu trả lời gửi `ai_done`. Lỗi gửi `ai_error` kèm mã.
 6. Nếu vòng lặp hết bước, lỗi được báo về Sentry.
 
+## Sơ đồ
+
+```mermaid
+flowchart TD
+    A[Tin nhắn trên /chat-bot] --> B{Độ dài và giới hạn tần suất OK?}
+    B -->|Không| C[ai_error]
+    B -->|Có| D[Lưu và đưa vào queue AI_CHAT]
+    D --> E[Model trả lời]
+    E -->|Văn bản| F[Lưu câu trả lời, gửi ai_done]
+    E -->|Gọi tool| G{Tool có ghi dữ liệu?}
+    G -->|Có| H{Người dùng xác nhận?}
+    H -->|Không| I[Hủy hành động]
+    H -->|Có| J[Chạy tool, tóm tắt, dừng]
+    G -->|Không| K[Chạy tool]
+    K -->|Bước tiếp theo, tối đa theo gói| E
+```
+
 ## Hủy
 
 Khi hủy, hệ thống đặt một cờ trong Redis dưới khóa `CHAT_CANCEL_KEY`. Cờ tồn tại 300 giây. Processor kiểm tra cờ, và kênh `chat:cancel` mang tín hiệu.

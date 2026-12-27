@@ -37,13 +37,15 @@ type TRowActionsProps = Readonly<{
   onEdit: (trainer: TVocabTrainer) => void;
   /** Opens the dialog that starts a new cycle from this trainer (spaced repetition only). */
   onStartNewCycle: (trainer: TVocabTrainer) => void;
+  /** 'card' is the phone card footer: the ... menu on the left, the main button on the right. */
+  layout?: 'row' | 'card';
 }>;
 
 /**
  * Desktop row actions. One main button shows the next step for the trainer's state.
  * The ... menu holds the rest: edit, result, cancel, stats and delete.
  */
-export const TrainerRowActions: React.FC<TRowActionsProps> = ({ trainer, onEdit, onStartNewCycle }) => {
+export const TrainerRowActions: React.FC<TRowActionsProps> = ({ trainer, onEdit, onStartNewCycle, layout = 'row' }) => {
   const t = useTranslations();
   const router = useRouter();
   const jobId = trainer.queue?.jobId ?? null;
@@ -141,7 +143,8 @@ export const TrainerRowActions: React.FC<TRowActionsProps> = ({ trainer, onEdit,
   };
 
   return (
-    <div className="flex items-center justify-end gap-2">
+    // Card: flex-row-reverse puts the menu (second child) on the left and the main button (first child) on the right.
+    <div className={layout === 'card' ? 'flex w-full flex-row-reverse items-center justify-between gap-2' : 'flex items-center justify-end gap-2'}>
       {renderPrimary()}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

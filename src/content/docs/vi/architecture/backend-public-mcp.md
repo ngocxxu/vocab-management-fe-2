@@ -22,12 +22,25 @@ Mỗi request đi qua các kiểm tra sau (`McpRequestGuard`):
 
 Route còn có `@Throttle`, giới hạn 120 request mỗi phút cho mỗi địa chỉ IP.
 
+## Cài đặt Auth0
+
+Nguồn: ADR 0006 và ADR 0007 trong repo BE.
+
+1. Dùng một tenant Auth0 cho mỗi môi trường. Bật CIMD Registration và Resource Parameter Compatibility Profile. Giữ đăng ký client động tắt.
+2. Tạo một API có identifier giống `MCP_RESOURCE_URL`. Thêm các scope `vocab:read`, `vocab:write` và `vocab:delete`.
+3. Đặt `MCP_ENABLED=true`, `AUTH0_ISSUER` và `MCP_RESOURCE_URL`. Khi `MCP_ENABLED` không phải `true`, endpoint và metadata trả về 404.
+4. Admin import CIMD URL của từng client. Chỉ client đã import mới nhận token.
+5. Promote từng connection mà client dùng lên mức domain. Việc này ảnh hưởng mọi app bên thứ ba trong tenant, nên cần xem lại trước khi lên production.
+6. Đặt thời hạn access token của MCP API là 900 giây.
+
 ## Xác thực và scope
 
 - `McpAuthGuard` kiểm tra access token của Auth0. Audience phải khớp với `MCP_RESOURCE_URL`.
 - Issuer và subject sau đó được ánh xạ tới một người dùng (xem [Bảng identity](/docs/architecture/backend-identity)).
 - Token thiếu hoặc sai nhận 401 kèm header `WWW-Authenticate`.
-- Người dùng gói miễn phí (GUEST) không dùng được MCP.
+- Quyền dùng MCP theo gói (ADR 0007). Người dùng `GUEST` nhận 403 `mcp_requires_plan`. `MEMBER` và `ADMIN` dùng được MCP.
+- `mcpAccess` là công tắc tắt của admin, mặc định bật. Người dùng bị admin tắt nhận 403 `mcp_access_disabled`. Cờ này không bao giờ cấp quyền cho `GUEST`.
+- Vai trò và cờ được đọc từ database ở mỗi request, nên hạ gói hoặc tắt quyền có hiệu lực ở lần gọi kế tiếp.
 - Các scope là `vocab:read`, `vocab:write` và `vocab:delete`. Gọi công cụ thiếu scope trả về lỗi công cụ `insufficient_scope`.
 
 ## Công cụ
@@ -38,10 +51,26 @@ Endpoint có chín công cụ: `list_vocab`, `add_vocab`, `update_vocab`, `delet
 
 ## Thời hạn token và thu hồi
 
-- Thời hạn access token được đặt trong Auth0. Nó không nằm trong repo này: 900 giây theo cài đặt Auth0, chưa kiểm tra trong code.
+- Access token MCP sống 900 giây (15 phút). Giá trị này đặt trên MCP API trong Auth0 (ADR 0006). Mặc định web là 86400 giây là quá dài.
 - Backend tự kiểm tra token, nên token vẫn dùng được cho tới khi hết hạn, kể cả sau khi thu hồi.
-- Thu hồi grant trong Auth0 làm mất hiệu lực refresh token. Client không lấy được access token mới, nên phải kết nối lại.
-- Client bị thu hồi vẫn gọi được endpoint tối đa 900 giây, theo cài đặt Auth0 (chưa kiểm tra trong code).
+- Thu hồi grant của người dùng làm Auth0 từ chối refresh token mới. Client phải kết nối lại khi access token hết hạn. Trong thử nghiệm trên dev, ChatGPT vẫn hoạt động ngay sau khi thu hồi. Sau 15 phút, nó không còn kết nối và yêu cầu người dùng kết nối lại.
+- Management API liệt kê và thu hồi grant của người dùng (ADR 0006).
+
+## Sơ đồ
+
+```mermaid
+sequenceDiagram
+  participant C as Client AI
+  participant A as Auth0
+  participant M as Endpoint MCP
+  C->>A: Đăng nhập bằng PKCE và resource = MCP_RESOURCE_URL
+  A-->>C: Đồng ý, rồi access token (900 giây)
+  C->>M: POST /api/v1/mcp kèm Bearer token
+  M->>M: McpRequestGuard: HTTPS, Origin, kích thước body
+  M->>M: McpAuthGuard: audience, người dùng, gói, mcpAccess
+  M->>M: Công cụ kiểm tra scope
+  M-->>C: Kết quả công cụ
+```
 
 ## File chính
 
