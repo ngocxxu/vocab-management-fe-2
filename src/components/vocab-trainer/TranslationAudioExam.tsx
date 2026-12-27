@@ -9,7 +9,7 @@ import type {
   TTranslationAudioDialogue,
 } from '@/types/vocab-trainer';
 import { AltArrowLeft, ClockCircle, RefreshCircle, Target } from '@solar-icons/react/ssr';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { submitExam } from '@/actions/vocab-trainers';
@@ -21,6 +21,7 @@ import { cn } from '@/libs/utils';
 import { formatExamTime } from './exam-ui-utils';
 import { formatClock } from '@/utils/audio-level';
 import { uploadAudioToCloudinary } from '@/utils/cloudinary';
+import { languageName } from '@/utils/language-label';
 import AudioRecorder from './AudioRecorder';
 import DialogueDisplay from './DialogueDisplay';
 import ExamMobileExitBar from './ExamMobileExitBar';
@@ -30,6 +31,9 @@ const TranslationAudioExam: React.FC<TranslationAudioExamProps> = ({ trainerId, 
   const tSubmit = useTranslations('trainer.fillInSubmit');
   const tExit = useTranslations('trainer.exam.exit');
   const tHeader = useTranslations('trainer.header');
+  const locale = useLocale();
+  // The answer language is named in the dialogue script, so the learner knows which language to answer in.
+  const answerLanguage = languageName(examData.sourceLanguageCode, locale);
   const router = useRouter();
   const [timeRemaining, setTimeRemaining] = useState(() => examData.setCountTime || 900);
   const [timeElapsed, setTimeElapsed] = useState(0);
@@ -299,13 +303,8 @@ const TranslationAudioExam: React.FC<TranslationAudioExamProps> = ({ trainerId, 
                   <span className="hidden rounded-full bg-primary/10 px-3 py-1 text-xs font-bold tracking-wide text-primary uppercase sm:inline-flex">
                     {t('badge')}
                   </span>
-                  <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary sm:hidden">
-                    {t('directionShort')}
-                  </span>
                 </div>
                 <p className="mt-1 hidden text-sm font-medium tracking-wide text-muted-foreground uppercase sm:block">
-                  {t('direction')}
-                  {' · '}
                   {t('linesCount', { count: dialogue.length })}
                 </p>
                 <p className="mt-0.5 text-xs text-muted-foreground sm:hidden">{t('singlePassAudio')}</p>
@@ -363,7 +362,7 @@ const TranslationAudioExam: React.FC<TranslationAudioExamProps> = ({ trainerId, 
           )}
         </section>
 
-        <DialogueDisplay dialogue={dialogue} marks={dialogueMarks} hintsOn={hintsOn} />
+        <DialogueDisplay dialogue={dialogue} marks={dialogueMarks} hintsOn={hintsOn} answerLanguageName={answerLanguage} />
       </div>
 
       <footer className="sticky bottom-0 mt-auto border-t border-border bg-background/95 backdrop-blur">

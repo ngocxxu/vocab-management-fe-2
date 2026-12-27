@@ -34,8 +34,8 @@ const splitLine = (text: string, marks: TDialogueMark[]): TLineSegment[] => {
   return segments;
 };
 
-/** The Vietnamese dialogue script: one card per line, with optional hint underlines on the target phrases. */
-const DialogueDisplay: React.FC<DialogueDisplayProps> = ({ dialogue, marks = NO_MARKS, hintsOn = false }) => {
+/** The dialogue script: one card per line, with optional hint underlines on the target phrases. */
+const DialogueDisplay: React.FC<DialogueDisplayProps> = ({ dialogue, marks = NO_MARKS, hintsOn = false, answerLanguageName }) => {
   const t = useTranslations('trainer.audioExam');
   const tDialogue = useTranslations('trainer.dialogue');
 
@@ -63,11 +63,17 @@ const DialogueDisplay: React.FC<DialogueDisplayProps> = ({ dialogue, marks = NO_
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <h2 className="text-lg font-bold text-foreground sm:text-xl">{t('scriptTitle')}</h2>
-            <p className="hidden text-sm text-muted-foreground sm:block">{t('scriptDescription', { count: dialogue.length })}</p>
+            <p className="hidden text-sm text-muted-foreground sm:block">
+              {t.rich('scriptDescription', {
+                count: dialogue.length,
+                language: answerLanguageName,
+                em: chunks => <span className="font-semibold text-primary">{chunks}</span>,
+              })}
+            </p>
           </div>
           <span className="text-sm text-muted-foreground">
             {t('linesCount', { count: dialogue.length })}
-            <span className="sm:hidden">{` · ${t('speakInEnglish')}`}</span>
+            <span className="sm:hidden">{` · ${t('speakIn', { language: answerLanguageName })}`}</span>
           </span>
         </div>
 

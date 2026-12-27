@@ -168,6 +168,10 @@ export type TQuestionAPI = {
   sourceWords?: string[];
   /** Translation Audio only: Hints underlines. Optional until the server sends it. */
   dialogueMarks?: TDialogueMark[];
+  /** Translation Audio only: language of the answers, e.g. "en". */
+  sourceLanguageCode?: string | null;
+  /** Translation Audio only: language of the dialogue, e.g. "vi". */
+  targetLanguageCode?: string | null;
 };
 
 export type TExamGenerationProgress = {
@@ -369,6 +373,8 @@ export type DialogueDisplayProps = {
   marks?: TDialogueMark[];
   /** When true, the marked phrases get the underline. */
   hintsOn?: boolean;
+  /** Name of the answer language in the UI locale, e.g. "English". */
+  answerLanguageName: string;
 };
 
 export type FillInBlankCardProps = {

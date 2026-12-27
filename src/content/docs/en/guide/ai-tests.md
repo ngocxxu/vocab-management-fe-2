@@ -60,7 +60,7 @@ In a translation-audio test, you translate a Vietnamese dialogue into English an
 
 ### What you see
 
-- **Header:** the test name, the direction `Vietnamese → English`, and the time left. On a phone, the top bar shows `Back`, the test name and the time left instead.
+- **Header:** the test name and the time left. On a phone, the top bar shows `Back`, the test name and the time left instead.
 - **Source word:** the English words you should use, shown as chips. Tapping a chip does nothing.
 - **Hints:** a button that turns the underlines on or off. Hints start off. They only mark phrases in the dialogue. They do not change your recording or your grade.
 - **Dialogue script:** every line, with its speaker (A or B) and line number.
