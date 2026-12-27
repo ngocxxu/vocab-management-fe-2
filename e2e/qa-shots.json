@@ -1,7 +1,7 @@
 {
-  "pr": 64,
+  "pr": 84,
   "shots": [
-    { "name": "fsrs-review", "path": "/vocab-trainer/{trainerId}/review", "width": 1440, "steps": ["start-review", "show-answer"] },
-    { "name": "fsrs-review-typed", "path": "/vocab-trainer/{typedTrainerId}/review", "width": 1440, "steps": ["start-review", "check-typed"] }
+    { "name": "docs-ai-tests", "path": "/docs/guide/ai-tests", "width": 1440 },
+    { "name": "docs-vocab-trainer-diagram", "path": "/docs/architecture/backend-vocab-trainer", "width": 1440 }
   ]
 }

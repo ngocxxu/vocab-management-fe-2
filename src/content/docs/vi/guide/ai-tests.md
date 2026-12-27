@@ -60,7 +60,7 @@ Trong bài test nghe dịch, bạn dịch một đoạn hội thoại tiếng Vi
 
 ### Bạn thấy gì
 
-- **Đầu trang:** tên bài test, chiều dịch `Tiếng Anh → Tiếng Việt`, và thời gian còn lại. Trên điện thoại, thanh trên cùng hiện `Quay lại`, tên bài test và thời gian còn lại.
+- **Đầu trang:** tên bài test, chiều dịch `Tiếng Việt → Tiếng Anh`, và thời gian còn lại. Trên điện thoại, thanh trên cùng hiện `Quay lại`, tên bài test và thời gian còn lại.
 - **Từ nguồn:** các từ tiếng Anh bạn nên dùng, hiện dưới dạng thẻ. Bấm vào thẻ không có tác dụng gì.
 - **Gợi ý:** nút bật hoặc tắt gạch chân. Mặc định là tắt. Gợi ý chỉ gạch chân các cụm từ trong hội thoại. Gợi ý không thay đổi bản ghi âm hay điểm của bạn.
 - **Hội thoại:** từng câu, kèm người nói (A hoặc B) và số thứ tự câu.
