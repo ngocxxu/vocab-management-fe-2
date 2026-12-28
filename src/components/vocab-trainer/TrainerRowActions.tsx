@@ -27,6 +27,7 @@ import { isCycleEnded } from '@/utils/fsrs-review';
 import { getTrainerJobView, hasActiveTrainerJob, hasNoAiJob, isTrainerEditLocked } from '@/utils/trainer-job-status';
 import ExamLauncher from './ExamLauncher';
 import { getPreviewUrl, TrainerRegradeButton } from './TrainerResultActions';
+import { getTrainerJobText } from './trainer-job-text';
 
 const ACTION_CLASS = 'h-8 rounded-lg max-md:h-11';
 const MENU_TRIGGER_CLASS = 'h-8 w-8 rounded-lg hover:bg-accent max-md:h-11 max-md:w-11';
@@ -47,6 +48,7 @@ type TRowActionsProps = Readonly<{
  */
 export const TrainerRowActions: React.FC<TRowActionsProps> = ({ trainer, onEdit, onStartNewCycle, layout = 'row' }) => {
   const t = useTranslations();
+  const tJob = useTranslations('trainer.job');
   const router = useRouter();
   const jobId = trainer.queue?.jobId ?? null;
   const { start, isStarting } = useStartTrainerExam(trainer.id, trainer.questionType, jobId);
@@ -60,6 +62,8 @@ export const TrainerRowActions: React.FC<TRowActionsProps> = ({ trainer, onEdit,
   const canCancel = jobId !== null && (view.kind === 'queued' || view.kind === 'creating' || view.kind === 'generating');
   const isEditLocked = isTrainerEditLocked(trainer);
   const previewUrl = getPreviewUrl(trainer);
+  // The seen flag is stored on the backend, so every device shows the same main button.
+  const isResultUnseen = previewUrl !== null && !trainer.isResultSeen;
 
   const handleCancel = async () => {
     if (!jobId) {
@@ -109,12 +113,23 @@ export const TrainerRowActions: React.FC<TRowActionsProps> = ({ trainer, onEdit,
           )
         : <ExamLauncher trainerId={trainer.id} questionType={trainer.questionType} mode={ETrainerMode.FSRS} labeled />;
     }
-    // A cancelled running job is still stopping. No button until the worker has stopped.
-    if (view.kind === 'stopping') {
-      return <span role="status" className="text-sm text-muted-foreground">{t('trainer.job.stopping')}</span>;
-    }
+    // A running job (queued, creating, generating, grading or stopping) has no button. Its text is the Status column's text.
     if (hasActiveTrainerJob(trainer)) {
-      return <span className="text-sm text-muted-foreground">{t('trainer.actions.inProgress')}</span>;
+      return <span role="status" className="text-sm text-muted-foreground">{getTrainerJobText(view, tJob)}</span>;
+    }
+    // A graded result the learner has not opened yet comes first. Take again is the secondary button.
+    if (isResultUnseen && previewUrl !== null) {
+      return (
+        <div className="flex items-center gap-2">
+          <Button size="sm" className={ACTION_CLASS} onClick={() => router.push(previewUrl)}>
+            <Eye size={16} weight="BoldDuotone" />
+            {t('trainer.regrade.preview')}
+          </Button>
+          <Button variant="outline" size="sm" className={ACTION_CLASS} disabled={isStarting} onClick={() => void start()}>
+            {t('trainer.actions.takeAgain')}
+          </Button>
+        </div>
+      );
     }
     // These question types are built at once with no AI job, so the exam can start now. Keep Retry grading reachable.
     if (hasNoAiJob(trainer.questionType) && view.kind !== 'grading-failed') {

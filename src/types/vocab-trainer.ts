@@ -49,6 +49,8 @@ export type TVocabTrainer = {
   gradingStatus?: TGradingStatus | null;
   /** Regrades the latest submit has used (0 to 2). */
   regradeCount?: number;
+  /** True once the learner has opened the graded result of the latest submit. Stored on the backend, so every device agrees. */
+  isResultSeen?: boolean;
   /** Latest AI job of this trainer (generation or grading). Set by the backend on list reads; null or absent when there is none. */
   queue?: TTrainerQueue | null;
   /** True when the saved questions can be taken now: they exist and no submit came after them. Set by the backend on list and detail reads. */

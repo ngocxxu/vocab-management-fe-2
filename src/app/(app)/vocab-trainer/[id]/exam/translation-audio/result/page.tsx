@@ -4,7 +4,7 @@ import { RefreshCircle } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import { useParams, useRouter } from 'next/navigation';
 import React, { useCallback, useEffect, useState } from 'react';
-import { reloadVocabTrainer } from '@/actions/vocab-trainers';
+import { markVocabTrainerResultSeen, reloadVocabTrainer } from '@/actions/vocab-trainers';
 import { ExamErrorState } from '@/shared/ui/shared';
 import ExamGradingFailed from '@/components/vocab-trainer/ExamGradingFailed';
 import ReminderPromptDialog from '@/components/vocab-trainer/ReminderPromptDialog';
@@ -112,6 +112,17 @@ const TranslationAudioResultPage: React.FC = () => {
       handleBackToTrainers();
     }
   }, [isGone, handleBackToTrainers]);
+
+  // The result is on screen: the list stops offering View result first for it.
+  const isResultShown = !isGone && !isWaitingForTrainer && (stored.phase === 'graded' || (jobState.phase === 'completed' && Boolean(jobState.data)));
+  useEffect(() => {
+    if (isResultShown) {
+      // Saved on the account, so every device shows the result as seen. A failure only leaves the flag unset.
+      markVocabTrainerResultSeen(trainerId).catch((error: unknown) => {
+        logger.warn('Mark exam result seen failed', { error, trainerId });
+      });
+    }
+  }, [isResultShown, trainerId]);
 
   const isWaitingForJob = stored.phase === 'grading' && activeJobId !== null && jobState.phase === 'loading';
   if (stored.phase === 'loading' || isWaitingForTrainer || isGone || isWaitingForJob) {

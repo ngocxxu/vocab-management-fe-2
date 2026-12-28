@@ -17,6 +17,7 @@ import { ExamErrorState } from '@/shared/ui/shared';
 import { Button } from '@/shared/ui/button';
 import { EQuestionType } from '@/enum/vocab-trainer';
 import { logger } from '@/libs/Logger';
+import { showGradingStartedToast } from '@/utils/trainer-toast';
 import { cn } from '@/libs/utils';
 import { formatExamTime } from './exam-ui-utils';
 import { formatClock } from '@/utils/audio-level';
@@ -31,6 +32,7 @@ const TranslationAudioExam: React.FC<TranslationAudioExamProps> = ({ trainerId, 
   const tSubmit = useTranslations('trainer.fillInSubmit');
   const tExit = useTranslations('trainer.exam.exit');
   const tHeader = useTranslations('trainer.header');
+  const tToast = useTranslations('trainer.toast');
   const locale = useLocale();
   // The answer language is named in the dialogue script, so the learner knows which language to answer in.
   const answerLanguage = languageName(examData.sourceLanguageCode, locale);
@@ -166,6 +168,8 @@ const TranslationAudioExam: React.FC<TranslationAudioExamProps> = ({ trainerId, 
         const storageKey = `translation_audio_result_${trainerId}`;
         localStorage.setItem(storageKey, JSON.stringify(resultData));
         // Grading runs in the background. The list shows it, and the result is opened from there later.
+        // One toast on submit. The server clears the seen flag on a new submit, so nothing is cleared here.
+        showGradingStartedToast(tToast('submitted'));
         router.push('/vocab-trainer');
       } else {
         logger.error('Response does not contain jobId:', { result, trainerId });
@@ -192,7 +196,7 @@ const TranslationAudioExam: React.FC<TranslationAudioExamProps> = ({ trainerId, 
       setError(errorMessage);
       setExamState('error');
     }
-  }, [canSubmit, audioBlob, fileId, timeElapsed, trainerId, router, t, tSubmit]);
+  }, [canSubmit, audioBlob, fileId, timeElapsed, trainerId, router, t, tSubmit, tToast]);
 
   const handleBackToTrainers = () => {
     router.push('/vocab-trainer');

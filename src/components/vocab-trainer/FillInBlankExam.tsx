@@ -16,6 +16,7 @@ import { ExamErrorState } from '@/shared/ui/shared';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
 import { Kbd, KbdGroup } from '@/shared/ui/kbd';
 import { logger } from '@/libs/Logger';
+import { showGradingStartedToast } from '@/utils/trainer-toast';
 import ExamHeader from './ExamHeader';
 import ExamMobileExitBar from './ExamMobileExitBar';
 import ExamNavControls from './ExamNavControls';
@@ -146,6 +147,8 @@ const FillInBlankExam: React.FC<FillInBlankExamProps> = ({ trainerId, examData }
         const storageKey = `fill_in_blank_result_${trainerId}`;
         localStorage.setItem(storageKey, JSON.stringify(resultData));
         // Grading runs in the background. The list shows it, and the result is opened from there later.
+        // One toast on submit. The server clears the seen flag on a new submit, so nothing is cleared here.
+        showGradingStartedToast(t('trainer.toast.submitted'));
         router.push('/vocab-trainer');
       } else {
         logger.error('Response does not contain jobId:', { result, trainerId });

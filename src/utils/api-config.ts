@@ -286,6 +286,7 @@ export const API_METHODS = {
     getExamJobStatus: (id: string, jobId: string) => ({ endpoint: `${API_ENDPOINTS.vocabTrainers}/${id}/exam/jobs/${jobId}` }),
     cancelExamJob: (id: string, jobId: string) => ({ endpoint: `${API_ENDPOINTS.vocabTrainers}/${id}/exam/jobs/${jobId}/cancel` }),
     regradeExam: (id: string) => ({ endpoint: `${API_ENDPOINTS.vocabTrainers}/${id}/exam/regrade` }),
+    markResultSeen: (id: string) => ({ endpoint: `${API_ENDPOINTS.vocabTrainers}/${id}/exam/result-seen` }),
     deleteBulk: (ids: string[]) => ({ endpoint: `${API_ENDPOINTS.vocabTrainers}/bulk/delete`, data: { ids } }),
     clone: (id: string, data: TCloneVocabTrainer) => ({ endpoint: `${API_ENDPOINTS.vocabTrainers}/${id}/clone`, data }),
     removeVocab: (id: string, vocabId: string) => ({ endpoint: `${API_ENDPOINTS.vocabTrainers}/${id}/vocabs/${vocabId}` }),

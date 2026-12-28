@@ -8,7 +8,7 @@ export type TTrainerJobView
     | { kind: 'stopping' }
     | { kind: 'creating' }
     | { kind: 'generating'; percent: number }
-    | { kind: 'grading' }
+    | { kind: 'grading'; percent: number | null }
     | { kind: 'grading-failed' }
     | { kind: 'generation-failed' }
     | { kind: 'ready' }
@@ -51,14 +51,15 @@ export const getTrainerJobView = (trainer: TTrainerJobSource): TTrainerJobView =
     return { kind: 'queued', estimateSeconds: queue?.estimateSeconds ?? null };
   }
   if (state === 'running') {
-    if (isGrading) {
-      return { kind: 'grading' };
-    }
     const percent = getPercent(queue?.progress);
+    if (isGrading) {
+      // Only a running grading job has batch progress. Audio grading reports none, so it stays null.
+      return { kind: 'grading', percent };
+    }
     return percent === null ? { kind: 'creating' } : { kind: 'generating', percent };
   }
   if (isGrading) {
-    return { kind: 'grading' };
+    return { kind: 'grading', percent: null };
   }
   if (trainer.gradingStatus === 'grading_failed') {
     return { kind: 'grading-failed' };
