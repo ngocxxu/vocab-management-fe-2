@@ -1,7 +1,14 @@
 import type { TTrainerQueue } from '@/types/vocab-trainer';
 import { describe, expect, it } from 'vitest';
-import { ETrainerMode } from '@/enum/vocab-trainer';
+import { EQuestionType, ETrainerMode } from '@/enum/vocab-trainer';
 import { EXAM_STOPPING_MESSAGE, formatEstimateMinutes, getTrainerJobView, hasActiveTrainerJob, isExamStoppingError, isTrainerEditLocked } from './trainer-job-status';
+
+describe('flip card state', () => {
+  it('is ready, not idle, while it has no pass result yet', () => {
+    expect(getTrainerJobView({ mode: ETrainerMode.CLASSIC, gradingStatus: null, queue: null, hasUsableQuestions: false, questionType: EQuestionType.FLIP_CARD, status: 'PENDING' }))
+      .toEqual({ kind: 'ready' });
+  });
+});
 
 describe('stopping job', () => {
   it('shows Stopping with no progress for a cancelled running job', () => {

@@ -44,15 +44,17 @@ After you click `Submit Exam` on a fill-in-the-blank test, or `Submit Audio` on 
 
 In a translation-audio test you record the whole dialogue as one continuous audio. Press `Pause` between lines if you need a moment. The exam timer keeps running during a pause. Turn `Hints` on to underline the target phrases in the script, if the test shows them.
 
-The app takes you back to the trainer list. A short notice says grading has started. On a phone it shows at the top of the screen. On a computer it shows in the bottom-right corner, for about 8 seconds. The row then shows one of these:
+The app keeps you on the result page. It shows that grading is in progress, with a `Leave page` button. You can press `Leave page` at any time. Grading keeps running on the server, and the trainer list shows its progress. A short notice says grading has started. On a phone it shows at the top of the screen. On a computer it shows in the bottom-right corner, for about 8 seconds. The trainer list then shows one of these:
 
 | Row shows | What it means | What to do |
 |---|---|---|
 | `Grading…` or `Grading 40%` | Your answers are being graded. The percent shows for fill in the blank, once the server reports progress. | Nothing to do. |
-| `Passed` or `Failed` | Grading is done. The badge shows your result. | Open the result (see below). |
+| `Passed n/max` or `Failed` | Grading is done. The Status column shows the normal pass or fail badge. | Open the result to see your score (see below). |
 | `Grading failed` | Grading did not finish. | Click `Retry grading`. You can retry up to 2 times. |
 
-While a job runs, the main button in the row shows the same text as the Status column, for example `Grading…`. Until you open the result once, the main button in the row is `View result`. `Take again` is next to it, and it starts the test again. After you open the result, the main button goes back to `Start exam` (fill in the blank) or `Create test` (translation audio). You can still open the result from the ⋮ menu, as `View result`.
+While a job runs, the main button in the row shows the same text as the Status column, for example `Grading…`. Edit, Delete, `View result` and `Start exam` are off until the job ends.
+
+Until you open the result once, the main button in the row is `View result`. The ⋮ menu has `Start exam`, which starts the test again. After you open the result, the main button is `Start exam`. For translation audio, it is `Create test` when the test has no saved questions. The ⋮ menu then has `View result`, so you can open the result again. There is no `Take again` button.
 
 This is saved on your account, so every device shows the same. The row shows `View result` until you open the result once, on any device.
 

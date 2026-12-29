@@ -87,7 +87,9 @@ export const TrainerStatusCell: React.FC<TStatusCellProps> = ({ trainer, showAct
 
   // The text is shared with the row's main button, so both read the same. Never a queue position: only the estimate.
   const label = { text: getTrainerJobText(view, t), className: getJobClassName(view.kind) };
-  // Generation and grading show a bar once batch progress is known. Audio grading reports none, so it shows no bar.
+  // Creating, generation and grading always show a bar. Until batch progress is known (or when grading reports none) it runs
+  // as an indeterminate bar, so no percent is faked.
+  const showBar = view.kind === 'creating' || view.kind === 'generating' || view.kind === 'grading';
   const barPercent = view.kind === 'generating' || view.kind === 'grading' ? view.percent : null;
 
   return (
@@ -96,16 +98,18 @@ export const TrainerStatusCell: React.FC<TStatusCellProps> = ({ trainer, showAct
         <div ref={statusRef} role="status" tabIndex={-1} className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Badge className={label.className}>{label.text}</Badge>
         </div>
-        {barPercent !== null && (
+        {showBar && (
           <div
             className="h-1.5 w-28 overflow-hidden rounded-full bg-muted"
             role="progressbar"
             aria-label={t('progressLabel', { name: trainer.name })}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuenow={barPercent}
+            aria-valuenow={barPercent ?? undefined}
           >
-            <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${barPercent}%` }} />
+            {barPercent === null
+              ? <div className="h-full w-1/3 animate-pulse rounded-full bg-primary/60" />
+              : <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${barPercent}%` }} />}
           </div>
         )}
       </div>

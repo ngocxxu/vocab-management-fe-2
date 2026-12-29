@@ -20,6 +20,9 @@ import { logger } from '@/libs/Logger';
 import { cn } from '@/libs/utils';
 import { NotificationTabContent } from './NotificationTabContent';
 
+// How long the "new notification" bubble stays under the bell.
+const NEW_NOTIFICATION_BUBBLE_MS = 5000;
+
 export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
   className,
   allNotifications,
@@ -40,6 +43,30 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
   const notifications = allNotifications?.items || [];
   const unreadNotificationsList = unreadNotifications?.items || [];
   const count = unreadCount?.count || 0;
+
+  // A bubble under the bell when the unread count goes up. The first count on load does not show it.
+  const [isBubbleVisible, setIsBubbleVisible] = useState(false);
+  const previousCountRef = useRef(count);
+  const bubbleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const hasNewNotification = count > previousCountRef.current;
+    previousCountRef.current = count;
+    if (!hasNewNotification) {
+      return;
+    }
+    setIsBubbleVisible(true);
+    if (bubbleTimerRef.current !== null) {
+      clearTimeout(bubbleTimerRef.current);
+    }
+    bubbleTimerRef.current = setTimeout(() => setIsBubbleVisible(false), NEW_NOTIFICATION_BUBBLE_MS);
+  }, [count]);
+
+  useEffect(() => () => {
+    if (bubbleTimerRef.current !== null) {
+      clearTimeout(bubbleTimerRef.current);
+    }
+  }, []);
 
   useEffect(() => {
     setDisplayedCount(5);
@@ -240,24 +267,48 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
     </>
   );
 
+  // Points at the bell. Pointer-events are off so it never blocks the bell. Role status lets screen readers announce it.
+  const newNotificationBubble = isBubbleVisible && (
+    <div
+      role="status"
+      className="pointer-events-none absolute top-full right-0 z-50 mt-2 rounded-lg bg-foreground px-3 py-1.5 text-sm font-medium whitespace-nowrap text-background shadow-lg"
+    >
+      <span aria-hidden="true" className="absolute -top-1 right-4 h-2 w-2 rotate-45 bg-foreground" />
+      {t('newBubble')}
+    </div>
+  );
+
   // Phone (below md): full-width bottom sheet. Desktop: unchanged dropdown.
+  // The wrapper holds the bubble, so the bubble sits right under the bell.
   if (isBelowMd) {
     return (
-      <ResponsivePopover trigger={bellButton} title={t('title')}>
-        {panelBody}
-      </ResponsivePopover>
+      <div className="relative inline-flex">
+        <ResponsivePopover trigger={bellButton} title={t('title')}>
+          {panelBody}
+        </ResponsivePopover>
+        {newNotificationBubble}
+      </div>
     );
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        {bellButton}
-      </DropdownMenuTrigger>
+    <div className="relative inline-flex">
+      <DropdownMenu onOpenChange={(open) => {
+        // Opening the panel means the user has seen the bell, so the bubble goes away.
+        if (open) {
+          setIsBubbleVisible(false);
+        }
+      }}
+      >
+        <DropdownMenuTrigger asChild>
+          {bellButton}
+        </DropdownMenuTrigger>
 
-      <DropdownMenuContent className="w-96 p-0" align="end">
-        {panelBody}
-      </DropdownMenuContent>
-    </DropdownMenu>
+        <DropdownMenuContent className="w-96 p-0" align="end">
+          {panelBody}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {newNotificationBubble}
+    </div>
   );
 };

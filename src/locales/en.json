@@ -1190,6 +1190,7 @@
     "all": "All",
     "unread": "Unread",
     "unreadAria": "{count} unread notifications",
+    "newBubble": "You have a new notification",
     "viewHistory": "View notification history",
     "viewAll": "View all notifications",
     "showing": "Showing {displayed} of {total} notifications",
@@ -1817,13 +1818,14 @@
       "empty": "No dialogue available"
     },
     "evaluation": {
-      "fillInTitle": "Evaluating answers with AI...",
+      "fillInTitle": "Your answers are submitted",
       "audioTitle": "Evaluating your translation...",
-      "wait": "This may take a few moments. Please wait.",
+      "wait": "You can leave this page. The result will appear in the trainer list when grading is done.",
       "failed": "Evaluation failed",
       "timeout": "Still grading. Check the list again in a few minutes.",
       "noResult": "No graded result for this exam yet.",
-      "checkAgain": "Check again"
+      "checkAgain": "Check again",
+      "leave": "Back to list"
     },
     "regrade": {
       "button": "Retry grading",

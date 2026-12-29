@@ -3,10 +3,10 @@
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import type { TLocale } from '@/i18n/config';
-import { isLocale, LOCALE_COOKIE_NAME } from '@/i18n/config';
-
-// One year. The cookie holds no secret, so unlike the auth cookies it is readable by client JS.
-const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+import { isLocale, LOCALE_COOKIE_NAME, LOCALE_COOKIE_OPTIONS } from '@/i18n/config';
+import { logger } from '@/libs/Logger';
+import { getAccessToken } from '@/utils/auth-cookies';
+import { authApi } from '@/utils/server-api';
 
 /** Stores the chosen UI language. Unknown values are rejected instead of being written to the cookie. */
 export async function setLocale(locale: TLocale): Promise<void> {
@@ -15,12 +15,17 @@ export async function setLocale(locale: TLocale): Promise<void> {
   }
 
   const cookieStore = await cookies();
-  cookieStore.set(LOCALE_COOKIE_NAME, locale, {
-    path: '/',
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    maxAge: LOCALE_COOKIE_MAX_AGE,
-  });
+  cookieStore.set(LOCALE_COOKIE_NAME, locale, LOCALE_COOKIE_OPTIONS);
+
+  // A signed-in user also saves the choice on the account, so other devices and the next sign-in use it.
+  // If the save fails, the cookie still applies in this browser.
+  if (await getAccessToken()) {
+    try {
+      await authApi.updateLocale(locale);
+    } catch (error) {
+      logger.warn('Saving locale to the account failed:', { error });
+    }
+  }
 
   // The layout reads the cookie, so the whole tree re-renders in the new language.
   revalidatePath('/', 'layout');

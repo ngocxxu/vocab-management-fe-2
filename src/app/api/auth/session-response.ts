@@ -26,7 +26,7 @@ export async function parseBackendResponse<T>(response: Response): Promise<T | T
 }
 
 /** Calls the BE with the User's access token. Every auth route uses the same timeout and headers. */
-export function fetchBackendWithBearer(endpoint: string, accessToken: string, init: { method?: 'GET' | 'POST'; body?: unknown } = {}): Promise<Response> {
+export function fetchBackendWithBearer(endpoint: string, accessToken: string, init: { method?: 'GET' | 'POST' | 'PATCH'; body?: unknown } = {}): Promise<Response> {
   return fetch(getBackendAuthUrl(endpoint), {
     method: init.method ?? 'GET',
     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${accessToken}` },

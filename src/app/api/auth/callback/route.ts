@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { FRESH_LOGIN_COOKIE, UNVERIFIED_TOKEN_COOKIE, VERIFY_EMAIL_PATH } from '@/constants/auth';
+import { LOCALE_COOKIE_NAME, LOCALE_COOKIE_OPTIONS } from '@/i18n/config';
 import { AUTH0_CALLBACK_PATH, AUTH0_TXN_COOKIE, exchangeCode, getAppOrigin, getAuth0Config, parseTransaction, statesMatch } from '@/libs/auth0';
 import { logger } from '@/libs/Logger';
 import { API_METHODS } from '@/utils/api-config';
@@ -8,6 +9,7 @@ import { AUTH_COOKIE_OPTIONS, FRESH_LOGIN_COOKIE_OPTIONS, REFRESH_COOKIE_OPTIONS
 import { appRedirect } from '../link-result';
 import { fetchBackendWithBearer, parseBackendResponse } from '../session-response';
 import { finishLink, linkFailed } from './link';
+import { resolveLoginLocale } from './locale';
 
 // Codes the landing page knows how to explain; anything else from the BE is shown as a generic failure.
 const KNOWN_SYNC_ERRORS = new Set(['email_not_verified', 'account_link_required']);
@@ -37,16 +39,17 @@ function failure(appOrigin: string, code: string, accessToken?: string): NextRes
   return endSession(appRedirect(appOrigin, '/', { auth_error: code }, { clearTransaction: true }));
 }
 
-/** Creates the Vocab user on first login (idempotent). Returns an error code, or null on success. */
-async function syncUser(accessToken: string): Promise<string | null> {
+/** Creates the Vocab user on first login (idempotent). Returns the locale saved on the account, or an error code. */
+async function syncUser(accessToken: string): Promise<{ error: string } | { locale: string | null }> {
   const response = await fetchBackendWithBearer(API_METHODS.auth.sync().endpoint, accessToken, { method: 'POST' });
   if (response.ok) {
-    return null;
+    const user = await parseBackendResponse<{ locale?: string | null }>(response) as { locale?: string | null };
+    return { locale: user.locale ?? null };
   }
   const body = await parseBackendResponse<unknown>(response) as { message?: unknown };
   const message = typeof body.message === 'string' ? body.message : '';
   logger.warn('Auth sync rejected:', { status: response.status, message });
-  return KNOWN_SYNC_ERRORS.has(message) ? message : 'login_failed';
+  return { error: KNOWN_SYNC_ERRORS.has(message) ? message : 'login_failed' };
 }
 
 // GET /api/auth/callback - finish the login: verify state, swap the code for tokens, provision the user, set cookies
@@ -88,16 +91,20 @@ export async function GET(request: NextRequest) {
       return failure(appOrigin, 'login_failed');
     }
 
-    const syncError = await syncUser(tokens.accessToken);
-    if (syncError) {
-      return failure(appOrigin, syncError, tokens.accessToken);
+    const sync = await syncUser(tokens.accessToken);
+    if ('error' in sync) {
+      return failure(appOrigin, sync.error, tokens.accessToken);
     }
+    const locale = await resolveLoginLocale(request, sync.locale, tokens.accessToken);
 
     const response = NextResponse.redirect(new URL(transaction.redirect, appOrigin));
     response.cookies.set('accessToken', tokens.accessToken, AUTH_COOKIE_OPTIONS);
     response.cookies.set('refreshToken', tokens.refreshToken, REFRESH_COOKIE_OPTIONS);
     response.cookies.set(AUTH0_TXN_COOKIE, '', { path: '/api/auth', maxAge: 0 });
     response.cookies.set(UNVERIFIED_TOKEN_COOKIE, '', { ...UNVERIFIED_TOKEN_COOKIE_OPTIONS, maxAge: 0 });
+    if (locale) {
+      response.cookies.set(LOCALE_COOKIE_NAME, locale, LOCALE_COOKIE_OPTIONS);
+    }
     return response;
   } catch (error) {
     logger.error('Auth0 callback failed:', { error });

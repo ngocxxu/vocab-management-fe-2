@@ -64,6 +64,7 @@ import type {
   TVocabTrainerRegrade,
 } from '@/types/vocab-trainer';
 import type { TWordTypeResponse } from '@/types/word-type';
+import type { TLocale } from '@/i18n/config';
 import { Env } from '@/libs/Env';
 import { BackendRequestError } from '@/utils/backend-request-error';
 import { logger } from '@/libs/Logger';
@@ -253,6 +254,10 @@ export const authApi = {
   addPassword: () => {
     const config = API_METHODS.auth.addPassword();
     return serverApi.post<{ emailSent: boolean }>(config.endpoint, config.data);
+  },
+  updateLocale: (locale: TLocale) => {
+    const config = API_METHODS.auth.updateLocale(locale);
+    return serverApi.patch<TUser>(config.endpoint, config.data);
   },
 };
 

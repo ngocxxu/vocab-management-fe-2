@@ -279,7 +279,7 @@ const VocabExam: React.FC<VocabExamProps> = ({ trainerId, examData, onRetry }) =
     onSubmit: handleSubmit,
     canSubmit,
     submitting: examState === 'submitting',
-    submitLabel: t('submit'),
+    submitLabel: `${t('submit')} (${selectedAnswers.size} / ${totalQuestions})`,
   };
   const navigatorProps = {
     totalCount: totalQuestions,
@@ -287,11 +287,6 @@ const VocabExam: React.FC<VocabExamProps> = ({ trainerId, examData, onRetry }) =
     answeredIndexes,
     unsureIndexes,
     onJump: handleJump,
-    submit: {
-      onSubmit: handleSubmit,
-      canSubmit,
-      submitting: examState === 'submitting',
-    },
   };
 
   return (

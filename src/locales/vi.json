@@ -1190,6 +1190,7 @@
     "all": "Tất cả",
     "unread": "Chưa đọc",
     "unreadAria": "{count} thông báo chưa đọc",
+    "newBubble": "Bạn có thông báo mới",
     "viewHistory": "Xem lịch sử thông báo",
     "viewAll": "Xem tất cả thông báo",
     "showing": "Đang hiển thị {displayed} trên {total} thông báo",
@@ -1817,13 +1818,14 @@
       "empty": "Chưa có hội thoại"
     },
     "evaluation": {
-      "fillInTitle": "AI đang chấm câu trả lời...",
+      "fillInTitle": "Đã nhận bài của bạn",
       "audioTitle": "Đang chấm bản dịch của bạn...",
-      "wait": "Việc này có thể mất vài giây. Vui lòng chờ.",
+      "wait": "Bạn có thể rời trang. Kết quả sẽ có trong danh sách bộ luyện tập khi chấm xong.",
       "failed": "Chấm bài thất bại",
       "timeout": "Đang chấm, xem lại trong danh sách sau ít phút.",
       "noResult": "Chưa có kết quả chấm cho bài này.",
-      "checkAgain": "Kiểm tra lại"
+      "checkAgain": "Kiểm tra lại",
+      "leave": "Quay về danh sách"
     },
     "regrade": {
       "button": "Thử chấm lại",
