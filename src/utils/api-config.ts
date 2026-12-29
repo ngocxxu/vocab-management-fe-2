@@ -1,3 +1,4 @@
+import type { TLocale } from '@/i18n/config';
 import type { EQuestionType } from '@/enum/vocab-trainer';
 import type { TAdminUserRole, TAdminUsersQuery, TBroadcastPayload, TCreateAdminPlanInput, TUpdateAdminPlanInput, TUpdateAdminUserInput } from '@/types/admin';
 import type { GenerateUploadSignatureInput } from '@/types/cloudinary';
@@ -122,6 +123,7 @@ export const API_ENDPOINTS = {
     linkNonce: '/auth/identities/link-nonce',
     link: '/auth/identities/link',
     password: '/auth/identities/password',
+    locale: '/users/me/locale',
   },
   vocabs: '/vocabs',
   textTargets: '/vocabs/:vocabId/text-targets',
@@ -178,6 +180,7 @@ export const API_METHODS = {
     link: (data: { idToken: string }) => ({ endpoint: API_ENDPOINTS.auth.link, data }),
     addPassword: () => ({ endpoint: API_ENDPOINTS.auth.password, data: {} }),
     sync: () => ({ endpoint: API_ENDPOINTS.auth.sync }),
+    updateLocale: (locale: TLocale) => ({ endpoint: API_ENDPOINTS.auth.locale, data: { locale } }),
     resendVerification: () => ({ endpoint: API_ENDPOINTS.auth.resendVerification, data: {} }),
   },
   vocabs: {

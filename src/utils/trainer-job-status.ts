@@ -14,7 +14,8 @@ export type TTrainerJobView
     | { kind: 'ready' }
     | { kind: 'graded' };
 
-export type TTrainerJobSource = Pick<TVocabTrainer, 'mode' | 'gradingStatus' | 'queue' | 'hasUsableQuestions'>;
+export type TTrainerJobSource = Pick<TVocabTrainer, 'mode' | 'gradingStatus' | 'queue' | 'hasUsableQuestions'>
+  & Partial<Pick<TVocabTrainer, 'questionType' | 'status'>>;
 
 /** How often the trainer list reloads while a job is active. */
 export const TRAINER_JOB_POLL_INTERVAL_MS = 5000;
@@ -75,6 +76,10 @@ export const getTrainerJobView = (trainer: TTrainerJobSource): TTrainerJobView =
     return { kind: 'graded' };
   }
   if (state === 'completed') {
+    return { kind: 'ready' };
+  }
+  // A flip card builds its questions when the exam starts, with no AI job. It is ready until it has a pass result.
+  if (trainer.questionType === EQuestionType.FLIP_CARD && trainer.status === 'PENDING') {
     return { kind: 'ready' };
   }
   return { kind: 'idle' };

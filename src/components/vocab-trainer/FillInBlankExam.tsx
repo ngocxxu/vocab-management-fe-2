@@ -12,6 +12,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { submitExam } from '@/actions/vocab-trainers';
+import { getFillInBlankResultUrl } from '@/constants/vocab-trainer';
 import { ExamErrorState } from '@/shared/ui/shared';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
 import { Kbd, KbdGroup } from '@/shared/ui/kbd';
@@ -146,10 +147,11 @@ const FillInBlankExam: React.FC<FillInBlankExamProps> = ({ trainerId, examData }
         const resultData = { jobId, timeElapsed };
         const storageKey = `fill_in_blank_result_${trainerId}`;
         localStorage.setItem(storageKey, JSON.stringify(resultData));
-        // Grading runs in the background. The list shows it, and the result is opened from there later.
+        // Grading runs in the background. The result page waits for it, and the learner can leave at any time.
         // One toast on submit. The server clears the seen flag on a new submit, so nothing is cleared here.
         showGradingStartedToast(t('trainer.toast.submitted'));
-        router.push('/vocab-trainer');
+        // Stay on the result page: it shows the grading state and a Leave button, then the result when it is ready.
+        router.push(getFillInBlankResultUrl(trainerId));
       } else {
         logger.error('Response does not contain jobId:', { result, trainerId });
         setError(t('trainer.fillInSubmit.noJobId'));
@@ -270,7 +272,7 @@ const FillInBlankExam: React.FC<FillInBlankExamProps> = ({ trainerId, examData }
     onOpenNavigator: () => setIsNavigatorOpen(true),
     onSubmit: handleSubmit,
     canSubmit,
-    submitLabel: t('trainer.exam.submit'),
+    submitLabel: `${t('trainer.exam.submit')} (${answeredCount} / ${totalQuestions})`,
     previousHint: (
       <KbdGroup>
         <Kbd>Ctrl</Kbd>
@@ -289,10 +291,6 @@ const FillInBlankExam: React.FC<FillInBlankExamProps> = ({ trainerId, examData }
     answeredIndexes,
     unsureIndexes,
     onJump: handleJump,
-    submit: {
-      onSubmit: handleSubmit,
-      canSubmit,
-    },
   };
 
   return (

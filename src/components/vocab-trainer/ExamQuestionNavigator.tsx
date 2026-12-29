@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle, Widget } from '@solar-icons/react/ssr';
+import { Widget } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 import { Button } from '@/shared/ui/button';
@@ -16,22 +16,15 @@ export type ExamQuestionNavigatorProps = {
   answeredIndexes: ReadonlySet<number>;
   unsureIndexes: ReadonlySet<number>;
   onJump: (index: number) => void;
-  /** Omit to hide the submit button. */
-  submit?: {
-    onSubmit: () => void;
-    canSubmit: boolean;
-    submitting?: boolean;
-  };
 };
 
-/** Grid of question numbers with filters, legend and submit. Desktop side panel and phone dialog. */
+/** Grid of question numbers with filters and legend. Desktop side panel and phone dialog. Submit lives in the exam footer. */
 const ExamQuestionNavigator: React.FC<ExamQuestionNavigatorProps> = ({
   totalCount,
   currentIndex,
   answeredIndexes,
   unsureIndexes,
   onJump,
-  submit,
 }) => {
   const t = useTranslations('trainer.exam');
   const [filter, setFilter] = useState<TNavigatorFilter>('all');
@@ -126,18 +119,6 @@ const ExamQuestionNavigator: React.FC<ExamQuestionNavigatorProps> = ({
           {`${t('current')} (#${currentIndex + 1})`}
         </span>
       </div>
-
-      {submit && (
-        <Button
-          type="button"
-          onClick={submit.onSubmit}
-          disabled={!submit.canSubmit || submit.submitting}
-          className="mt-5 h-12 w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-        >
-          <CheckCircle size={20} weight="BoldDuotone" aria-hidden="true" />
-          {`${t('finishSubmit')} (${answeredCount} / ${totalCount})`}
-        </Button>
-      )}
     </div>
   );
 };

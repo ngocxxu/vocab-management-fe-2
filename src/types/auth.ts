@@ -10,6 +10,7 @@ export type TUser = {
   mcpAccess?: boolean;
   avatar?: string;
   phone?: string;
+  locale?: string | null;
 };
 
 export type TRefreshData = {

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useParams, useRouter } from 'next/navigation';
 import React, { useCallback, useEffect, useState } from 'react';
 import { markVocabTrainerResultSeen, reloadVocabTrainer } from '@/actions/vocab-trainers';
+import { Button } from '@/shared/ui/button';
 import { ExamErrorState } from '@/shared/ui/shared';
 import ExamGradingFailed from '@/components/vocab-trainer/ExamGradingFailed';
 import ReminderPromptDialog from '@/components/vocab-trainer/ReminderPromptDialog';
@@ -105,6 +106,11 @@ const TranslationAudioResultPage: React.FC = () => {
     router.push('/vocab-trainer');
   }, [trainerId, activeJobId, router]);
 
+  // Leaves without clearing the job pointer: grading keeps running, and this page can wait for it later.
+  const handleLeaveWhileGrading = useCallback(() => {
+    router.push('/vocab-trainer');
+  }, [router]);
+
   // A 404 means the trainer is gone (done, or deleted): leave without an error.
   const isGone = stored.phase === 'gone' || afterJob.phase === 'gone';
   useEffect(() => {
@@ -138,6 +144,9 @@ const TranslationAudioResultPage: React.FC = () => {
               {t('wait')}
             </p>
           </div>
+          <Button variant="outline" onClick={handleLeaveWhileGrading}>
+            {t('leave')}
+          </Button>
         </div>
       </div>
     );

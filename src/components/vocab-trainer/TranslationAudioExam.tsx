@@ -13,6 +13,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { submitExam } from '@/actions/vocab-trainers';
+import { getTranslationAudioResultUrl } from '@/constants/vocab-trainer';
 import { ExamErrorState } from '@/shared/ui/shared';
 import { Button } from '@/shared/ui/button';
 import { EQuestionType } from '@/enum/vocab-trainer';
@@ -167,10 +168,11 @@ const TranslationAudioExam: React.FC<TranslationAudioExamProps> = ({ trainerId, 
         const resultData = { jobId, timeElapsed };
         const storageKey = `translation_audio_result_${trainerId}`;
         localStorage.setItem(storageKey, JSON.stringify(resultData));
-        // Grading runs in the background. The list shows it, and the result is opened from there later.
+        // Grading runs in the background. The result page waits for it, and the learner can leave at any time.
         // One toast on submit. The server clears the seen flag on a new submit, so nothing is cleared here.
         showGradingStartedToast(tToast('submitted'));
-        router.push('/vocab-trainer');
+        // Stay on the result page: it shows the grading state and a Leave button, then the result when it is ready.
+        router.push(getTranslationAudioResultUrl(trainerId));
       } else {
         logger.error('Response does not contain jobId:', { result, trainerId });
         setError(tSubmit('noJobId'));

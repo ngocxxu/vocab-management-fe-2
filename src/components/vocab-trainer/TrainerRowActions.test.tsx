@@ -170,6 +170,15 @@ describe('trainer row actions', () => {
     expect(screen.getByRole('menuitem', { name: 'Edit' }).getAttribute('data-disabled')).not.toBeNull();
   });
 
+  it('turns the Delete menu item off while grading, which allows no cancel', () => {
+    renderRow(makeTrainer({ gradingStatus: 'grading' }, { state: 'running', estimateSeconds: null, progress: { done: 1, total: 4 }, jobId: 'j1' } as TTrainerQueue));
+
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'More actions for Trainer' }), { button: 0, ctrlKey: false });
+
+    expect(screen.getByRole('menuitem', { name: 'Delete' }).getAttribute('data-disabled')).not.toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Cancel' })).toBeNull();
+  });
+
   it('shows the grading percent in the main slot once batch progress is known', () => {
     renderRow(makeTrainer({ gradingStatus: 'grading' }, { state: 'running', estimateSeconds: null, progress: { done: 1, total: 4 }, jobId: 'j1' } as TTrainerQueue));
 
@@ -178,12 +187,21 @@ describe('trainer row actions', () => {
   });
 
   describe('graded result the learner has not opened yet', () => {
-    it('offers View result first, with Take again, for fill in the blank', () => {
+    it('offers View result first, with no Take again, for fill in the blank', () => {
       renderRow(makeTrainer({ questionType: EQuestionType.FILL_IN_THE_BLANK, gradingStatus: 'graded' }));
 
       expect(screen.getByRole('button', { name: 'View result' })).toBeTruthy();
-      expect(screen.getByRole('button', { name: 'Take again' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Take again' })).toBeNull();
       expect(screen.queryByRole('button', { name: 'Start exam' })).toBeNull();
+    });
+
+    it('puts Start exam in the more menu while View result is the main button', () => {
+      renderRow(makeTrainer({ questionType: EQuestionType.FILL_IN_THE_BLANK, gradingStatus: 'graded' }));
+
+      fireEvent.pointerDown(screen.getByRole('button', { name: 'More actions for Trainer' }), { button: 0, ctrlKey: false });
+
+      expect(screen.getByRole('menuitem', { name: 'Start exam' })).toBeTruthy();
+      expect(screen.queryByRole('menuitem', { name: 'View result' })).toBeNull();
     });
 
     it('offers View result first for translation audio too', () => {
@@ -201,10 +219,11 @@ describe('trainer row actions', () => {
       expect(router.push).toHaveBeenCalledWith('/vocab-trainer/t1/exam/fill-in-blank/result');
     });
 
-    it('starts the exam from Take again', async () => {
+    it('starts the exam from the more menu', async () => {
       renderRow(makeTrainer({ questionType: EQuestionType.FILL_IN_THE_BLANK, gradingStatus: 'graded' }));
 
-      fireEvent.click(screen.getByRole('button', { name: 'Take again' }));
+      fireEvent.pointerDown(screen.getByRole('button', { name: 'More actions for Trainer' }), { button: 0, ctrlKey: false });
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Start exam' }));
 
       await waitFor(() => expect(getExam).toHaveBeenCalledWith('t1'));
     });

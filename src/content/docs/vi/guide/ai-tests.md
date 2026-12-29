@@ -36,7 +36,7 @@ Khi bạn đổi từ của bài test, các câu hỏi đã lưu sẽ bị xóa.
 
 Bấm `Cancel` ở dòng đang `Queued` hoặc `Generating`. Bài đang `Queued` dừng ngay. Bài đang chạy hiện `Đang dừng…` cho đến khi việc AI dừng hẳn, nên không tốn thêm token. Không có gì được lưu. Khi dòng không còn `Đang dừng…`, bạn có thể tạo lại bài test hoặc bấm `Bắt đầu kiểm tra`. Nếu bạn bấm làm bài khi bài vẫn đang dừng, hệ thống sẽ báo bạn đợi.
 
-Khi bài đang `Queued`, `Creating`, `Generating` hoặc `Đang dừng…`, nút `Edit` bị tắt. Hãy sửa lại sau khi việc AI đã xong.
+Khi bài đang `Queued`, `Creating`, `Generating`, `Grading` hoặc `Đang dừng…`, nút `Edit` và `Delete` bị tắt. `Grading` và `Đang dừng…` không thể hủy. Hãy sửa hoặc xóa bài sau khi việc AI đã xong.
 
 ## Chấm bài
 
@@ -44,15 +44,17 @@ Sau khi bạn bấm `Submit Exam` ở bài điền từ (fill-in-the-blank), ho�
 
 Ở bài nghe dịch, bạn ghi cả đoạn hội thoại thành một đoạn âm thanh liên tục. Nhấn `Pause` giữa các câu nếu bạn cần nghỉ. Đồng hồ bài thi vẫn chạy khi tạm dừng. Bật `Gợi ý` để gạch chân các cụm từ đích trong đoạn hội thoại, nếu bài thi có gợi ý.
 
-Ứng dụng đưa bạn về danh sách bộ luyện tập. Một thông báo ngắn cho biết việc chấm đã bắt đầu. Trên điện thoại, thông báo hiện ở đầu màn hình. Trên máy tính, thông báo hiện ở góc dưới bên phải, khoảng 8 giây. Dòng đó sau đó hiện một trong các trạng thái sau:
+Ứng dụng giữ bạn ở trang kết quả. Trang này cho biết bài đang được chấm, kèm nút `Rời trang`. Bạn có thể bấm `Rời trang` bất cứ lúc nào. Việc chấm vẫn chạy trên server, và danh sách bộ luyện tập hiện tiến độ. Một thông báo ngắn cho biết việc chấm đã bắt đầu. Trên điện thoại, thông báo hiện ở đầu màn hình. Trên máy tính, thông báo hiện ở góc dưới bên phải, khoảng 8 giây. Danh sách bộ luyện tập sau đó hiện một trong các trạng thái sau:
 
 | Dòng hiện | Ý nghĩa | Bạn làm gì |
 |---|---|---|
 | `Đang chấm…` hoặc `Đang chấm 40%` | Bài của bạn đang được chấm. Phần trăm chỉ hiện với điền từ, khi máy chủ báo tiến độ. | Không cần làm gì. |
-| `Đạt` hoặc `Chưa đạt` | Chấm xong. Nhãn này là kết quả của bạn. | Mở kết quả (xem bên dưới). |
+| `Đạt n/max` hoặc `Chưa đạt` | Chấm xong. Cột Status hiện badge đạt hoặc chưa đạt bình thường. | Mở kết quả để xem điểm (xem bên dưới). |
 | `Chấm thất bại` | Việc chấm chưa xong. | Bấm `Thử chấm lại`. Bạn được chấm lại tối đa 2 lần. |
 
-Khi job đang chạy, nút chính của dòng hiện đúng chữ như cột `Trạng thái`, ví dụ `Đang chấm…`. Cho đến khi bạn mở kết quả một lần, nút chính của dòng là `Xem kết quả`. Bên cạnh có nút `Làm lại`, nút này bắt đầu bài test từ đầu. Sau khi bạn mở kết quả, nút chính trở lại `Bắt đầu kiểm tra` (điền từ) hoặc `Tạo bài kiểm tra` (nghe dịch). Bạn vẫn mở được kết quả trong menu ⋮, mục `Xem kết quả`.
+Khi job đang chạy, nút chính của dòng hiện đúng chữ như cột `Trạng thái`, ví dụ `Đang chấm…`. Các nút `Edit`, `Delete`, `Xem kết quả` và `Bắt đầu kiểm tra` bị tắt cho đến khi job kết thúc.
+
+Cho đến khi bạn mở kết quả một lần, nút chính của dòng là `Xem kết quả`. Menu ⋮ có `Bắt đầu kiểm tra`, nút này bắt đầu bài test từ đầu. Sau khi bạn mở kết quả, nút chính là `Bắt đầu kiểm tra`. Với nghe dịch, nút chính là `Tạo bài kiểm tra` khi bài chưa có câu hỏi đã lưu. Menu ⋮ lúc đó có `Xem kết quả`, để bạn mở lại kết quả. Không còn nút `Làm lại`.
 
 Trạng thái này được lưu trên tài khoản của bạn, nên mọi thiết bị hiện giống nhau. Dòng hiện `Xem kết quả` cho tới khi bạn mở kết quả một lần, trên bất kỳ thiết bị nào.
 

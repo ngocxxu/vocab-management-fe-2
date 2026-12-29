@@ -1,7 +1,7 @@
 'use client';
 
 import type { TVocabTrainer } from '@/types/vocab-trainer';
-import { CalendarMark, Chart, CloseCircle, DocumentAdd, Eye, MenuDots, Pen, Refresh, RestartCircle, TrashBin2 } from '@solar-icons/react/ssr';
+import { CalendarMark, Chart, CloseCircle, DocumentAdd, Eye, MenuDots, Pen, PlayCircle, Refresh, RestartCircle, TrashBin2 } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -24,7 +24,7 @@ import { useStartTrainerExam } from '@/hooks/useStartTrainerExam';
 import { logger } from '@/libs/Logger';
 import { Button } from '@/shared/ui/button';
 import { isCycleEnded } from '@/utils/fsrs-review';
-import { getTrainerJobView, hasActiveTrainerJob, hasNoAiJob, isTrainerEditLocked } from '@/utils/trainer-job-status';
+import { getTrainerJobView, hasActiveTrainerJob, hasNoAiJob } from '@/utils/trainer-job-status';
 import ExamLauncher from './ExamLauncher';
 import { getPreviewUrl, TrainerRegradeButton } from './TrainerResultActions';
 import { getTrainerJobText } from './trainer-job-text';
@@ -60,7 +60,8 @@ export const TrainerRowActions: React.FC<TRowActionsProps> = ({ trainer, onEdit,
   const isEnded = isFsrs && isCycleEnded(trainer.fsrsEndsAt, new Date());
   const view = getTrainerJobView(trainer);
   const canCancel = jobId !== null && (view.kind === 'queued' || view.kind === 'creating' || view.kind === 'generating');
-  const isEditLocked = isTrainerEditLocked(trainer);
+  // Any active job locks Edit, Delete, View result and Start exam. Only Cancel stays, and only while queued, creating or generating.
+  const isLocked = hasActiveTrainerJob(trainer);
   const previewUrl = getPreviewUrl(trainer);
   // The seen flag is stored on the backend, so every device shows the same main button.
   const isResultUnseen = previewUrl !== null && !trainer.isResultSeen;
@@ -117,18 +118,13 @@ export const TrainerRowActions: React.FC<TRowActionsProps> = ({ trainer, onEdit,
     if (hasActiveTrainerJob(trainer)) {
       return <span role="status" className="text-sm text-muted-foreground">{getTrainerJobText(view, tJob)}</span>;
     }
-    // A graded result the learner has not opened yet comes first. Take again is the secondary button.
+    // A graded result the learner has not opened yet comes first. Start exam is in the ... menu.
     if (isResultUnseen && previewUrl !== null) {
       return (
-        <div className="flex items-center gap-2">
-          <Button size="sm" className={ACTION_CLASS} onClick={() => router.push(previewUrl)}>
-            <Eye size={16} weight="BoldDuotone" />
-            {t('trainer.regrade.preview')}
-          </Button>
-          <Button variant="outline" size="sm" className={ACTION_CLASS} disabled={isStarting} onClick={() => void start()}>
-            {t('trainer.actions.takeAgain')}
-          </Button>
-        </div>
+        <Button size="sm" className={ACTION_CLASS} onClick={() => router.push(previewUrl)}>
+          <Eye size={16} weight="BoldDuotone" />
+          {t('trainer.regrade.preview')}
+        </Button>
       );
     }
     // These question types are built at once with no AI job, so the exam can start now. Keep Retry grading reachable.
@@ -168,8 +164,14 @@ export const TrainerRowActions: React.FC<TRowActionsProps> = ({ trainer, onEdit,
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {previewUrl && (
-            <DropdownMenuItem onSelect={() => router.push(previewUrl)}>
+          {isResultUnseen && (
+            <DropdownMenuItem disabled={isLocked || isStarting} onSelect={() => void start()}>
+              <PlayCircle size={16} weight="BoldDuotone" className="text-muted-foreground" />
+              {t('trainer.launcher.startExam')}
+            </DropdownMenuItem>
+          )}
+          {previewUrl && !isResultUnseen && (
+            <DropdownMenuItem disabled={isLocked} onSelect={() => router.push(previewUrl)}>
               <Eye size={16} weight="BoldDuotone" className="text-muted-foreground" />
               {t('trainer.regrade.preview')}
             </DropdownMenuItem>
@@ -182,7 +184,7 @@ export const TrainerRowActions: React.FC<TRowActionsProps> = ({ trainer, onEdit,
               </Link>
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem disabled={isEditLocked} onSelect={() => onEdit(trainer)}>
+          <DropdownMenuItem disabled={isLocked} onSelect={() => onEdit(trainer)}>
             <Pen size={16} weight="BoldDuotone" className="text-muted-foreground" />
             {t('trainer.actions.edit')}
           </DropdownMenuItem>
@@ -199,7 +201,7 @@ export const TrainerRowActions: React.FC<TRowActionsProps> = ({ trainer, onEdit,
             </DropdownMenuItem>
           )}
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setIsDeleteOpen(true)}>
+          <DropdownMenuItem disabled={isLocked} className="text-destructive focus:text-destructive" onSelect={() => setIsDeleteOpen(true)}>
             <TrashBin2 size={16} weight="BoldDuotone" className="text-destructive" />
             {t('shared.delete')}
           </DropdownMenuItem>

@@ -8,6 +8,7 @@ import { useParams, useRouter } from 'next/navigation';
 import React, { useCallback, useEffect, useState } from 'react';
 import { markVocabTrainerResultSeen, reloadVocabTrainer } from '@/actions/vocab-trainers';
 import { logger } from '@/libs/Logger';
+import { Button } from '@/shared/ui/button';
 import { ExamErrorState } from '@/shared/ui/shared';
 import ExamResults from '@/components/vocab-trainer/ExamResults';
 import ExamGradingFailed from '@/components/vocab-trainer/ExamGradingFailed';
@@ -166,6 +167,11 @@ const FillInBlankResultPage: React.FC = () => {
     router.push(`/vocab-trainer/${trainerId}/exam/fill-in-blank`);
   }, [router, trainerId]);
 
+  // Leaves without clearing the job pointer: grading keeps running, and this page can wait for it later.
+  const handleLeaveWhileGrading = useCallback(() => {
+    router.push('/vocab-trainer');
+  }, [router]);
+
   // A 404 means the trainer is gone (done, or deleted): leave without an error.
   const isGone = stored.phase === 'gone' || afterJob.phase === 'gone';
   useEffect(() => {
@@ -199,6 +205,9 @@ const FillInBlankResultPage: React.FC = () => {
               {t('wait')}
             </p>
           </div>
+          <Button variant="outline" onClick={handleLeaveWhileGrading}>
+            {t('leave')}
+          </Button>
         </div>
       </div>
     );
