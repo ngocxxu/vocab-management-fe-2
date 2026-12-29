@@ -106,12 +106,19 @@ describe('trainer row actions', () => {
     expect(screen.queryByRole('button', { name: 'Create test' })).toBeNull();
   });
 
-  it('shows In progress text and no main button while a job runs', () => {
+  it('shows the Status column text, Creating…, and no main button while a job runs', () => {
     renderRow(makeTrainer({}, { state: 'running', estimateSeconds: null, progress: null, jobId: 'j1' } as TTrainerQueue));
 
-    expect(screen.getByText('In progress')).toBeTruthy();
+    expect(screen.getByText('Creating…')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Create test' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Start exam' })).toBeNull();
+  });
+
+  it('shows Grading… in the main slot while the AI grades, the same words as the Status column', () => {
+    renderRow(makeTrainer({ gradingStatus: 'grading' }, { state: 'running', estimateSeconds: null, progress: null, jobId: 'j1' } as TTrainerQueue));
+
+    expect(screen.getByText('Grading…')).toBeTruthy();
+    expect(screen.queryByText('Creating…')).toBeNull();
   });
 
   it('offers Retry when the question generation failed', () => {
@@ -161,5 +168,53 @@ describe('trainer row actions', () => {
     fireEvent.pointerDown(screen.getByRole('button', { name: 'More actions for Trainer' }), { button: 0, ctrlKey: false });
 
     expect(screen.getByRole('menuitem', { name: 'Edit' }).getAttribute('data-disabled')).not.toBeNull();
+  });
+
+  it('shows the grading percent in the main slot once batch progress is known', () => {
+    renderRow(makeTrainer({ gradingStatus: 'grading' }, { state: 'running', estimateSeconds: null, progress: { done: 1, total: 4 }, jobId: 'j1' } as TTrainerQueue));
+
+    expect(screen.getByText('Grading 25%')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Start exam' })).toBeNull();
+  });
+
+  describe('graded result the learner has not opened yet', () => {
+    it('offers View result first, with Take again, for fill in the blank', () => {
+      renderRow(makeTrainer({ questionType: EQuestionType.FILL_IN_THE_BLANK, gradingStatus: 'graded' }));
+
+      expect(screen.getByRole('button', { name: 'View result' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Take again' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Start exam' })).toBeNull();
+    });
+
+    it('offers View result first for translation audio too', () => {
+      renderRow(makeTrainer({ questionType: EQuestionType.TRANSLATION_AUDIO, gradingStatus: 'graded' }));
+
+      expect(screen.getByRole('button', { name: 'View result' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Create test' })).toBeNull();
+    });
+
+    it('opens the fill in the blank result page from View result', () => {
+      renderRow(makeTrainer({ questionType: EQuestionType.FILL_IN_THE_BLANK, gradingStatus: 'graded' }));
+
+      fireEvent.click(screen.getByRole('button', { name: 'View result' }));
+
+      expect(router.push).toHaveBeenCalledWith('/vocab-trainer/t1/exam/fill-in-blank/result');
+    });
+
+    it('starts the exam from Take again', async () => {
+      renderRow(makeTrainer({ questionType: EQuestionType.FILL_IN_THE_BLANK, gradingStatus: 'graded' }));
+
+      fireEvent.click(screen.getByRole('button', { name: 'Take again' }));
+
+      await waitFor(() => expect(getExam).toHaveBeenCalledWith('t1'));
+    });
+
+    it('offers Start exam again once the learner has opened the graded result', () => {
+      renderRow(makeTrainer({ questionType: EQuestionType.FILL_IN_THE_BLANK, gradingStatus: 'graded', isResultSeen: true }));
+
+      expect(screen.queryByRole('button', { name: 'View result' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Take again' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Start exam' })).toBeTruthy();
+    });
   });
 });

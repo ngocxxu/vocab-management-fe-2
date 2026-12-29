@@ -1314,7 +1314,8 @@
       "deleteFailed": "Xóa bộ luyện tập thất bại. Vui lòng thử lại.",
       "noPractice": "Hiện không có từ nào cần luyện thêm.",
       "problematicName": "Luyện các từ khó {language}",
-      "problematicNameGeneric": "Luyện các từ khó"
+      "problematicNameGeneric": "Luyện các từ khó",
+      "submitted": "Đã nộp bài. Đang chấm, bạn sẽ được báo khi xong."
     },
     "bulk": {
       "name": "bộ luyện tập từ vựng",
@@ -1331,7 +1332,7 @@
     },
     "actions": {
       "createTest": "Tạo bài kiểm tra",
-      "inProgress": "Đang xử lý",
+      "takeAgain": "Làm lại",
       "moreAria": "Thêm thao tác cho {name}",
       "viewStats": "Xem thống kê",
       "edit": "Sửa"
@@ -1342,6 +1343,7 @@
       "creating": "Đang tạo…",
       "generating": "Đang tạo {percent}%",
       "grading": "Đang chấm…",
+      "gradingPercent": "Đang chấm {percent}%",
       "gradingFailed": "Chấm thất bại",
       "failed": "Lỗi",
       "ready": "Sẵn sàng",

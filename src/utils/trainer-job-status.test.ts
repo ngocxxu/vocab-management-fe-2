@@ -47,8 +47,16 @@ describe('getTrainerJobView', () => {
   });
 
   it('shows Grading while a grading job runs, even if the queue says completed', () => {
-    expect(getTrainerJobView(classic({ state: 'running' }, 'grading'))).toEqual({ kind: 'grading' });
-    expect(getTrainerJobView(classic({ state: 'completed' }, 'grading'))).toEqual({ kind: 'grading' });
+    expect(getTrainerJobView(classic({ state: 'running' }, 'grading'))).toEqual({ kind: 'grading', percent: null });
+    expect(getTrainerJobView(classic({ state: 'completed' }, 'grading'))).toEqual({ kind: 'grading', percent: null });
+  });
+
+  it('shows the grading percent from batch progress, like generation', () => {
+    expect(getTrainerJobView(classic({ state: 'running', progress: { done: 1, total: 4 } }, 'grading'))).toEqual({ kind: 'grading', percent: 25 });
+  });
+
+  it('shows no grading percent once the job is no longer running, even with stale progress', () => {
+    expect(getTrainerJobView(classic({ state: 'completed', progress: { done: 4, total: 4 } }, 'grading'))).toEqual({ kind: 'grading', percent: null });
   });
 
   it('shows Grading failed for a failed grading, not a generation failure', () => {

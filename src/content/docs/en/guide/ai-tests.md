@@ -4,7 +4,7 @@ Some tests are built or graded by AI. This page explains what you see while the 
 
 ## Creating a test
 
-When you click `Start Exam` on a trainer that has no questions yet, or that you have already submitted, the app builds the questions with AI. You stay on the trainer list. You do not wait on the exam page.
+When you click `Start exam` or `Create test` on a trainer that has no usable questions, the app builds the questions. You stay on the trainer list. You do not wait on the exam page. Flip card and fill in the blank build their questions at once. Other types use AI.
 
 The Status column shows one of these:
 
@@ -13,17 +13,17 @@ The Status column shows one of these:
 | `Queued · about 4 min` | Your test is waiting for its turn. The time is an estimate. |
 | `Creating…` | The AI has started. |
 | `Generating N%` | N is the share of AI batches done, sent by the server. For example, 2 of 5 batches gives 40%. |
-| `Ready` | Click `Start Exam` to take the test. |
+| `Ready` | Click `Start exam` to take the test. |
 | `Failed` | Creating did not finish. Click `Retry`. |
 | `Stopping…` | You cancelled a running test. The AI work is stopping. Wait. The row changes when it has stopped. |
 
 ## Questions after a submit
 
-After you submit a test, its saved questions are used up. The next time you open the test, the app builds new questions with AI, once. After that, `Start Exam` uses the saved questions until you submit again.
+After you submit a test, its saved questions are used up. The next time you start the test, the app builds new questions, once. After that, `Start exam` uses the saved questions until you submit again.
 
 ## Changing words
 
-When you change the words of a test, its saved questions are cleared. The next time you open the test, the app builds new questions with AI.
+When you change the words of a test, its saved questions are cleared. The next time you start the test, the app builds new questions.
 
 ## Waiting for your turn
 
@@ -34,7 +34,7 @@ When you change the words of a test, its saved questions are cleared. The next t
 
 ## Cancel
 
-Click `Cancel` on a row that is `Queued` or `Generating`. A queued test stops at once. A running test shows `Stopping…` until the AI work has fully stopped, so it does not use more tokens. Nothing is saved. Once the row is no longer `Stopping…`, you can create the test again or click `Start Exam`. If you try to start the exam while it is still stopping, you see a message to wait.
+Click `Cancel` on a row that is `Queued` or `Generating`. A queued test stops at once. A running test shows `Stopping…` until the AI work has fully stopped, so it does not use more tokens. Nothing is saved. Once the row is no longer `Stopping…`, you can create the test again or click `Start exam`. If you try to start the exam while it is still stopping, you see a message to wait.
 
 While a test is `Queued`, `Creating`, `Generating` or `Stopping…`, its `Edit` action is off. Edit it again after the AI work has finished.
 
@@ -44,13 +44,17 @@ After you click `Submit Exam` on a fill-in-the-blank test, or `Submit Audio` on 
 
 In a translation-audio test you record the whole dialogue as one continuous audio. Press `Pause` between lines if you need a moment. The exam timer keeps running during a pause. Turn `Hints` on to underline the target phrases in the script, if the test shows them.
 
-The app takes you back to the trainer list. The row then shows one of these:
+The app takes you back to the trainer list. A short notice says grading has started. On a phone it shows at the top of the screen. On a computer it shows in the bottom-right corner, for about 8 seconds. The row then shows one of these:
 
 | Row shows | What it means | What to do |
 |---|---|---|
-| `Grading…` | Your answers are being graded. | Nothing to do. |
-| `View results` | Grading is done. | Click it to read your results at any time. |
+| `Grading…` or `Grading 40%` | Your answers are being graded. The percent shows for fill in the blank, once the server reports progress. | Nothing to do. |
+| `Passed` or `Failed` | Grading is done. The badge shows your result. | Open the result (see below). |
 | `Grading failed` | Grading did not finish. | Click `Retry grading`. You can retry up to 2 times. |
+
+While a job runs, the main button in the row shows the same text as the Status column, for example `Grading…`. Until you open the result once, the main button in the row is `View result`. `Take again` is next to it, and it starts the test again. After you open the result, the main button goes back to `Start exam` (fill in the blank) or `Create test` (translation audio). You can still open the result from the ⋮ menu, as `View result`.
+
+This is saved on your account, so every device shows the same. The row shows `View result` until you open the result once, on any device.
 
 Multiple choice and fill-in-the-blank (choice) are scored right away. They do not wait in a queue.
 

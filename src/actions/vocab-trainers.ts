@@ -87,6 +87,18 @@ export async function regradeVocabTrainerExam(id: string): Promise<TVocabTrainer
   }
 }
 
+/** Marks the graded result as seen. The server keeps the first mark, so calling this again changes nothing. */
+export async function markVocabTrainerResultSeen(id: string): Promise<void> {
+  assertTrainerId(id);
+
+  try {
+    await vocabTrainerApi.markResultSeen(id);
+    revalidatePath('/vocab-trainer');
+  } catch (error) {
+    throw await toActionError(error, 'markVocabTrainerResultSeen');
+  }
+}
+
 /** Answers the reminder question.`true` keeps reminders on and resets the fail streak; `false` turns them off. */
 export async function answerReminderPrompt(id: string, continueReminders: boolean): Promise<TVocabTrainer> {
   assertTrainerId(id);

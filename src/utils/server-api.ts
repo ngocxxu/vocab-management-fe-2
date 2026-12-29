@@ -499,6 +499,10 @@ export const vocabTrainerApi = {
     const config = API_METHODS.vocabTrainers.regradeExam(id);
     return serverApi.post<TVocabTrainerRegrade>(config.endpoint, {});
   },
+  markResultSeen: (id: string) => {
+    const config = API_METHODS.vocabTrainers.markResultSeen(id);
+    return serverApi.post<void>(config.endpoint, {});
+  },
   clone: (id: string, data: TCloneVocabTrainer) => {
     const config = API_METHODS.vocabTrainers.clone(id, data);
     return serverApi.post<TVocabTrainer>(config.endpoint, config.data);

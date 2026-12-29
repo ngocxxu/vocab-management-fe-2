@@ -1314,7 +1314,8 @@
       "deleteFailed": "Failed to delete vocab trainer. Please try again.",
       "noPractice": "No words need practice right now.",
       "problematicName": "Problematic {language} words practice",
-      "problematicNameGeneric": "Problematic words practice"
+      "problematicNameGeneric": "Problematic words practice",
+      "submitted": "Submitted. Grading is in progress. We will notify you when it is done."
     },
     "bulk": {
       "name": "vocabulary trainer",
@@ -1331,7 +1332,7 @@
     },
     "actions": {
       "createTest": "Create test",
-      "inProgress": "In progress",
+      "takeAgain": "Take again",
       "moreAria": "More actions for {name}",
       "viewStats": "View stats",
       "edit": "Edit"
@@ -1342,6 +1343,7 @@
       "creating": "Creating…",
       "generating": "Generating {percent}%",
       "grading": "Grading…",
+      "gradingPercent": "Grading {percent}%",
       "gradingFailed": "Grading failed",
       "failed": "Failed",
       "ready": "Ready",

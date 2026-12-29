@@ -10,8 +10,10 @@ import { useStartTrainerExam } from '@/hooks/useStartTrainerExam';
 import { logger } from '@/libs/Logger';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
-import { formatEstimateMinutes, getTrainerJobView } from '@/utils/trainer-job-status';
+import type { TTrainerJobView } from '@/utils/trainer-job-status';
+import { getTrainerJobView } from '@/utils/trainer-job-status';
 import { TrainerStatusBadge } from './TrainerBadges';
+import { getTrainerJobText } from './trainer-job-text';
 
 const ACTIVE_CLASS = 'bg-primary/15 text-primary';
 const QUEUED_CLASS = 'bg-muted text-muted-foreground';
@@ -19,6 +21,21 @@ const DONE_CLASS = 'bg-success/15 text-success';
 const FAILED_CLASS = 'bg-destructive/15 text-destructive';
 
 const ACTION_BUTTON_CLASS = 'h-7 rounded-lg max-md:h-11';
+
+/** Colour of a job state. The text comes from getTrainerJobText, shared with the row's main button. */
+const getJobClassName = (kind: TTrainerJobView['kind']): string => {
+  switch (kind) {
+    case 'queued':
+      return QUEUED_CLASS;
+    case 'grading-failed':
+    case 'generation-failed':
+      return FAILED_CLASS;
+    case 'ready':
+      return DONE_CLASS;
+    default:
+      return ACTIVE_CLASS;
+  }
+};
 
 type TStatusCellProps = Readonly<{
   trainer: TVocabTrainer;
@@ -68,29 +85,10 @@ export const TrainerStatusCell: React.FC<TStatusCellProps> = ({ trainer, showAct
     return <TrainerStatusBadge trainer={trainer} />;
   }
 
-  // Text and colour for the job state. Never a queue position: only the estimate.
-  const label = ((): { text: string; className: string } => {
-    switch (view.kind) {
-      case 'queued':
-        return view.estimateSeconds === null
-          ? { text: t('queuedNoEstimate'), className: QUEUED_CLASS }
-          : { text: t('queued', { minutes: formatEstimateMinutes(view.estimateSeconds) }), className: QUEUED_CLASS };
-      case 'stopping':
-        return { text: t('stopping'), className: ACTIVE_CLASS };
-      case 'creating':
-        return { text: t('creating'), className: ACTIVE_CLASS };
-      case 'generating':
-        return { text: t('generating', { percent: view.percent }), className: ACTIVE_CLASS };
-      case 'grading':
-        return { text: t('grading'), className: ACTIVE_CLASS };
-      case 'grading-failed':
-        return { text: t('gradingFailed'), className: FAILED_CLASS };
-      case 'generation-failed':
-        return { text: t('failed'), className: FAILED_CLASS };
-      case 'ready':
-        return { text: t('ready'), className: DONE_CLASS };
-    }
-  })();
+  // The text is shared with the row's main button, so both read the same. Never a queue position: only the estimate.
+  const label = { text: getTrainerJobText(view, t), className: getJobClassName(view.kind) };
+  // Generation and grading show a bar once batch progress is known. Audio grading reports none, so it shows no bar.
+  const barPercent = view.kind === 'generating' || view.kind === 'grading' ? view.percent : null;
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
@@ -98,16 +96,16 @@ export const TrainerStatusCell: React.FC<TStatusCellProps> = ({ trainer, showAct
         <div ref={statusRef} role="status" tabIndex={-1} className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Badge className={label.className}>{label.text}</Badge>
         </div>
-        {view.kind === 'generating' && (
+        {barPercent !== null && (
           <div
             className="h-1.5 w-28 overflow-hidden rounded-full bg-muted"
             role="progressbar"
             aria-label={t('progressLabel', { name: trainer.name })}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuenow={view.percent}
+            aria-valuenow={barPercent}
           >
-            <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${view.percent}%` }} />
+            <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${barPercent}%` }} />
           </div>
         )}
       </div>
