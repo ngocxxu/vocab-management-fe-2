@@ -72,4 +72,23 @@ describe('formatNotificationMessage for exam bells', () => {
 
     expect(formatNotificationMessage(notification as never, translate)).toBe('message.trainerComplete|Animals');
   });
+
+  it('says the answer is now correct for a regraded bell that passed', () => {
+    const notification = { type: 'VOCAB_TRAINER', action: 'CREATE', data: { kind: ENotificationExamKind.REGRADED, trainerName: 'Animals', passed: true } };
+
+    expect(formatNotificationMessage(notification as never, translate)).toBe('message.examRegradedPassed|Animals');
+  });
+
+  it('says the answer is now wrong for a regraded bell that did not pass', () => {
+    const notification = { type: 'VOCAB_TRAINER', action: 'CREATE', data: { kind: ENotificationExamKind.REGRADED, trainerName: 'Animals', passed: false } };
+
+    expect(formatNotificationMessage(notification as never, translate)).toBe('message.examRegradedFailed|Animals');
+  });
+});
+
+describe('getExamBellResultUrl for a regraded bell', () => {
+  it('opens the saved fill-in-blank result, the same page as the graded bell', () => {
+    expect(getExamBellResultUrl({ kind: ENotificationExamKind.REGRADED, trainerId: 't1', examType: 'fill-in-blank', passed: true }))
+      .toBe('/vocab-trainer/t1/exam/fill-in-blank/result');
+  });
 });

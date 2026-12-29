@@ -20,6 +20,7 @@ export enum ENotificationReminderKind {
 export enum ENotificationExamKind {
   GRADED = 'EXAM_GRADED',
   GRADING_FAILED = 'EXAM_GRADING_FAILED',
+  REGRADED = 'EXAM_REGRADED',
 }
 
 export type NotificationType = ENotificationType;

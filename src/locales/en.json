@@ -7,6 +7,11 @@
     "languageHint": "Changes the language of the app on this browser."
   },
   "errors": {
+    "saveClassicSettings": "Failed to save Classic settings",
+    "loadClassicSettings": "Failed to load Classic settings",
+    "loadGradingState": "Failed to load this submit",
+    "flagGrading": "Failed to flag grading",
+    "regradeGrading": "Failed to start regrade",
     "status": {
       "server": "Something went wrong on our side. Please try again later.",
       "tooManyRequests": "Too many requests. Please try again shortly."
@@ -105,6 +110,8 @@
     "adminListAiModels": "Could not load the AI model list. Please try again."
   },
   "validation": {
+    "gradingReasonRequired": "Enter a reason.",
+    "gradingReasonTooLong": "Use at most 500 characters.",
     "emailRequired": "Email is required",
     "invalidEmail": "Please enter a valid email address",
     "passwordRequired": "Password is required",
@@ -262,6 +269,7 @@
     "nav": {
       "account": "Account",
       "spacedRepetition": "Spaced repetition",
+      "classic": "Classic test",
       "security": "Security",
       "plan": "Plan",
       "danger": "Delete account"
@@ -341,6 +349,27 @@
       "cancel": "Cancel",
       "deleting": "Deleting...",
       "confirm": "Delete Permanently"
+    },
+    "classic": {
+      "title": "Classic test",
+      "description": "Settings for Classic tests. They apply to tests you make or open from now on.",
+      "directionLabel": "Fill-in-the-blank direction",
+      "options": {
+        "sourceToTarget": {
+          "label": "Source to target",
+          "hint": "Translate the source word into the target language."
+        },
+        "targetToSource": {
+          "label": "Target to source",
+          "hint": "Translate the target word into the source language."
+        },
+        "mixed": {
+          "label": "Mixed",
+          "hint": "Each question picks a direction at random."
+        }
+      },
+      "save": "Save",
+      "savedToast": "Classic settings saved."
     },
     "srs": {
       "title": "Spaced repetition",
@@ -1221,6 +1250,8 @@
       "trainerComplete": "Trainer \"{name}\" has been completed",
       "examGraded": "Result ready for \"{name}\"",
       "examGradingFailed": "Grading failed for \"{name}\". Tap to try again.",
+      "examRegradedPassed": "Your answer for \"{name}\" is now marked correct.",
+      "examRegradedFailed": "Your answer for \"{name}\" is now marked wrong.",
       "trainerUpdate": "Trainer \"{name}\" has been updated",
       "trainerDelete": "Trainer \"{name}\" has been deleted",
       "trainerRemind": "Reminder: Complete trainer \"{name}\"",
@@ -2112,6 +2143,35 @@
     "itemDisabled": ", disabled"
   },
   "admin": {
+    "grading": {
+      "description": "Find a learner's latest fill-in-the-blank submit by user ID and trainer ID. Flag a wrong grading, then regrade it.",
+      "stateTitle": "Latest submit",
+      "lookupUserId": "User ID",
+      "lookupTrainerId": "Trainer ID",
+      "lookup": "Look up",
+      "lookupError": "Could not load this submit. Check the IDs and try again.",
+      "gradingStatus": "Grading status",
+      "status": {
+        "grading": "Grading",
+        "graded": "Graded",
+        "gradingFailed": "Grading failed",
+        "unknown": "Unknown"
+      },
+      "submittedAt": "Submitted at",
+      "flaggedAt": "Flagged at",
+      "notFlagged": "Not flagged",
+      "adminRegradedAt": "Regraded at",
+      "notRegraded": "Not regraded",
+      "notSet": "—",
+      "reasonLabel": "Why is the grading wrong?",
+      "reasonPlaceholder": "Describe the wrong grading",
+      "flag": "Flag grading",
+      "flagSaved": "Grading flagged.",
+      "regrade": "Regrade",
+      "regradeStarted": "Regrade started. Refresh in a moment to see the result.",
+      "refresh": "Refresh",
+      "actionError": "Something went wrong. Try again."
+    },
     "nav": {
       "label": "Admin sections",
       "overview": "Overview",
@@ -2121,7 +2181,8 @@
       "wordTypes": "Word types",
       "broadcasts": "Broadcasts",
       "system": "System",
-      "aiUsage": "AI usage"
+      "aiUsage": "AI usage",
+      "grading": "Grading"
     },
     "overview": {
       "description": "Sign-ups, content and job health at a glance.",

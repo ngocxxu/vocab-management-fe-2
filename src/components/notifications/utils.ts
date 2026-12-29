@@ -35,11 +35,13 @@ export function getReminderTarget(data: TNotificationData | undefined): TReminde
 }
 
 /**
- * Where an AI grading bell leads: the saved result page of its exam. Both kinds open it, because a failed grading
- * shows its Chấm lại button there. Null when the data is not an exam bell or lacks what the route needs.
+ * Where an AI grading bell leads: the saved result page of its exam. All three kinds open it: a failed grading
+ * shows its Chấm lại button there, and a regraded bell shows the new verdict. Null when the data is not an exam bell or lacks what the route needs.
  */
 export function getExamBellResultUrl(data: TNotificationData | undefined): string | null {
-  const isExamBell = data?.kind === ENotificationExamKind.GRADED || data?.kind === ENotificationExamKind.GRADING_FAILED;
+  const isExamBell = data?.kind === ENotificationExamKind.GRADED
+    || data?.kind === ENotificationExamKind.GRADING_FAILED
+    || data?.kind === ENotificationExamKind.REGRADED;
   const trainerId = typeof data?.trainerId === 'string' ? data.trainerId : undefined;
   if (!isExamBell || !trainerId) {
     return null;
@@ -95,6 +97,11 @@ export const formatNotificationMessage = (notification: TNotification, t: TNotif
       }
       if (data?.kind === ENotificationExamKind.GRADING_FAILED) {
         return t('message.examGradingFailed', { name: trainerName });
+      }
+      if (data?.kind === ENotificationExamKind.REGRADED) {
+        return data.passed === true
+          ? t('message.examRegradedPassed', { name: trainerName })
+          : t('message.examRegradedFailed', { name: trainerName });
       }
       switch (action) {
         case 'CREATE':
