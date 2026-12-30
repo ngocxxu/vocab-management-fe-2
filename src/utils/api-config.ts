@@ -7,6 +7,7 @@ import type {
   TUpdateNotificationStatusInput,
 } from '@/types/notification';
 import type { TUpdateSrsSettings } from '@/types/srs-settings';
+import type { TClassicSettings } from '@/types/classic-settings';
 import type { TBulkVocabUpdateItem, TCreateTextTarget, TCreateVocab, TUpdateTextTarget } from '@/types/vocab-list';
 import type { TSemanticSearchGroupedParams, TSemanticSearchParams } from '@/types/vocab-search';
 import type {
@@ -134,6 +135,7 @@ export const API_ENDPOINTS = {
   languageFolders: '/language-folders',
   apiKeys: '/api-keys',
   srsSettings: '/srs-settings',
+  classicSettings: '/classic-settings',
   notifications: '/notifications',
   cloudinary: '/cloudinary',
   plans: '/plans',
@@ -147,6 +149,14 @@ export const API_ENDPOINTS = {
 // API method configurations
 export const API_METHODS = {
   admin: {
+    grading: {
+      get: (userId: string, id: string) => ({ endpoint: `${API_ENDPOINTS.admin.users}/${userId}/vocab-trainers/${id}/exam/grading` }),
+      flag: (userId: string, id: string, reason: string) => ({
+        endpoint: `${API_ENDPOINTS.admin.users}/${userId}/vocab-trainers/${id}/exam/grading/flag`,
+        data: { reason },
+      }),
+      regrade: (userId: string, id: string) => ({ endpoint: `${API_ENDPOINTS.admin.users}/${userId}/vocab-trainers/${id}/exam/grading/regrade` }),
+    },
     stats: () => ({ endpoint: API_ENDPOINTS.admin.stats }),
     users: {
       list: (params: TAdminUsersQuery) => {
@@ -316,6 +326,10 @@ export const API_METHODS = {
     getAll: () => ({ endpoint: API_ENDPOINTS.apiKeys }),
     create: (apiKeyData: { name: string; scopes: string[]; languageFolderId?: string }) => ({ endpoint: API_ENDPOINTS.apiKeys, data: apiKeyData }),
     delete: (id: string) => ({ endpoint: `${API_ENDPOINTS.apiKeys}/${id}` }),
+  },
+  classicSettings: {
+    get: () => ({ endpoint: API_ENDPOINTS.classicSettings }),
+    update: (data: TClassicSettings) => ({ endpoint: API_ENDPOINTS.classicSettings, data }),
   },
   srsSettings: {
     get: () => ({ endpoint: API_ENDPOINTS.srsSettings }),

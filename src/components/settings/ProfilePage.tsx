@@ -1,12 +1,14 @@
 'use client';
 
 import type { TSignInMethods, TUser } from '@/types/auth';
+import type { TClassicSettings } from '@/types/classic-settings';
 import type { TPlan } from '@/types/plan';
 import type { TSrsSettings } from '@/types/srs-settings';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useState } from 'react';
 import { PhoneBreadcrumb } from '@/components/shared/PhoneBreadcrumb';
 import { cn } from '@/libs/utils';
+import { ClassicSettingsSection } from './ClassicSettingsSection';
 import { ProfileDangerZone } from './ProfileDangerZone';
 import { ProfileIdentity } from './ProfileIdentity';
 import { ProfilePlan } from './ProfilePlan';
@@ -18,6 +20,7 @@ type ProfilePageProps = {
   currentUser?: TUser | null;
   currentPlan?: TPlan | null;
   srsSettings?: TSrsSettings | null;
+  classicSettings?: TClassicSettings | null;
   signInMethods?: TSignInMethods | null;
 };
 
@@ -26,6 +29,7 @@ type ProfilePageProps = {
 const NAV_ITEMS = [
   { id: 'account', labelKey: 'account' },
   { id: 'spaced-repetition', labelKey: 'spacedRepetition' },
+  { id: 'classic', labelKey: 'classic' },
   { id: 'security', labelKey: 'security' },
   { id: 'plan', labelKey: 'plan' },
   { id: 'danger', labelKey: 'danger' },
@@ -35,11 +39,11 @@ type TabId = (typeof NAV_ITEMS)[number]['id'];
 
 const TAB_PREFIX = 'tab-';
 
-export const ProfilePage: React.FC<ProfilePageProps> = ({ currentUser, currentPlan, srsSettings, signInMethods }) => {
+export const ProfilePage: React.FC<ProfilePageProps> = ({ currentUser, currentPlan, srsSettings, classicSettings, signInMethods }) => {
   const t = useTranslations('settings');
   const tNav = useTranslations('shell.nav');
   // The spaced repetition tab only exists when its settings loaded.
-  const tabs = useMemo(() => NAV_ITEMS.filter(item => item.id !== 'spaced-repetition' || Boolean(srsSettings)), [srsSettings]);
+  const tabs = useMemo(() => NAV_ITEMS.filter(item => (item.id !== 'spaced-repetition' || Boolean(srsSettings)) && (item.id !== 'classic' || Boolean(classicSettings))), [srsSettings, classicSettings]);
   const [selected, setSelected] = useState<TabId>('account');
   const [isSrsDirty, setIsSrsDirty] = useState(false);
   const current = tabs.some(tab => tab.id === selected) ? selected : (tabs[0]?.id ?? 'account');
@@ -127,6 +131,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ currentUser, currentPl
           <div className="min-w-0">
             {panel('account', <ProfileIdentity currentUser={currentUser} currentPlan={currentPlan} />)}
             {srsSettings && panel('spaced-repetition', <SrsDefaultsSection settings={srsSettings} onDirtyChange={setIsSrsDirty} />)}
+            {classicSettings && panel('classic', <ClassicSettingsSection settings={classicSettings} />)}
             {panel('security', <ProfileSecurity signInMethods={signInMethods} />)}
             {panel('plan', <ProfilePlan role={currentUser?.role ?? ''} currentPlan={currentPlan} />)}
             {panel('danger', <ProfileDangerZone />)}

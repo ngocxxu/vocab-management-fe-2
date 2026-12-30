@@ -5,6 +5,7 @@ export { getAdminPlansPageData } from './services/server/getAdminPlansPageData';
 export { getAdminSystemPageData } from './services/server/getAdminSystemPageData';
 export { getAdminUsersPageData } from './services/server/getAdminUsersPageData';
 export { AdminBroadcastPanel } from './ui/AdminBroadcastPanel';
+export { AdminGradingPanel } from './ui/AdminGradingPanel';
 export { AdminLanguageList } from './ui/AdminLanguageList';
 export { AdminNav } from './ui/AdminNav';
 export { AdminOverview } from './ui/AdminOverview';

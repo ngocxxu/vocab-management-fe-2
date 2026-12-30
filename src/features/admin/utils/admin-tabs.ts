@@ -9,4 +9,5 @@ export const ADMIN_TABS = [
   { path: '/admin/broadcasts', labelKey: 'nav.broadcasts', descriptionKey: 'broadcasts.description' },
   { path: '/admin/system', labelKey: 'nav.system', descriptionKey: 'system.description' },
   { path: '/admin/ai-usage', labelKey: 'nav.aiUsage', descriptionKey: 'aiUsage.description' },
+  { path: '/admin/grading', labelKey: 'nav.grading', descriptionKey: 'grading.description' },
 ] as const;

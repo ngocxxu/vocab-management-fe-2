@@ -7,6 +7,11 @@
     "languageHint": "Đổi ngôn ngữ ứng dụng trên trình duyệt này."
   },
   "errors": {
+    "saveClassicSettings": "Không lưu được cài đặt Classic",
+    "loadClassicSettings": "Không tải được cài đặt Classic",
+    "loadGradingState": "Không tải được bài nộp",
+    "flagGrading": "Không đánh dấu được chấm sai",
+    "regradeGrading": "Không bắt đầu được chấm lại",
     "status": {
       "server": "Đã xảy ra lỗi phía máy chủ. Vui lòng thử lại sau.",
       "tooManyRequests": "Thao tác quá nhanh. Vui lòng thử lại sau."
@@ -105,6 +110,8 @@
     "adminListAiModels": "Không tải được danh sách mô hình AI. Vui lòng thử lại."
   },
   "validation": {
+    "gradingReasonRequired": "Nhập lý do.",
+    "gradingReasonTooLong": "Dùng tối đa 500 ký tự.",
     "emailRequired": "Email là bắt buộc",
     "invalidEmail": "Vui lòng nhập địa chỉ email hợp lệ",
     "passwordRequired": "Mật khẩu là bắt buộc",
@@ -262,6 +269,7 @@
     "nav": {
       "account": "Tài khoản",
       "spacedRepetition": "Lặp lại ngắt quãng",
+      "classic": "Bài kiểm tra Classic",
       "security": "Bảo mật",
       "plan": "Gói dịch vụ",
       "danger": "Xóa tài khoản"
@@ -341,6 +349,27 @@
       "cancel": "Hủy",
       "deleting": "Đang xóa...",
       "confirm": "Xóa vĩnh viễn"
+    },
+    "classic": {
+      "title": "Bài kiểm tra Classic",
+      "description": "Cài đặt cho bài kiểm tra Classic. Áp dụng cho bài kiểm tra bạn tạo hoặc mở từ bây giờ.",
+      "directionLabel": "Hướng dịch điền chỗ trống",
+      "options": {
+        "sourceToTarget": {
+          "label": "Từ nguồn sang đích",
+          "hint": "Dịch từ gốc sang ngôn ngữ đích."
+        },
+        "targetToSource": {
+          "label": "Từ đích sang nguồn",
+          "hint": "Dịch từ ngôn ngữ đích sang ngôn ngữ gốc."
+        },
+        "mixed": {
+          "label": "Trộn",
+          "hint": "Mỗi câu chọn hướng dịch ngẫu nhiên."
+        }
+      },
+      "save": "Lưu",
+      "savedToast": "Đã lưu cài đặt Classic."
     },
     "srs": {
       "title": "Lặp lại ngắt quãng",
@@ -1221,6 +1250,8 @@
       "trainerComplete": "Bộ luyện tập \"{name}\" đã hoàn thành",
       "examGraded": "Kết quả bài \"{name}\" đã có",
       "examGradingFailed": "Chấm bài \"{name}\" bị lỗi. Chạm để chấm lại.",
+      "examRegradedPassed": "Đáp án bài \"{name}\" đã được chấm lại: đúng.",
+      "examRegradedFailed": "Đáp án bài \"{name}\" đã được chấm lại: sai.",
       "trainerUpdate": "Bộ luyện tập \"{name}\" đã được cập nhật",
       "trainerDelete": "Bộ luyện tập \"{name}\" đã bị xóa",
       "trainerRemind": "Nhắc nhở: Hoàn thành bộ luyện tập \"{name}\"",
@@ -2112,6 +2143,35 @@
     "itemDisabled": ", đã vô hiệu hóa"
   },
   "admin": {
+    "grading": {
+      "description": "Tìm bài nộp điền chỗ trống mới nhất của người học bằng ID người dùng và ID bài kiểm tra. Đánh dấu chấm sai, rồi chấm lại.",
+      "stateTitle": "Bài nộp mới nhất",
+      "lookupUserId": "ID người dùng",
+      "lookupTrainerId": "ID bài kiểm tra",
+      "lookup": "Tìm",
+      "lookupError": "Không tải được bài nộp này. Kiểm tra lại ID rồi thử lại.",
+      "gradingStatus": "Trạng thái chấm",
+      "status": {
+        "grading": "Đang chấm",
+        "graded": "Đã chấm",
+        "gradingFailed": "Chấm lỗi",
+        "unknown": "Không rõ"
+      },
+      "submittedAt": "Nộp lúc",
+      "flaggedAt": "Đánh dấu lúc",
+      "notFlagged": "Chưa đánh dấu",
+      "adminRegradedAt": "Chấm lại lúc",
+      "notRegraded": "Chưa chấm lại",
+      "notSet": "—",
+      "reasonLabel": "Vì sao chấm sai?",
+      "reasonPlaceholder": "Mô tả việc chấm sai",
+      "flag": "Đánh dấu chấm sai",
+      "flagSaved": "Đã đánh dấu chấm sai.",
+      "regrade": "Chấm lại",
+      "regradeStarted": "Đã bắt đầu chấm lại. Tải lại sau ít phút để xem kết quả.",
+      "refresh": "Tải lại",
+      "actionError": "Có lỗi xảy ra. Thử lại nhé."
+    },
     "nav": {
       "label": "Mục quản trị",
       "overview": "Tổng quan",
@@ -2121,7 +2181,8 @@
       "wordTypes": "Loại từ",
       "broadcasts": "Thông báo",
       "system": "Hệ thống",
-      "aiUsage": "Sử dụng AI"
+      "aiUsage": "Sử dụng AI",
+      "grading": "Chấm bài"
     },
     "overview": {
       "description": "Đăng ký, nội dung và tình trạng tác vụ trong một cái nhìn.",

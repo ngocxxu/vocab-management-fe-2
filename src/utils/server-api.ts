@@ -43,6 +43,8 @@ import type {
   TUpdateNotificationStatusInput,
 } from '@/types/notification';
 import type { TSrsSettings, TUpdateSrsSettings } from '@/types/srs-settings';
+import type { TAdminGradingState } from '@/types/admin-grading';
+import type { TClassicSettings } from '@/types/classic-settings';
 import type { TSubjectResponse } from '@/types/subject';
 import type { TVocabConflictListResponse, TVocabTrainerConflict } from '@/types/vocab-conflict';
 import type { TBulkVocabUpdateItem, TCreateTextTarget, TCreateVocab, TCsvImportResponse, TTextTarget, TUpdateTextTarget, TVocab } from '@/types/vocab-list';
@@ -575,6 +577,18 @@ export const subjectsApi = {
 };
 
 // Spaced repetition (FSRS) defaults and timezone of the current user
+export const classicSettingsApi = {
+  get: () => {
+    const config = API_METHODS.classicSettings.get();
+    return serverApi.get<TClassicSettings>(config.endpoint);
+  },
+
+  update: (data: TClassicSettings) => {
+    const config = API_METHODS.classicSettings.update(data);
+    return serverApi.put<TClassicSettings>(config.endpoint, config.data);
+  },
+};
+
 export const srsSettingsApi = {
   get: () => {
     const config = API_METHODS.srsSettings.get();
@@ -781,6 +795,20 @@ export const cacheApi = {
 };
 
 export const adminApi = {
+  grading: {
+    get: (userId: string, id: string) => {
+      const config = API_METHODS.admin.grading.get(userId, id);
+      return serverApi.get<TAdminGradingState>(config.endpoint);
+    },
+    flag: (userId: string, id: string, reason: string) => {
+      const config = API_METHODS.admin.grading.flag(userId, id, reason);
+      return serverApi.post<TAdminGradingState>(config.endpoint, config.data);
+    },
+    regrade: (userId: string, id: string) => {
+      const config = API_METHODS.admin.grading.regrade(userId, id);
+      return serverApi.post<TAdminGradingState>(config.endpoint, {});
+    },
+  },
   stats: {
     get: () => {
       const config = API_METHODS.admin.stats();
