@@ -27,6 +27,7 @@ A Classic trainer is a timed test of the words you pick. It repeats on a reminde
 - `Mark unsure` flags a question you want to check later. Only you see the flag. It does not change your score or your result.
 - `Question Navigator` lists every question. Click a number to go to it. Filter the list with `All`, `Unanswered` or `Unsure`. On a phone, open it with `View all` or the `n / total` button at the bottom.
 - Multiple choice and Fill in the Blank (Choice): press `A` to `D` or `1` to `4` to pick an answer. Press `F` to mark the question unsure.
+- Fill in the Blank: a label above the question shows the direction. `Word → Meaning` means the question asks for the translation of a word. `Meaning → Word` means it asks for the source word. When you create a Classic trainer, pick `Direction` in the form. The choice is saved to your Classic settings. Multiple choice, fill in the blank, fill-in-the-blank choice and flip card follow it. Translation audio does not use it. With `Mixed`, about half of the questions go each way, and the label changes from question to question.
 - Flip Card: a card counts as answered after you flip it.
 
 ## Question types

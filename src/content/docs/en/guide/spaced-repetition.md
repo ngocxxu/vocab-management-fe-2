@@ -4,7 +4,7 @@ A spaced repetition trainer gives short daily reviews. Each word comes back just
 
 ## What it does
 
-- Lets you learn in `Recognise`, `Recall` or `Random` directions. `Recognise` shows the word and asks for the meaning. `Recall` shows the meaning and asks for the word.
+- Lets you learn in one of three directions: `Source to target`, `Target to source` or `Mixed`. `Source to target` shows the source word and asks for the target word. `Target to source` shows the target word and asks for the source word. `Mixed` asks each word in one random direction. Turn on `Separate cards for each direction` to get one card per direction for each word, each with its own schedule.
 - Shows `Stats`, with `New`, `In review`, `Mastered`, `Leeches` and `Next 30 days`.
 
 ![Vocab Trainers list with spaced repetition trainers and their status.](/docs/guide/spaced-repetition-1.png)
@@ -13,7 +13,7 @@ A spaced repetition trainer gives short daily reviews. Each word comes back just
 
 1. Open `Vocab Trainer` from the menu and click `Create Trainer`.
 2. Under `Learning Mode`, pick `Spaced repetition`. Then pick a `Question Type`.
-3. Pick words, then choose `Directions to learn`.
+3. Pick words, then choose `Direction`.
 4. Optional: set the `Deadline`. Under `Advanced`, change `Desired retention`, `New questions per day` or `Longest gap between reviews (days)`.
 5. Click `Create Trainer`, then click `Start review` on the trainer. On a phone the form is full screen with `Cancel` at the top left and `Create Trainer` at the top right. If you close it with unsaved changes, the app asks before it discards them.
 6. For each card, rate how well you remembered it: `Again`, `Hard`, `Good` or `Easy`. For a typed answer, click `Check`. If you cannot remember, use `I don't know` or `Show answer`. Press Enter to continue.
@@ -77,7 +77,7 @@ Limits to know:
 ## Rules
 
 - `Question Type` is `Flip Card` or `Fill in the Blank`.
-- `Random` cannot be combined with `Recognise` or `Recall`. Pick at least one direction.
+- `Separate cards for each direction` only shows for `Mixed`. Off: one card per word, in a random direction. On: two cards per word. The directions cannot be changed after the trainer is created.
 - You cannot change directions after the trainer is created.
 - A trainer holds at most 30 words. A new trainer with more than 30 words is split into several trainers, named `Name (1/2)`, `Name (2/2)` and so on. Editing a trainer to more than 30 words is refused. Changing words clears its saved questions.
 - `Desired retention` must be between 70% and 97%.

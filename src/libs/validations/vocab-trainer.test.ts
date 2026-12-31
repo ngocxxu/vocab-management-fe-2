@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { EFillInBlankDirection } from '@/enum/classic-settings';
 import { EFsrsDirection, EQuestionType, ETrainerMode } from '@/enum/vocab-trainer';
 import {
   countCards,
@@ -20,6 +21,7 @@ const fsrsForm = {
   vocabAssignmentIds: ['v1'],
   reminderSpacingDays: 2,
   reminderMaxRepeat: 6,
+  classicDirection: EFillInBlankDirection.SOURCE_TO_TARGET,
   fsrsDirections: [EFsrsDirection.SOURCE_TO_TARGET, EFsrsDirection.TARGET_TO_SOURCE],
   fsrsDesiredRetention: 0.9,
   fsrsMaximumInterval: 36500,

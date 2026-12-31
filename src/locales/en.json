@@ -175,20 +175,6 @@
       "hint": "Short daily reviews; each word returns just before you would forget it."
     }
   },
-  "directions": {
-    "sourceToTarget": {
-      "label": "Word → meaning",
-      "hint": "See the word, recall its meaning."
-    },
-    "targetToSource": {
-      "label": "Meaning → word",
-      "hint": "See the meaning, recall the word."
-    },
-    "random": {
-      "label": "Random",
-      "hint": "One card per word, asked in either direction at random."
-    }
-  },
   "supportCategories": {
     "bugReport": "Bug Report",
     "featureRequest": "Feature Request",
@@ -353,19 +339,19 @@
     "classic": {
       "title": "Classic test",
       "description": "Settings for Classic tests. They apply to tests you make or open from now on.",
-      "directionLabel": "Fill-in-the-blank direction",
+      "directionLabel": "Direction",
       "options": {
         "sourceToTarget": {
           "label": "Source to target",
-          "hint": "Translate the source word into the target language."
+          "hint": "You see the source word. Answer with the target word."
         },
         "targetToSource": {
           "label": "Target to source",
-          "hint": "Translate the target word into the source language."
+          "hint": "You see the target word. Answer with the source word."
         },
         "mixed": {
           "label": "Mixed",
-          "hint": "Each question picks a direction at random."
+          "hint": "Each word is asked in one random direction."
         }
       },
       "save": "Save",
@@ -378,8 +364,7 @@
       "newTrainersDescription": "Starting values for spaced repetition trainers you create. Trainers you already have are not changed.",
       "targetRecall": "Target recall",
       "recallSentence": "At {percent}%, you will recall about {recall} of every 10 words when they come up for review. A higher target means more reviews.",
-      "directions": "Directions to learn",
-      "directionsDescription": "Each direction is reviewed on its own. The directions of a trainer cannot be changed after it is created.",
+      "directionsDescription": "The directions of a trainer cannot be changed after it is created.",
       "questionType": "Question type",
       "emailReminders": "Email reminders",
       "emailRemindersDescription": "One email per trainer per day, skipped when nothing is due. It stops after 3 emails without a review.",
@@ -1743,14 +1728,16 @@
       "noTranslationTitle": "{count, plural, one {# word has} other {# words have}} no translation yet",
       "noTranslationBody": "They get no questions until you add a translation: {words}{more}.",
       "moreWords": " and {count} more",
-      "directions": "Directions to learn",
-      "directionRecognise": "Recognise",
-      "directionRecogniseHint": "See the word, know the meaning",
-      "directionRecall": "Recall",
-      "directionRecallHint": "See the meaning, produce the word",
-      "directionRandom": "Random",
-      "directionRandomHint": "One card per word, asked in either direction at random.",
-      "directionsNote": "Recognise and Recall ask each word once per direction, then on a schedule until you know it. Random asks each word once, in a random direction.",
+      "directions": "Direction",
+      "directionSourceToTarget": "Source to target",
+      "directionSourceToTargetHelp": "You see the source word. Answer with the target word.",
+      "directionTargetToSource": "Target to source",
+      "directionTargetToSourceHelp": "You see the target word. Answer with the source word.",
+      "directionMixed": "Mixed",
+      "directionMixedHelp": "Each word is asked in one random direction.",
+      "separateCards": "Separate cards for each direction",
+      "separateCardsHelp": "Off: one card per word. On: each direction gets its own card and schedule.",
+      "cardCountLine": "{words, plural, one {# word} other {# words}} = {cards, plural, one {# card} other {# cards}}",
       "directionsLocked": "Directions are fixed after the trainer is created.",
       "deadline": "Deadline",
       "optional": "(optional)",

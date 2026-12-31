@@ -71,6 +71,11 @@ vi.mock('@/actions/statistics', () => ({
   getProblematicVocabIdsForPractice: vi.fn(),
 }));
 
+vi.mock('@/actions/classic-settings', () => ({
+  getClassicSettings: vi.fn(async () => ({ direction: 'MIXED' })),
+  updateClassicSettings: vi.fn(),
+}));
+
 const makeTrainer = (id: string) => ({
   id,
   name: `Trainer ${id}`,

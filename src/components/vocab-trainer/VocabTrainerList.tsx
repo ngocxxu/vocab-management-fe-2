@@ -11,6 +11,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition
 import { toast } from 'sonner';
 import { useForm } from 'react-hook-form';
 import { getProblematicVocabIdsForPractice } from '@/actions/statistics';
+import { getClassicSettings, updateClassicSettings } from '@/actions/classic-settings';
 import { getSrsSettings } from '@/actions/srs-settings';
 import { createVocabTrainer, deleteVocabTrainersBulk, updateFsrsSettings, updateVocabTrainer } from '@/actions/vocab-trainers';
 import { BulkDeleteDialog, ErrorState } from '@/shared/ui/shared';
@@ -19,6 +20,7 @@ import { SelectToggle } from '@/components/shared/SelectToggle';
 import { Form } from '@/shared/ui/form';
 import { DataTable } from '@/shared/ui/table';
 import { QUESTION_TYPE_OPTIONS } from '@/constants/vocab-trainer';
+import { EFillInBlankDirection } from '@/enum/classic-settings';
 import { EFsrsDirection, EQuestionType, ETrainerMode } from '@/enum/vocab-trainer';
 import { CLASSIC_MAX_REPEAT, CLASSIC_SPACING_DAYS, createTrainerFormSchema, dateInputToEndsAt, endsAtToDateInput, FSRS_MAX_INTERVAL_DAYS } from '@/libs/validations/vocab-trainer';
 import { useApiPagination, useBulkDelete, useDialogState } from '@/hooks';
@@ -43,7 +45,8 @@ const SYSTEM_RETENTION = 0.9;
 const ALL_DIRECTIONS = [EFsrsDirection.SOURCE_TO_TARGET, EFsrsDirection.TARGET_TO_SOURCE];
 
 // The FSRS fields only matter in FSRS mode; they start from the user's defaults when those are known.
-const buildDefaultValues = (srsDefaults?: TSrsDefaults): FormData => ({
+// The Classic direction is the user's setting: it starts from that, or from the server default (MIXED).
+const buildDefaultValues = (srsDefaults?: TSrsDefaults, classicDirection: EFillInBlankDirection = EFillInBlankDirection.MIXED): FormData => ({
   name: '',
   mode: ETrainerMode.CLASSIC,
   questionType: EQuestionType.MULTIPLE_CHOICE,
@@ -52,6 +55,7 @@ const buildDefaultValues = (srsDefaults?: TSrsDefaults): FormData => ({
   vocabAssignmentIds: [],
   reminderSpacingDays: CLASSIC_SPACING_DAYS.default,
   reminderMaxRepeat: CLASSIC_MAX_REPEAT.default,
+  classicDirection,
   fsrsDirections: srsDefaults?.directions ?? ALL_DIRECTIONS,
   fsrsDesiredRetention: srsDefaults?.desiredRetention ?? SYSTEM_RETENTION,
   fsrsMaximumInterval: FSRS_MAX_INTERVAL_DAYS,
@@ -91,6 +95,8 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
 
   const [srsDefaults, setSrsDefaults] = useState<TSrsDefaults | undefined>();
   const [isSrsDefaultsLoading, setIsSrsDefaultsLoading] = useState(true);
+  // The user's Classic direction as last saved. A save is sent only when the form value differs from it.
+  const [savedClassicDirection, setSavedClassicDirection] = useState<EFillInBlankDirection>(EFillInBlankDirection.MIXED);
   // The trainer whose ended cycle a new one is being started from.
   const [cloneTarget, setCloneTarget] = useState<TVocabTrainer | null>(null);
   // A deadline that is kept as it is stays valid after it has passed, so an ended trainer can still be renamed.
@@ -121,7 +127,7 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
   const resetForm = () => {
     setOriginalEndsAt('');
     setEarnedPasses(0);
-    form.reset(buildDefaultValues(srsDefaults));
+    form.reset(buildDefaultValues(srsDefaults, savedClassicDirection));
   };
 
   const dialogState = useDialogState<TVocabTrainer>({
@@ -139,13 +145,15 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
   // request has failed, so a trainer is never started from system defaults while the user's are still on their way.
   useEffect(() => {
     let cancelled = false;
-    getSrsSettings()
-      .then(({ defaults }) => {
+    Promise.all([getSrsSettings(), getClassicSettings().then(settings => settings.direction, () => undefined)])
+      .then(([{ defaults }, classicDirection]) => {
         if (cancelled) {
           return;
         }
+        const direction = classicDirection ?? EFillInBlankDirection.MIXED;
         setSrsDefaults(defaults);
-        form.reset(buildDefaultValues(defaults));
+        setSavedClassicDirection(direction);
+        form.reset(buildDefaultValues(defaults, direction));
       })
       .catch(() => undefined)
       .finally(() => {
@@ -307,6 +315,12 @@ const VocabTrainerList: React.FC<VocabTrainerListProps> = ({ initialData, initia
 
       const isFsrs = formData.mode === ETrainerMode.FSRS;
       const editingItem = dialogState.editMode ? dialogState.editingItem : null;
+
+      // The Classic direction is the user's setting. It is saved for any Classic trainer, and only when it changed.
+      if (!isFsrs && formData.questionType !== EQuestionType.TRANSLATION_AUDIO && formData.classicDirection !== savedClassicDirection) {
+        await updateClassicSettings({ direction: formData.classicDirection });
+        setSavedClassicDirection(formData.classicDirection);
+      }
 
       if (editingItem) {
         await updateVocabTrainer(editingItem.id, buildUpdateVocabTrainerPayload(formData));

@@ -175,20 +175,6 @@
       "hint": "Ôn ngắn mỗi ngày; mỗi từ quay lại ngay trước khi bạn sắp quên."
     }
   },
-  "directions": {
-    "sourceToTarget": {
-      "label": "Từ → nghĩa",
-      "hint": "Xem từ, nhớ lại nghĩa của nó."
-    },
-    "targetToSource": {
-      "label": "Nghĩa → từ",
-      "hint": "Xem nghĩa, nhớ lại từ."
-    },
-    "random": {
-      "label": "Ngẫu nhiên",
-      "hint": "Một card cho mỗi từ, hỏi theo chiều ngẫu nhiên."
-    }
-  },
   "supportCategories": {
     "bugReport": "Báo lỗi",
     "featureRequest": "Yêu cầu tính năng",
@@ -353,19 +339,19 @@
     "classic": {
       "title": "Bài kiểm tra Classic",
       "description": "Cài đặt cho bài kiểm tra Classic. Áp dụng cho bài kiểm tra bạn tạo hoặc mở từ bây giờ.",
-      "directionLabel": "Hướng dịch điền chỗ trống",
+      "directionLabel": "Hướng dịch",
       "options": {
         "sourceToTarget": {
-          "label": "Từ nguồn sang đích",
-          "hint": "Dịch từ gốc sang ngôn ngữ đích."
+          "label": "Nguồn sang đích",
+          "hint": "Bạn thấy từ nguồn. Trả lời bằng từ đích."
         },
         "targetToSource": {
-          "label": "Từ đích sang nguồn",
-          "hint": "Dịch từ ngôn ngữ đích sang ngôn ngữ gốc."
+          "label": "Đích sang nguồn",
+          "hint": "Bạn thấy từ đích. Trả lời bằng từ nguồn."
         },
         "mixed": {
           "label": "Trộn",
-          "hint": "Mỗi câu chọn hướng dịch ngẫu nhiên."
+          "hint": "Mỗi từ được hỏi theo một chiều ngẫu nhiên."
         }
       },
       "save": "Lưu",
@@ -378,8 +364,7 @@
       "newTrainersDescription": "Giá trị ban đầu cho các luyện từ lặp lại ngắt quãng bạn tạo. Các luyện từ đã có không thay đổi.",
       "targetRecall": "Tỷ lệ nhớ mục tiêu",
       "recallSentence": "Ở mức {percent}%, bạn sẽ nhớ khoảng {recall} trong mỗi 10 từ khi đến lượt ôn. Mục tiêu càng cao thì càng nhiều lượt ôn.",
-      "directions": "Chiều học",
-      "directionsDescription": "Mỗi chiều được ôn riêng. Chiều của một luyện từ không thể đổi sau khi tạo.",
+      "directionsDescription": "Chiều của một luyện từ không thể đổi sau khi tạo.",
       "questionType": "Loại câu hỏi",
       "emailReminders": "Nhắc qua email",
       "emailRemindersDescription": "Mỗi luyện từ gửi tối đa một email mỗi ngày, bỏ qua khi không có thẻ đến hạn. Ngừng sau 3 email mà không ôn.",
@@ -1743,14 +1728,16 @@
       "noTranslationTitle": "{count} từ chưa có bản dịch",
       "noTranslationBody": "Các từ này sẽ không có câu hỏi cho đến khi bạn thêm bản dịch: {words}{more}.",
       "moreWords": " và {count} từ khác",
-      "directions": "Chiều học",
-      "directionRecognise": "Nhận biết",
-      "directionRecogniseHint": "Thấy từ, biết nghĩa",
-      "directionRecall": "Nhớ lại",
-      "directionRecallHint": "Thấy nghĩa, tự nhớ ra từ",
-      "directionRandom": "Ngẫu nhiên",
-      "directionRandomHint": "Một card cho mỗi từ, hỏi theo chiều ngẫu nhiên.",
-      "directionsNote": "Nhận biết và Nhớ lại hỏi mỗi từ một lần cho mỗi chiều, sau đó theo lịch cho đến khi bạn nhớ. Ngẫu nhiên hỏi mỗi từ một lần, theo chiều ngẫu nhiên.",
+      "directions": "Hướng dịch",
+      "directionSourceToTarget": "Nguồn sang đích",
+      "directionSourceToTargetHelp": "Bạn thấy từ nguồn. Trả lời bằng từ đích.",
+      "directionTargetToSource": "Đích sang nguồn",
+      "directionTargetToSourceHelp": "Bạn thấy từ đích. Trả lời bằng từ nguồn.",
+      "directionMixed": "Trộn",
+      "directionMixedHelp": "Mỗi từ được hỏi theo một chiều ngẫu nhiên.",
+      "separateCards": "Thẻ riêng cho mỗi chiều",
+      "separateCardsHelp": "Tắt: mỗi từ một thẻ. Bật: mỗi chiều có thẻ và lịch học riêng.",
+      "cardCountLine": "{words} từ = {cards} thẻ",
       "directionsLocked": "Các chiều được cố định sau khi tạo bộ luyện tập.",
       "deadline": "Hạn chót",
       "optional": "(không bắt buộc)",

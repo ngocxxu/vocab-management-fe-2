@@ -5,6 +5,7 @@ import { DangerTriangle } from '@solar-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 import { Button } from '@/shared/ui/button';
+import { Label } from '@/shared/ui/label';
 import { ResponsiveSelect } from '@/shared/ui/responsive-select';
 import { isAllScope } from '@/utils/trainer-scope';
 
@@ -46,7 +47,7 @@ const VocabSelectionScope: React.FC<VocabSelectionScopeProps> = ({
       </p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <span className="text-xs font-medium text-muted-foreground">{t('sourceLanguage')}</span>
+          <Label>{t('sourceLanguage')}</Label>
           <ResponsiveSelect
             value={sourceLanguageCode}
             onValueChange={handleSourceChange}
@@ -60,7 +61,7 @@ const VocabSelectionScope: React.FC<VocabSelectionScopeProps> = ({
           />
         </div>
         <div className="space-y-2">
-          <span className="text-xs font-medium text-muted-foreground">{t('targetLanguage')}</span>
+          <Label>{t('targetLanguage')}</Label>
           <ResponsiveSelect
             value={targetLanguageCode}
             onValueChange={handleTargetChange}

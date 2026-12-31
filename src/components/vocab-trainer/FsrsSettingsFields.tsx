@@ -9,9 +9,11 @@ import { Button } from '@/shared/ui/button';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form';
 import { Input } from '@/shared/ui/input';
 import { Slider } from '@/shared/ui/slider';
-import { EFsrsDirection } from '@/enum/vocab-trainer';
-import { cn } from '@/libs/utils';
-import { toggleDirection } from '@/utils/fsrs-directions';
+import DirectionRadioGroup from '@/components/vocab-trainer/DirectionRadioGroup';
+import SeparateCardsSwitch from '@/components/vocab-trainer/SeparateCardsSwitch';
+import type { EFsrsDirection } from '@/enum/vocab-trainer';
+import type { TDirectionChoice } from '@/utils/fsrs-directions';
+import { choiceFromDirections, directionsFromChoice, isSeparateCards } from '@/utils/fsrs-directions';
 import { formatRecallPerTen, SRS_MAX_RETENTION, SRS_MIN_RETENTION } from '@/libs/validations/srs-settings';
 import { countCards, FSRS_MAX_INTERVAL_DAYS, suggestNewPerDay } from '@/libs/validations/vocab-trainer';
 
@@ -24,12 +26,6 @@ type FsrsSettingsFieldsProps = Readonly<{
 }>;
 
 type FsrsCardCountProps = Pick<FsrsSettingsFieldsProps, 'wordCount' | 'wordsWithoutTranslation'>;
-
-const DIRECTION_OPTIONS = [
-  { value: EFsrsDirection.SOURCE_TO_TARGET, titleKey: 'directionRecognise', hintKey: 'directionRecogniseHint', example: 'apple → quả táo' },
-  { value: EFsrsDirection.TARGET_TO_SOURCE, titleKey: 'directionRecall', hintKey: 'directionRecallHint', example: 'quả táo → apple' },
-  { value: EFsrsDirection.RANDOM, titleKey: 'directionRandom', hintKey: 'directionRandomHint', example: 'apple ⇄ quả táo' },
-];
 
 const MAX_LISTED_WORDS = 5;
 const ADVANCED_FIELDS = ['fsrsDesiredRetention', 'fsrsNewPerDay', 'fsrsMaximumInterval'] as const;
@@ -73,13 +69,32 @@ const FsrsSettingsFields: React.FC<FsrsSettingsFieldsProps> = ({ editMode, wordC
   const t = useTranslations('trainer.settings');
   const form = useFormContext();
   const endsAt = form.watch('fsrsEndsAt') as string;
-  const { directions, cards } = useCardCount({ wordCount, wordsWithoutTranslation });
+  const { directions, cardWords, cards } = useCardCount({ wordCount, wordsWithoutTranslation });
   const suggestion = suggestNewPerDay(cards, endsAt, new Date());
   // Advanced is collapsed by default; open it when one of its fields fails validation so the error is not hidden.
   const advancedHasError = ADVANCED_FIELDS.some(name => Boolean(form.formState.errors[name]));
 
-  const pickDirection = (direction: EFsrsDirection) => {
-    form.setValue('fsrsDirections', toggleDirection(directions, direction), { shouldDirty: true, shouldValidate: true });
+  // The form shows one choice. Stored directions are derived from it, so the same copy and layout as Classic apply.
+  const choice = choiceFromDirections(directions);
+  const separateCards = isSeparateCards(directions);
+  const directionOptions = [
+    { value: 'sourceToTarget' as const, title: t('directionSourceToTarget'), example: 'apple → quả táo', help: t('directionSourceToTargetHelp') },
+    { value: 'targetToSource' as const, title: t('directionTargetToSource'), example: 'quả táo → apple', help: t('directionTargetToSourceHelp') },
+    { value: 'mixed' as const, title: t('directionMixed'), example: 'apple ⇄ quả táo', help: t('directionMixedHelp') },
+  ];
+
+  const saveDirections = (next: EFsrsDirection[]) => {
+    form.setValue('fsrsDirections', next, { shouldDirty: true, shouldValidate: true });
+  };
+
+  const pickChoice = (next: TDirectionChoice) => {
+    if (next !== choice) {
+      saveDirections(directionsFromChoice(next, false));
+    }
+  };
+
+  const setSeparateCards = (on: boolean) => {
+    saveDirections(directionsFromChoice('mixed', on));
   };
 
   return (
@@ -110,31 +125,24 @@ const FsrsSettingsFields: React.FC<FsrsSettingsFieldsProps> = ({ editMode, wordC
         render={() => (
           <FormItem>
             <FormLabel>{t('directions')}</FormLabel>
-            <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2" role="group" aria-label={t('directions')}>
-              {DIRECTION_OPTIONS.map((option) => {
-                const selected = directions.includes(option.value);
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    aria-pressed={selected}
-                    disabled={editMode}
-                    onClick={() => pickDirection(option.value)}
-                    className={cn(
-                      'rounded-xl border p-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed',
-                      selected ? 'border-primary bg-primary/10' : 'border-border bg-card hover:bg-muted',
-                      editMode && !selected && 'opacity-50',
-                    )}
-                  >
-                    <span className="block text-sm font-semibold text-foreground">{t(option.titleKey)}</span>
-                    <span className="mt-0.5 block text-sm text-primary">{option.example}</span>
-                    <span className="mt-1 block text-xs text-muted-foreground">{t(option.hintKey)}</span>
-                  </button>
-                );
-              })}
-            </div>
-            <p className="mt-2 text-xs text-muted-foreground">
-              {t('directionsNote')}
+            <DirectionRadioGroup
+              label={t('directions')}
+              options={directionOptions}
+              value={choice}
+              onChange={pickChoice}
+              disabled={editMode}
+            />
+            {choice === 'mixed' && (
+              <SeparateCardsSwitch
+                label={t('separateCards')}
+                helpText={t('separateCardsHelp')}
+                checked={separateCards}
+                onCheckedChange={setSeparateCards}
+                disabled={editMode}
+              />
+            )}
+            <p className="mt-2 text-sm text-muted-foreground">
+              {t('cardCountLine', { words: cardWords, cards })}
             </p>
             {editMode && (
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -202,73 +210,75 @@ const FsrsSettingsFields: React.FC<FsrsSettingsFieldsProps> = ({ editMode, wordC
             )}
           />
 
-          <FormField
-            control={form.control}
-            name="fsrsNewPerDay"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  {t('newPerDay')}
-                  {' '}
-                  <span className="font-normal text-muted-foreground">{t('noLimit')}</span>
-                </FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    className="mt-1"
-                    placeholder={t('noLimitPlaceholder')}
-                    value={field.value ?? ''}
-                    onChange={event => field.onChange(event.target.value === '' ? null : Number(event.target.value))}
-                  />
-                </FormControl>
-                {suggestion !== null && field.value !== suggestion && (
-                  <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                    <span>
-                      {t('suggestion', { perDay: suggestion, cards })}
-                    </span>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => form.setValue('fsrsNewPerDay', suggestion, { shouldDirty: true, shouldValidate: true })}
-                    >
-                      {t('suggestionUse', { count: suggestion })}
-                    </Button>
-                  </div>
-                )}
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="fsrsNewPerDay"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    {t('newPerDay')}
+                    {' '}
+                    <span className="font-normal text-muted-foreground">{t('noLimit')}</span>
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      className="mt-1"
+                      placeholder={t('noLimitPlaceholder')}
+                      value={field.value ?? ''}
+                      onChange={event => field.onChange(event.target.value === '' ? null : Number(event.target.value))}
+                    />
+                  </FormControl>
+                  {suggestion !== null && field.value !== suggestion && (
+                    <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                      <span>
+                        {t('suggestion', { perDay: suggestion, cards })}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => form.setValue('fsrsNewPerDay', suggestion, { shouldDirty: true, shouldValidate: true })}
+                      >
+                        {t('suggestionUse', { count: suggestion })}
+                      </Button>
+                    </div>
+                  )}
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <FormField
-            control={form.control}
-            name="fsrsMaximumInterval"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('maxInterval')}</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    max={FSRS_MAX_INTERVAL_DAYS}
-                    className="mt-1"
-                    value={Number.isNaN(field.value) ? '' : field.value}
-                    onChange={event => field.onChange(event.target.value === '' ? Number.NaN : Number(event.target.value))}
-                  />
-                </FormControl>
-                <p className="text-sm text-muted-foreground">
-                  {field.value === FSRS_MAX_INTERVAL_DAYS
-                    ? t('longTerm')
-                    : t('comeBack', { days: field.value })}
-                </p>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+            <FormField
+              control={form.control}
+              name="fsrsMaximumInterval"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('maxInterval')}</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={FSRS_MAX_INTERVAL_DAYS}
+                      className="mt-1"
+                      value={Number.isNaN(field.value) ? '' : field.value}
+                      onChange={event => field.onChange(event.target.value === '' ? Number.NaN : Number(event.target.value))}
+                    />
+                  </FormControl>
+                  <p className="text-sm text-muted-foreground">
+                    {field.value === FSRS_MAX_INTERVAL_DAYS
+                      ? t('longTerm')
+                      : t('comeBack', { days: field.value })}
+                  </p>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
         </div>
       </details>
     </div>
