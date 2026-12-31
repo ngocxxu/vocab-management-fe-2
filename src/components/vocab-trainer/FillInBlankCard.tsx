@@ -24,6 +24,15 @@ function parseContentWithQuotedHighlight(content: string): React.ReactNode {
   });
 }
 
+/**
+ * The server sets each question's direction in `type`: textSource asks for the translation of the source word,
+ * textTarget asks for the source word. The Classic setting picks it (MIXED picks per question).
+ */
+const DIRECTION_LABEL_KEY: Record<string, 'sourceToTarget' | 'targetToSource'> = {
+  textSource: 'sourceToTarget',
+  textTarget: 'targetToSource',
+};
+
 /** Question text and the answer input. The number pill and Mark unsure sit in ExamQuestionPanel. */
 const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   question,
@@ -32,6 +41,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   handleKeyDown,
 }) => {
   const t = useTranslations('trainer.fillIn');
+  const tDirection = useTranslations('trainer.fsrs.direction');
   const answer = selectedAnswer || '';
 
   const questionContent = useMemo(
@@ -39,8 +49,18 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
     [question.content],
   );
 
+  const directionKey = DIRECTION_LABEL_KEY[question.type];
+
   return (
     <div className="space-y-6 sm:space-y-8">
+      {directionKey && (
+        <div className="flex justify-center">
+          <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold tracking-wide text-primary">
+            {tDirection(directionKey)}
+          </span>
+        </div>
+      )}
+
       <h2 className="text-center text-xl leading-snug font-bold text-foreground sm:text-3xl lg:text-4xl">
         {questionContent}
       </h2>

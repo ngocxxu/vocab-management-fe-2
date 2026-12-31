@@ -79,7 +79,7 @@ const TrainerBasicInfoForm: React.FC<TrainerBasicInfoFormProps> = ({ userRole, s
   const questionTypeOptions = isFsrs ? FSRS_QUESTION_TYPE_OPTIONS : QUESTION_TYPE_OPTIONS;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         {t('trainer.form.basicInfo')}
       </h3>
@@ -98,7 +98,6 @@ const TrainerBasicInfoForm: React.FC<TrainerBasicInfoFormProps> = ({ userRole, s
                     field.onChange(e);
                     form.clearErrors('name');
                   }}
-                  className="mt-1"
                 />
               </FormControl>
               <FormMessage />
@@ -112,7 +111,7 @@ const TrainerBasicInfoForm: React.FC<TrainerBasicInfoFormProps> = ({ userRole, s
           render={({ field }) => (
             <FormItem>
               <FormLabel>{t('trainer.form.mode')}</FormLabel>
-              <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label={t('trainer.form.modeAria')}>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label={t('trainer.form.modeAria')}>
                 {MODE_OPTIONS.map(option => (
                   <button
                     key={option.value}
@@ -162,7 +161,7 @@ const TrainerBasicInfoForm: React.FC<TrainerBasicInfoFormProps> = ({ userRole, s
                   value={field.value}
                   placeholder={t('trainer.form.questionTypePlaceholder')}
                   title={t('trainer.form.questionType')}
-                  triggerClassName="mt-1 w-full"
+                  triggerClassName="w-full"
                   options={questionTypeOptions.map(option => ({
                     value: option.value,
                     label: option.value === EQuestionType.TRANSLATION_AUDIO && isGuest

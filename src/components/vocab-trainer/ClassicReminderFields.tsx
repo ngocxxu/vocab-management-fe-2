@@ -22,68 +22,70 @@ export default function ClassicReminderFields({ earnedPasses }: ClassicReminderF
         {t('reminderTitle')}
       </h3>
 
-      <FormField
-        control={form.control}
-        name="reminderSpacingDays"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>{t('spacingLabel')}</FormLabel>
-            <FormControl>
-              <Input
-                type="number"
-                inputMode="numeric"
-                step={1}
-                min={CLASSIC_SPACING_DAYS.min}
-                max={CLASSIC_SPACING_DAYS.max}
-                name={field.name}
-                ref={field.ref}
-                onBlur={field.onBlur}
-                value={field.value}
-                onChange={(event) => {
-                  field.onChange(Number(event.target.value));
-                  form.clearErrors('reminderSpacingDays');
-                }}
-              />
-            </FormControl>
-            <FormDescription>
-              {t('spacingHint', { min: CLASSIC_SPACING_DAYS.min, max: CLASSIC_SPACING_DAYS.max })}
-            </FormDescription>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <FormField
+          control={form.control}
+          name="reminderSpacingDays"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t('spacingLabel')}</FormLabel>
+              <FormControl>
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  step={1}
+                  min={CLASSIC_SPACING_DAYS.min}
+                  max={CLASSIC_SPACING_DAYS.max}
+                  name={field.name}
+                  ref={field.ref}
+                  onBlur={field.onBlur}
+                  value={field.value}
+                  onChange={(event) => {
+                    field.onChange(Number(event.target.value));
+                    form.clearErrors('reminderSpacingDays');
+                  }}
+                />
+              </FormControl>
+              <FormDescription>
+                {t('spacingHint', { min: CLASSIC_SPACING_DAYS.min, max: CLASSIC_SPACING_DAYS.max })}
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-      <FormField
-        control={form.control}
-        name="reminderMaxRepeat"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>{t('maxRepeatLabel')}</FormLabel>
-            <FormControl>
-              <Input
-                type="number"
-                inputMode="numeric"
-                step={1}
-                min={Math.max(CLASSIC_MAX_REPEAT.min, earnedPasses)}
-                max={CLASSIC_MAX_REPEAT.max}
-                name={field.name}
-                ref={field.ref}
-                onBlur={field.onBlur}
-                value={field.value}
-                onChange={(event) => {
-                  field.onChange(Number(event.target.value));
-                  form.clearErrors('reminderMaxRepeat');
-                }}
-              />
-            </FormControl>
-            <FormDescription>
-              {t('maxRepeatHint', { min: CLASSIC_MAX_REPEAT.min, max: CLASSIC_MAX_REPEAT.max })}
-              {earnedPasses > 0 && ` ${t('earnedFloor', { count: earnedPasses })}`}
-            </FormDescription>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+        <FormField
+          control={form.control}
+          name="reminderMaxRepeat"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t('maxRepeatLabel')}</FormLabel>
+              <FormControl>
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  step={1}
+                  min={Math.max(CLASSIC_MAX_REPEAT.min, earnedPasses)}
+                  max={CLASSIC_MAX_REPEAT.max}
+                  name={field.name}
+                  ref={field.ref}
+                  onBlur={field.onBlur}
+                  value={field.value}
+                  onChange={(event) => {
+                    field.onChange(Number(event.target.value));
+                    form.clearErrors('reminderMaxRepeat');
+                  }}
+                />
+              </FormControl>
+              <FormDescription>
+                {t('maxRepeatHint', { min: CLASSIC_MAX_REPEAT.min, max: CLASSIC_MAX_REPEAT.max })}
+                {earnedPasses > 0 && ` ${t('earnedFloor', { count: earnedPasses })}`}
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </div>
     </div>
   );
 }

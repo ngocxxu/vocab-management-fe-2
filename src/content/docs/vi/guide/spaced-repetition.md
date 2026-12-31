@@ -4,7 +4,7 @@ Bộ luyện tập lặp lại ngắt quãng có các buổi ôn ngắn mỗi ng
 
 ## Trang này làm gì
 
-- Cho bạn học theo chiều `Nhận biết`, `Nhớ lại` hoặc `Ngẫu nhiên`. `Nhận biết`: thấy từ, hỏi nghĩa. `Nhớ lại`: thấy nghĩa, hỏi từ.
+- Cho bạn học theo một trong ba chiều: `Nguồn sang đích`, `Đích sang nguồn` hoặc `Trộn`. `Nguồn sang đích`: thấy từ nguồn, trả lời bằng từ đích. `Đích sang nguồn`: thấy từ đích, trả lời bằng từ nguồn. `Trộn`: mỗi từ được hỏi theo một chiều ngẫu nhiên. Bật `Thẻ riêng cho mỗi chiều` để mỗi từ có một thẻ cho mỗi chiều, mỗi thẻ có lịch học riêng.
 - Hiện `Thống kê` gồm `Mới`, `Đang ôn`, `Đã thành thạo`, `Câu hay quên` và `30 ngày tới`.
 
 ![Danh sách bộ luyện tập với các bộ Lặp lại ngắt quãng và trạng thái của chúng.](/docs/guide/spaced-repetition-1.png)
@@ -13,7 +13,7 @@ Bộ luyện tập lặp lại ngắt quãng có các buổi ôn ngắn mỗi ng
 
 1. Mở `Luyện từ vựng` từ menu rồi bấm `Tạo bộ luyện tập`.
 2. Chọn `Lặp lại ngắt quãng` ở `Chế độ học`, rồi chọn `Loại câu hỏi`.
-3. Chọn từ, rồi chọn `Chiều học`.
+3. Chọn từ, rồi chọn `Hướng dịch`.
 4. Tùy chọn: đặt `Hạn chót`. Trong `Nâng cao`, đổi `Tỉ lệ nhớ mong muốn`, `Số câu mới mỗi ngày` hoặc `Khoảng cách ôn lại lâu nhất (ngày)`.
 5. Bấm `Tạo bộ luyện tập`, rồi bấm `Bắt đầu ôn tập`. Trên điện thoại, biểu mẫu hiện toàn màn hình với `Hủy` ở góc trên bên trái và `Tạo bộ luyện tập` ở góc trên bên phải. Nếu đóng khi có thay đổi chưa lưu, ứng dụng sẽ hỏi trước khi bỏ.
 6. Với mỗi thẻ, chọn mức nhớ: `Quên`, `Khó`, `Nhớ` hoặc `Dễ`. Với câu trả lời bằng chữ, bấm `Kiểm tra`. Nếu không nhớ, bấm `Tôi không biết` hoặc `Hiện đáp án`. Nhấn Enter để tiếp tục.
@@ -77,7 +77,7 @@ Giới hạn cần biết:
 ## Quy tắc
 
 - `Loại câu hỏi` là `Thẻ lật` hoặc `Điền vào chỗ trống`.
-- `Ngẫu nhiên` không dùng chung với `Nhận biết` hoặc `Nhớ lại`. Bạn phải chọn ít nhất một chiều.
+- `Thẻ riêng cho mỗi chiều` chỉ hiện khi chọn `Trộn`. Tắt: mỗi từ một thẻ, chiều ngẫu nhiên. Bật: mỗi từ hai thẻ. Không đổi được chiều sau khi tạo bộ luyện tập.
 - Không đổi được chiều học sau khi tạo bộ luyện tập.
 - Một bộ luyện tập chứa tối đa 30 từ. Bộ luyện tập mới có hơn 30 từ sẽ được tách thành nhiều bộ luyện tập, đặt tên `Tên (1/2)`, `Tên (2/2)` và tiếp tục như vậy. Sửa để có hơn 30 từ sẽ bị từ chối. Đổi từ cũng xóa câu hỏi đã lưu.
 - `Tỉ lệ nhớ mong muốn` phải từ 70% đến 97%.

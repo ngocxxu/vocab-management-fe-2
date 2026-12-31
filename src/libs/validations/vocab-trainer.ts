@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { EFillInBlankDirection } from '@/enum/classic-settings';
 import { EFsrsDirection, EQuestionType, ETrainerMode } from '@/enum/vocab-trainer';
 import { isRandomWithOthers } from '@/utils/fsrs-directions';
 import { SRS_MAX_RETENTION, SRS_MIN_RETENTION } from './srs-settings';
@@ -125,6 +126,8 @@ export function createTrainerFormSchema({ originalEndsAt = '', earnedPasses = 0,
       reminderSpacingDays: z.number(),
       /** Classic only: Passes that complete the trainer (T). */
       reminderMaxRepeat: z.number(),
+      /** Classic + fill-in-the-blank only: the user's direction setting, saved with the trainer form. */
+      classicDirection: z.enum(EFillInBlankDirection),
       fsrsDirections: z.array(z.enum(EFsrsDirection)),
       fsrsDesiredRetention: z.number(),
       fsrsMaximumInterval: z.number(),

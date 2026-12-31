@@ -11,8 +11,10 @@ import { Label } from '@/components/ui/label';
 import { ResponsiveSelect } from '@/components/ui/responsive-select';
 import { Slider } from '@/components/ui/slider';
 import { FSRS_QUESTION_TYPE_OPTIONS } from '@/constants/vocab-trainer';
-import { EFsrsDirection } from '@/enum/vocab-trainer';
-import { toggleDirection } from '@/utils/fsrs-directions';
+import DirectionRadioGroup from '@/components/vocab-trainer/DirectionRadioGroup';
+import SeparateCardsSwitch from '@/components/vocab-trainer/SeparateCardsSwitch';
+import type { TDirectionChoice } from '@/utils/fsrs-directions';
+import { choiceFromDirections, directionsFromChoice, isSeparateCards } from '@/utils/fsrs-directions';
 import { toDisplayMessage } from '@/i18n/validation';
 import { formatRecallPerTen, SRS_MAX_RETENTION, SRS_MIN_RETENTION, srsSettingsFormSchema } from '@/libs/validations/srs-settings';
 import { SettingRow, SettingsGroup, SettingsSection } from './SettingsSection';
@@ -22,13 +24,6 @@ type SrsDefaultsSectionProps = {
   /** Lets the page mark the Spaced repetition tab while there are unsaved changes. */
   onDirtyChange?: (isDirty: boolean) => void;
 };
-
-// labelKey and hintKey are translation keys under `directions`.
-const DIRECTION_OPTIONS: { value: EFsrsDirection; labelKey: string; hintKey: string }[] = [
-  { value: EFsrsDirection.SOURCE_TO_TARGET, labelKey: 'directions.sourceToTarget.label', hintKey: 'directions.sourceToTarget.hint' },
-  { value: EFsrsDirection.TARGET_TO_SOURCE, labelKey: 'directions.targetToSource.label', hintKey: 'directions.targetToSource.hint' },
-  { value: EFsrsDirection.RANDOM, labelKey: 'directions.random.label', hintKey: 'directions.random.hint' },
-];
 
 const PERCENT = 100;
 
@@ -47,6 +42,7 @@ const readServerTimezone = (): string => '';
 export const SrsDefaultsSection: React.FC<SrsDefaultsSectionProps> = ({ settings, onDirtyChange }) => {
   const t = useTranslations();
   const tSrs = useTranslations('settings.srs');
+  const tTrainer = useTranslations('trainer.settings');
   const tErrors = useTranslations('errors');
   const [saved, setSaved] = useState(settings);
   const [defaults, setDefaults] = useState<TSrsDefaults>(settings.defaults);
@@ -74,8 +70,23 @@ export const SrsDefaultsSection: React.FC<SrsDefaultsSectionProps> = ({ settings
     }
   };
 
-  const pickDirection = (direction: EFsrsDirection) => {
-    setDefaults({ ...defaults, directions: toggleDirection(defaults.directions, direction) });
+  // Same one-choice picker as the trainer forms. The stored value is still the list of directions.
+  const choice = choiceFromDirections(defaults.directions);
+  const separateCards = isSeparateCards(defaults.directions);
+  const directionOptions = [
+    { value: 'sourceToTarget' as const, title: tTrainer('directionSourceToTarget'), example: 'apple → quả táo', help: tTrainer('directionSourceToTargetHelp') },
+    { value: 'targetToSource' as const, title: tTrainer('directionTargetToSource'), example: 'quả táo → apple', help: tTrainer('directionTargetToSourceHelp') },
+    { value: 'mixed' as const, title: tTrainer('directionMixed'), example: 'apple ⇄ quả táo', help: tTrainer('directionMixedHelp') },
+  ];
+
+  const pickChoice = (next: TDirectionChoice) => {
+    if (next !== choice) {
+      setDefaults({ ...defaults, directions: directionsFromChoice(next, false) });
+    }
+  };
+
+  const setSeparateCards = (on: boolean) => {
+    setDefaults({ ...defaults, directions: directionsFromChoice('mixed', on) });
   };
 
   const discardChanges = () => {
@@ -163,24 +174,23 @@ export const SrsDefaultsSection: React.FC<SrsDefaultsSectionProps> = ({ settings
           </SettingRow>
 
           <SettingRow
-            label={tSrs('directions')}
+            label={tTrainer('directions')}
             description={tSrs('directionsDescription')}
           >
-            <div className="space-y-3">
-              {DIRECTION_OPTIONS.map(option => (
-                <div key={option.value} className="flex items-start gap-2">
-                  <Checkbox
-                    id={`srs-direction-${option.value}`}
-                    checked={defaults.directions.includes(option.value)}
-                    onCheckedChange={() => pickDirection(option.value)}
-                  />
-                  <Label htmlFor={`srs-direction-${option.value}`} className="flex-col items-start gap-0.5 font-normal">
-                    {t(option.labelKey)}
-                    <span className="block text-xs text-muted-foreground">{t(option.hintKey)}</span>
-                  </Label>
-                </div>
-              ))}
-            </div>
+            <DirectionRadioGroup
+              label={tTrainer('directions')}
+              options={directionOptions}
+              value={choice}
+              onChange={pickChoice}
+            />
+            {choice === 'mixed' && (
+              <SeparateCardsSwitch
+                label={tTrainer('separateCards')}
+                helpText={tTrainer('separateCardsHelp')}
+                checked={separateCards}
+                onCheckedChange={setSeparateCards}
+              />
+            )}
           </SettingRow>
 
           <SettingRow label={tSrs('questionType')} htmlFor="srs-question-type">

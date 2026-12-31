@@ -27,6 +27,7 @@ Bộ luyện tập Cổ điển là bài kiểm tra có giới hạn thời gian
 - `Đánh dấu chưa chắc` đánh dấu một câu bạn muốn xem lại. Chỉ bạn thấy dấu này. Nó không đổi điểm hay kết quả.
 - `Danh sách câu hỏi` liệt kê mọi câu. Bấm một số để đến câu đó. Lọc danh sách bằng `Tất cả`, `Chưa trả lời` hoặc `Chưa chắc`. Trên điện thoại, mở bằng `Xem tất cả` hoặc nút `n / tổng` ở dưới cùng.
 - Trắc nghiệm và Điền vào chỗ trống (chọn đáp án): bấm `A` đến `D` hoặc `1` đến `4` để chọn đáp án. Bấm `F` để đánh dấu câu chưa chắc.
+- Điền vào chỗ trống: một nhãn phía trên câu cho biết chiều dịch. `Từ → Nghĩa` nghĩa là câu hỏi yêu cầu nghĩa của một từ. `Nghĩa → Từ` nghĩa là câu hỏi yêu cầu từ gốc. Khi tạo bộ luyện tập Cổ điển, bạn chọn `Hướng dịch` trong form. Lựa chọn được lưu vào cài đặt Cổ điển của bạn. Trắc nghiệm, điền vào chỗ trống, điền vào chỗ trống kiểu chọn và thẻ lật đều theo hướng này. Nghe dịch không dùng hướng này. Với `Trộn`, khoảng một nửa câu đi mỗi hướng, và nhãn đổi theo từng câu.
 - Thẻ lật: một thẻ được tính là đã trả lời sau khi bạn lật nó.
 
 ## Loại câu hỏi
